@@ -1,0 +1,430 @@
+<!doctype html>
+<!--
+  PROTOTYPE — throwaway. Do not build on this file.
+  Question: what should the main screens (Erasmus Stay overview, Month, Trip) look like on an iPhone?
+  DECIDED: the app is built in C = Naranča only. A = Časopis and B = Tenda are kept here as an archive for a possible later Design choice.
+  (The Postavke Design picker below is part of that archived idea.) Bin (Koš) lives there too, never in main navigation.
+  Switch via Postavke, ?variant=A|B|C, the floating bar at the bottom, or ← / → keys. Read-only, sample data in memory.
+-->
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prototip ekrana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400;1,9..144,600&family=Archivo:wght@400;600;800&family=Abril+Fatface&family=Work+Sans:wght@400;600&family=DM+Serif+Display&family=DM+Sans:wght@400;600&family=Anton&family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;transition:background .2s}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.phone{max-width:430px;margin:0 auto;min-height:100vh;position:relative;padding:0 16px 150px;background:var(--bg)}
+@media (min-width:600px){body{padding:24px 0}.phone{border-radius:34px;min-height:880px;box-shadow:0 0 0 1px var(--rule)}}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:8px;font:13px/1.3 system-ui,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
+.toast.on{opacity:1}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(430px,100%);z-index:31;padding:18px 18px 90px;background:var(--bg);border-radius:18px 18px 0 0}
+.sheet button{display:flex;justify-content:space-between;width:100%;padding:14px 4px;border-bottom:1px solid var(--rule);font-size:16px}
+
+/* =========================================================
+   A — "Časopis": Mediterranean editorial magazine. Cream, azulejo blue, terracotta.
+   ========================================================= */
+body.vb{--bg:#f8f3ea;--ink:#1b1f2e;--soft:#6d6a66;--rule:#e1d8c8;--blue:#1f3f9a;--terra:#c4532d;--card:#fffdf8}
+@media (prefers-color-scheme:dark){body.vb{--bg:#11141b;--ink:#ece4d6;--soft:#9d978d;--rule:#2a2f3b;--blue:#8fa8ff;--terra:#ec7a52;--card:#181c25}}
+.vb{font-family:"Fraunces",Georgia,serif;font-size:15px;line-height:1.45}
+.vb-tiles{height:44px;margin:0 -16px;background-color:var(--blue);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%23f8f3ea' stroke-width='1.6'%3E%3Ccircle cx='0' cy='0' r='14'/%3E%3Ccircle cx='44' cy='0' r='14'/%3E%3Ccircle cx='0' cy='44' r='14'/%3E%3Ccircle cx='44' cy='44' r='14'/%3E%3Ccircle cx='22' cy='22' r='6'/%3E%3Cpath d='M22 6v8M22 30v8M6 22h8M30 22h8'/%3E%3C/g%3E%3C/svg%3E")}
+.vb-mast{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 0;font-family:"Archivo",sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.vb-city{font-size:68px;font-weight:300;font-style:italic;letter-spacing:-.03em;line-height:.95;margin:10px 0 8px}
+.vb-dek{margin:0 0 18px;color:var(--soft);font-size:16px;max-width:30ch}
+.vb-big{display:flex;align-items:flex-start;gap:4px;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);padding:14px 0}
+.vb-big .n{font-size:58px;font-weight:500;letter-spacing:-.04em;line-height:1}
+.vb-big sup{font-size:20px;margin-top:6px}
+.vb-big p{margin:6px 0 0 auto;text-align:right;font-style:italic;color:var(--soft);font-size:14px;max-width:13ch}
+.vb-bars{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:end;height:150px;margin:22px 0 6px}
+.vb-bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.vb-bar i{display:block;width:100%;max-width:14px;background:var(--rule);border-radius:7px 7px 0 0}
+.vb-bar small{font-family:"Archivo",sans-serif;font-size:10px;color:var(--soft)}
+.vb-bar span{font-size:14px}
+.vb-bar.on i{background:var(--terra)} .vb-bar.on span{font-style:italic;font-weight:600;color:var(--terra)}
+.vb-hint{text-align:center;font-style:italic;font-size:12px;color:var(--soft);margin-bottom:22px}
+.vb-month{display:flex;align-items:baseline;justify-content:space-between;border-top:3px double var(--ink);padding-top:10px}
+.vb-month h2{font-size:40px;font-weight:500;letter-spacing:-.02em;margin:0}
+.vb-month b{font-size:26px;font-weight:500}
+.vb-kick{font-family:"Archivo",sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--terra);margin:22px 0 6px}
+.vb-menu>button{display:block;width:100%;padding:10px 0;border-bottom:1px solid var(--rule)}
+.vb-l{display:flex;align-items:baseline;gap:8px;font-size:19px}
+.vb-l .d{flex:1;border-bottom:1.5px dotted var(--soft);transform:translateY(-5px);opacity:.6}
+.vb-items{font-style:italic;color:var(--soft);font-size:14px;margin-top:2px}
+.vb-open{padding:4px 0 6px 14px;border-left:2px solid var(--terra);margin:8px 0 2px}
+.vb-open .vb-l{font-size:15px}
+.vb-tag{font-family:"Archivo",sans-serif;font-style:normal;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-right:8px}
+.vb-cards{display:flex;gap:16px;overflow-x:auto;margin:4px -16px 0;padding:14px 16px 18px;scrollbar-width:none}
+.vb-cards::-webkit-scrollbar{display:none}
+.vb-post{flex:none;width:250px;background:var(--card);padding:16px 16px 14px;box-shadow:0 1px 0 var(--rule),0 10px 24px rgba(40,30,10,.10);position:relative;transform:rotate(-1.6deg)}
+.vb-post:nth-child(even){transform:rotate(1.4deg)}
+.vb-post .stamp{position:absolute;top:12px;right:12px;width:62px;height:72px;border:1.5px dashed var(--terra);color:var(--terra);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;font-weight:600;text-align:center;line-height:1.1}
+.vb-post .stamp small{font-family:"Archivo",sans-serif;font-size:8px;letter-spacing:.12em;text-transform:uppercase;font-weight:400}
+.vb-post h3{font-size:34px;font-style:italic;font-weight:400;margin:22px 0 2px;letter-spacing:-.02em}
+.vb-post p{margin:0;color:var(--soft);font-size:13px}
+.vb-post.on{outline:2px solid var(--terra);outline-offset:4px}
+.vb-colophon{margin-top:36px;border-top:1px solid var(--ink);padding-top:12px;font-family:"Archivo",sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);display:flex;flex-wrap:wrap;gap:6px 16px}
+.vb-colophon button:hover{color:var(--terra)}
+.vb-write{position:fixed;bottom:72px;right:max(16px,calc(50% - 199px));background:var(--terra);color:#fff;padding:12px 20px;border-radius:2px;font-style:italic;font-size:17px;box-shadow:4px 4px 0 var(--ink);z-index:5}
+
+/* =========================================================
+   B — "Tenda": striped shop awning, sand and sea, price tags.
+   ========================================================= */
+body.vt{--bg:#f6efe2;--ink:#2a2420;--soft:#7a6f64;--rule:#e4d9c6;--red:#d9481f;--white:#fffaf2;--sea:#17679b}
+@media (prefers-color-scheme:dark){body.vt{--bg:#1a1613;--ink:#f1e8da;--soft:#a89d8f;--rule:#352d26;--red:#f0683e;--white:#2a231d;--sea:#6cb4e4}}
+.vt{font-family:"Work Sans",system-ui,sans-serif;font-size:15px;line-height:1.45}
+.vt-awning{margin:0 -16px;height:58px;background:repeating-linear-gradient(90deg,var(--red) 0 28px,var(--white) 28px 56px)}
+.vt-scallop{margin:0 -16px;height:16px;background:radial-gradient(circle at 14px 0,var(--red) 14px,transparent 14.5px) 0 0/56px 16px repeat-x,radial-gradient(circle at 42px 0,var(--white) 14px,transparent 14.5px) 0 0/56px 16px repeat-x;filter:drop-shadow(0 3px 0 var(--rule))}
+.vt-hola{text-align:center;margin-top:22px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--red);font-weight:600}
+.vt-sign{font-family:"Abril Fatface",serif;font-weight:400;font-size:60px;text-align:center;line-height:1;margin:6px 0 6px}
+.vt-dates{text-align:center;color:var(--soft);font-size:13px}
+.vt-tag{display:flex;align-items:center;gap:14px;width:max-content;margin:22px auto 6px;background:var(--white);border:1.5px solid var(--ink);border-radius:6px 32px 32px 6px;padding:10px 24px 10px 14px;transform:rotate(-3deg);box-shadow:3px 3px 0 var(--rule)}
+.vt-tag::before{content:"";width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink)}
+.vt-tag b{font-family:"Abril Fatface",serif;font-size:32px;font-weight:400;line-height:1.1}
+.vt-tag small{display:block;font-size:11px;color:var(--soft);letter-spacing:.1em;text-transform:uppercase}
+.vt-months{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:28px 0 22px}
+.vt-m{border:1.5px solid var(--ink);border-radius:14px;padding:10px 0 8px;text-align:center;background:var(--white)}
+.vt-m b{display:block;font-size:15px}
+.vt-m small{font-size:11px;color:var(--soft)}
+.vt-m.on{background:var(--red);border-color:var(--red);color:#fff}
+.vt-m.on small{color:#fff;opacity:.85}
+.vt-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid var(--ink);padding-bottom:6px;margin-bottom:2px}
+.vt-h h2{font-family:"Abril Fatface",serif;font-weight:400;font-size:32px;margin:0}
+.vt-h b{font-size:20px}
+.vt-row{display:flex;align-items:center;gap:10px;width:100%;padding:12px 0;border-bottom:1px solid var(--rule)}
+.vt-row small{display:block;color:var(--soft);font-size:12px}
+.vt-price{border:1.5px solid var(--sea);color:var(--sea);border-radius:99px;padding:3px 10px;font-weight:600;font-size:14px}
+.vt-items{padding:2px 0 10px 12px;border-left:3px solid var(--red);margin:6px 0}
+.vt-it{display:flex;justify-content:space-between;gap:10px;padding:6px 0 0 6px;font-size:14px}
+.vt-note{padding-left:6px;font-size:11px;color:var(--soft)}
+.vt-sub{margin:30px 0 0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--red);font-weight:600}
+.vt-wave{height:10px;margin:4px 0 2px;background:radial-gradient(circle at 10px 10px,transparent 6px,var(--sea) 6.5px 8px,transparent 8.5px) 0 0/20px 10px repeat-x;opacity:.7}
+.vt-foot{margin-top:36px;text-align:center;font-size:12px;color:var(--soft);display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+.vt-add{position:fixed;bottom:72px;right:max(16px,calc(50% - 199px));width:60px;height:60px;border-radius:50%;background:var(--red);color:#fff;font-size:30px;text-align:center;line-height:58px;box-shadow:0 0 0 4px var(--bg),0 0 0 5.5px var(--red);z-index:5}
+
+/* =========================================================
+   C — "Naranča": Valencian orange grove. Oranges size with the month's total.
+   ========================================================= */
+body.vn{--bg:#fbf8f0;--ink:#22301f;--soft:#6c7465;--rule:#e7e1d2;--orange:#f28c18;--leaf:#2f6b3a;--card:#fff}
+@media (prefers-color-scheme:dark){body.vn{--bg:#121611;--ink:#eef0e6;--soft:#9aa293;--rule:#283026;--orange:#ff9d33;--leaf:#6fbf7d;--card:#1a2019}}
+.vn{font-family:"DM Sans",system-ui,sans-serif;font-size:15px;line-height:1.45}
+.vn-top{display:flex;justify-content:space-between;align-items:center;padding:18px 0 0;font-size:11px;color:var(--soft);letter-spacing:.14em}
+.vn-top button{font-size:24px;color:var(--ink);line-height:1}
+.vn-hero{display:flex;align-items:center;gap:10px;margin:14px 0 6px}
+.vn-title{font-family:"DM Serif Display",serif;font-weight:400;font-size:46px;line-height:.95;margin:0}
+.vn-hero p{margin:8px 0 0;color:var(--soft);font-size:13px}
+.vn-fruit{flex:none;position:relative}
+.vn-fruit svg{display:block}
+.vn-fruit .t{position:absolute;left:0;right:0;top:58%;transform:translateY(-50%);text-align:center;color:#fff}
+.vn-fruit .t small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.9}
+.vn-fruit .t b{font-size:25px;letter-spacing:-.02em}
+.vn-grove{display:flex;justify-content:space-between;align-items:flex-end;margin:22px 0 4px;padding:0 4px 12px;border-bottom:2px solid var(--leaf)}
+.vn-o{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:56px}
+.vn-o b{font-size:14px;margin-top:2px}
+.vn-o small{font-size:11px;color:var(--soft)}
+.vn-o.on b{color:var(--leaf)}
+.vn-mh{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 6px}
+.vn-mh h2{font-family:"DM Serif Display",serif;font-weight:400;font-size:36px;margin:0}
+.vn-mh b{font-size:20px}
+.vn-c{display:block;width:100%;padding:11px 0 9px;border-bottom:1px solid var(--rule)}
+.vn-c .r{display:flex;justify-content:space-between;gap:10px}
+.vn-c .bar{display:block;height:4px;border-radius:2px;background:var(--rule);margin-top:7px}
+.vn-c .bar i{display:block;height:100%;border-radius:2px;background:var(--orange)}
+.vn-items{background:var(--card);border-radius:12px;padding:4px 12px;margin:8px 0 4px;border:1px solid var(--rule)}
+.vn-it{display:flex;justify-content:space-between;gap:10px;padding:7px 0 0;font-size:14px}
+.vn-note{font-size:11px;color:var(--soft);padding-bottom:7px;border-bottom:1px dashed var(--rule)}
+.vn-items>.vn-note:last-child{border-bottom:0}
+.vn-sub{font-family:"DM Serif Display",serif;font-size:26px;margin:28px 0 8px}
+.vn-trip{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--rule);border-left:5px solid var(--leaf);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.vn-trip b{font-family:"DM Serif Display",serif;font-weight:400;font-size:22px;display:block;line-height:1.1}
+.vn-trip small{color:var(--soft);font-size:12px}
+.vn-add{position:fixed;bottom:72px;right:max(16px,calc(50% - 199px));width:60px;height:60px;border-radius:50%;background:var(--leaf);color:#fff;font-size:30px;text-align:center;line-height:58px;box-shadow:0 6px 16px rgba(30,60,30,.25);z-index:5}
+
+/* --- Postavke (Settings) sheet: Design choice. Uses whichever Design is active. --- */
+.set-h{font-size:22px;font-weight:700;margin:0 0 2px}
+.set-sub{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin:16px 0 8px}
+.sheet .set-opt{display:flex;align-items:center;gap:14px;padding:10px 4px;font-size:15px}
+.set-opt .pv{flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;border:1px solid var(--rule);position:relative}
+.set-opt .pv.casopis{background:#f8f3ea}
+.set-opt .pv.casopis::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:#1f3f9a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%23f8f3ea' stroke-width='2.5'%3E%3Ccircle cx='0' cy='0' r='14'/%3E%3Ccircle cx='44' cy='0' r='14'/%3E%3Ccircle cx='0' cy='44' r='14'/%3E%3Ccircle cx='44' cy='44' r='14'/%3E%3Ccircle cx='22' cy='22' r='6'/%3E%3C/g%3E%3C/svg%3E")}
+.set-opt .pv.casopis::after{content:"Aa";position:absolute;left:10px;bottom:6px;font:italic 300 24px Fraunces,serif;color:#1b1f2e}
+.set-opt .pv.tenda{background:#f6efe2}
+.set-opt .pv.tenda::before{content:"";position:absolute;left:0;right:0;top:0;height:24px;background:repeating-linear-gradient(90deg,#d9481f 0 10px,#fffaf2 10px 20px)}
+.set-opt .pv.tenda::after{content:"Aa";position:absolute;left:12px;bottom:6px;font:400 24px "Abril Fatface",serif;color:#2a2420}
+.set-opt .pv.naranca{background:#fbf8f0}
+.set-opt .pv.naranca::before{content:"";position:absolute;left:13px;top:16px;width:38px;height:38px;border-radius:50%;background:#f28c18}
+.set-opt .pv.naranca::after{content:"";position:absolute;left:30px;top:8px;width:20px;height:10px;border-radius:0 12px 0 12px;background:#2f6b3a}
+.set-opt .tx{flex:1}
+.set-opt .tx small{display:block;opacity:.65;font-size:12px}
+.set-opt .ck{width:22px;height:22px;border-radius:50%;border:2px solid currentColor;opacity:.5}
+.set-opt.on .ck{opacity:1;background:currentColor;box-shadow:inset 0 0 0 4px var(--bg)}
+.set-note{font-size:12px;opacity:.6;margin-top:10px}
+
+/* --- prototype switcher (not part of the design) --- */
+.proto{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:50;display:flex;align-items:center;gap:4px;
+  background:#111;color:#fff;border-radius:99px;padding:5px;box-shadow:0 6px 20px rgba(0,0,0,.35);font:600 13px system-ui,sans-serif;
+  outline:2px dashed #ff3bd4;outline-offset:2px}
+.proto button{color:#fff;width:34px;height:34px;border-radius:17px;text-align:center;font-size:16px}
+.proto button:hover{background:#333}
+.proto span{padding:0 10px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="phone" id="app"></div>
+<div class="toast" id="toast"></div>
+<div class="proto" id="proto"></div>
+
+<script>
+// ---------- sample data (in memory, PROTOTYPE) ----------
+const fmt = c => new Intl.NumberFormat('hr-HR',{style:'currency',currency:'EUR'}).format(c/100);
+const fmt0 = c => new Intl.NumberFormat('hr-HR',{maximumFractionDigits:0}).format(Math.round(c/100));
+const E = x => Math.round(x*100);
+const ME = 'Ti', FRIEND = 'Prijatelj';
+const MONTHS = [
+  {k:'2026-09',l:'Rujan',s:'Ruj'},{k:'2026-10',l:'Listopad',s:'Lis'},{k:'2026-11',l:'Studeni',s:'Stu'},
+  {k:'2026-12',l:'Prosinac',s:'Pro'},{k:'2027-01',l:'Siječanj',s:'Sij'}];
+const M = k => MONTHS.find(m=>m.k===k);
+const CATS = {
+  stan:{n:'Stanovanje',code:'STN',col:'#4f6bff'}, nam:{n:'Namirnice',code:'NAM',col:'#2bb673'}, jelo:{n:'Jelo vani',code:'JEL',col:'#ff8a3d'},
+  prij:{n:'Prijevoz',code:'PRJ',col:'#22c3d9'}, mob:{n:'Mobitel i internet',code:'MOB',col:'#c9c4b8'}, izl:{n:'Izlasci',code:'IZL',col:'#ff6fa8'},
+  stvari:{n:'Stvari za stan',code:'STV',col:'#d4a86a'}, zdr:{n:'Zdravlje i osiguranje',code:'ZDR',col:'#ff5a4e'}, stud:{n:'Studij',code:'FAK',col:'#9b7bff'},
+  ter:{n:'Teretana',code:'TER',col:'#b6e33b',personal:true}};
+const TCATS = {tprij:'Prijevoz',smj:'Smještaj',hrana:'Hrana',pice:'Piće',ulaz:'Ulaznice i aktivnosti'};
+const COSTS = [
+  {n:'Najam stana',c:'stan',a:E(700),k:'shared',share:.5,r:'m'},
+  {n:'Režije',c:'stan',a:E(80),k:'shared',share:.5,r:'m'},
+  {n:'Polog za stan',c:'stan',a:E(700),k:'shared',share:.5,r:'o',m:'2026-09'},
+  {n:'Namirnice',c:'nam',a:E(220),k:'personal',r:'m'},
+  {n:'Kava i ručak vani',c:'jelo',a:E(80),k:'personal',r:'m'},
+  {n:'Mjesečna karta za metro',c:'prij',a:E(40),k:'personal',r:'m'},
+  {n:'Španjolski broj',c:'mob',a:E(15),k:'personal',r:'m'},
+  {n:'Izlasci',c:'izl',a:E(100),k:'personal',r:'m'},
+  {n:'Teretana',c:'ter',a:E(35),k:'personal',r:'m',from:'2026-10',to:'2026-12'},
+  {n:'Posuđe i posteljina',c:'stvari',a:E(120),k:'shared',share:.5,r:'o',m:'2026-09'},
+  {n:'Let Zagreb – Valencia',c:'prij',a:E(180),k:'personal',r:'o',m:'2026-09'},
+  {n:'Let Valencia – Zagreb',c:'prij',a:E(160),k:'personal',r:'o',m:'2027-01'},
+  {n:'Putno osiguranje',c:'zdr',a:E(90),k:'personal',r:'o',m:'2026-09'},
+  {n:'Knjige za fakultet',c:'stud',a:E(50),k:'personal',r:'o',m:'2026-10'},
+];
+const TRIPS = [
+  {id:'mad',n:'Madrid',code:'MAD',dates:'16. – 18. 10.',m:'2026-10',people:[ME,FRIEND],costs:[
+    {n:'Hostel, 2 noći',c:'smj',a:E(180),k:'shared',share:.5},
+    {n:'Vlak tamo i natrag',c:'tprij',a:E(45),k:'pp'},
+    {n:'Hrana',c:'hrana',a:E(60),k:'pp'},
+    {n:'Muzej Prado',c:'ulaz',a:E(15),k:'personal'},
+    {n:'Poklon za mamu',c:'ulaz',a:E(20),k:'personal',priv:true},
+    {n:'Suveniri',c:'ulaz',a:E(25),k:'personal',owner:FRIEND}]},
+  {id:'bcn',n:'Barcelona',code:'BCN',dates:'27. 11. – 1. 12.',m:'2026-11',people:[ME,FRIEND],costs:[
+    {n:'Apartman, 4 noći',c:'smj',a:E(320),k:'shared',share:.5},
+    {n:'Autobus',c:'tprij',a:E(35),k:'pp'},
+    {n:'Hrana',c:'hrana',a:E(80),k:'pp'},
+    {n:'Piće',c:'pice',a:E(40),k:'pp'},
+    {n:'Sagrada Família',c:'ulaz',a:E(26),k:'pp'}]},
+  {id:'ali',n:'Alicante',code:'ALC',dates:'10. – 11. 1.',m:'2027-01',people:[ME],costs:[
+    {n:'Vlak',c:'tprij',a:E(24),k:'personal'},
+    {n:'Hostel, 1 noć',c:'smj',a:E(35),k:'personal'},
+    {n:'Hrana',c:'hrana',a:E(30),k:'personal'}]},
+];
+
+// ---------- tiny calculation (PROTOTYPE, not the real Plan module) ----------
+const mine = c => c.owner && c.owner!==ME ? 0 : c.k==='shared' ? Math.round(c.a*c.share) : c.a;
+const applies = (c,k) => c.r==='m' ? (!c.from||k>=c.from)&&(!c.to||k<=c.to) : c.m===k;
+const tripsIn = k => TRIPS.filter(t=>t.m===k);
+const tripMine = t => t.costs.reduce((s,c)=>s+mine(c),0);
+const tripGroup = t => t.costs.reduce((s,c)=>s+(c.k==='pp'?c.a*t.people.length:c.a),0);
+const monthTotal = k => COSTS.filter(c=>applies(c,k)).reduce((s,c)=>s+mine(c),0) + tripsIn(k).reduce((s,t)=>s+tripMine(t),0);
+const stayTotal = () => MONTHS.reduce((s,m)=>s+monthTotal(m.k),0);
+const maxMonth = () => Math.max(...MONTHS.map(m=>monthTotal(m.k)));
+function byCat(k){
+  const map = {};
+  for (const c of COSTS){ if(!applies(c,k)) continue;
+    (map[c.c] ??= {id:c.c,total:0,items:[]}); map[c.c].total += mine(c); map[c.c].items.push(c); }
+  return Object.values(map).sort((a,b)=>b.total-a.total);
+}
+function tags(c,inTrip){
+  const t = [];
+  if(!inTrip) t.push(c.r==='m' ? 'mjesečno'+(c.from?` ${M(c.from).s.toLowerCase()}–${M(c.to).s.toLowerCase()}`:'') : 'jednokratno');
+  if(c.k==='shared') t.push(`zajednički · tvoj udio ${Math.round(c.share*100)} %`);
+  if(c.k==='pp') t.push('po osobi');
+  if(c.owner) t.push(`osobni trošak · ${c.owner.toLowerCase()} · ne ulazi u tvoj iznos`);
+  if(c.priv) t.push('privatno · vidiš samo ti');
+  if(CATS[c.c]?.personal) t.push('tvoja kategorija');
+  return t;
+}
+const tripGroups = t => { const g={}; for(const c of t.costs) (g[c.c] ??= []).push(c); return Object.entries(g); };
+const others = t => t.people.filter(p=>p!==ME);
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1500)}
+const notReal = () => toast('Prototip – ovo još ne radi');
+const MENU = ['Kategorije','Koš','Postavke','Odjava'];
+const menuSheet = (open) => open ? `<div class="scrim" data-a="menu"></div><div class="sheet">${MENU.map(x=>`<button data-a="todo" data-x="${x}"><span>${x}</span><span>→</span></button>`).join('')}</div>` : '';
+
+// =========================================================
+// A — "Časopis": an editorial page per month. Bars are the month navigation, costs read like a menu, Trips are postcards.
+// =========================================================
+const A = {name:'Časopis', cls:'vb', st:{k:'2026-10',cat:null,trip:null}, render(){
+  const s=this.st, tot=stayTotal(), max=maxMonth(), mt=monthTotal(s.k), [eur,cents]=fmt(tot).replace(/\s€$/,'').split(',');
+  const trips = tripsIn(s.k);
+  return `
+  <div class="vb-tiles"></div>
+  <div class="vb-mast"><span>Erasmus boravak</span><span>2026 / 27</span></div>
+  <h1 class="vb-city">Valencia</h1>
+  <p class="vb-dek">Od drugog rujna do dvadesetog siječnja. Pet mjeseci, jedan stan, ${TRIPS.length} putovanja.</p>
+  <div class="vb-big"><span class="n num">${eur}</span><sup>,${cents} €</sup><p>toliko trebaš za cijeli boravak</p></div>
+  <div class="vb-bars">${MONTHS.map(m=>{const v=monthTotal(m.k);return `
+    <button class="vb-bar ${s.k===m.k?'on':''}" data-a="month" data-k="${m.k}"><small class="num">${fmt0(v)} €</small><i style="height:${v/max*100}px"></i><span>${m.s}</span></button>`}).join('')}</div>
+  <div class="vb-hint">dodirni mjesec</div>
+  <div class="vb-month"><h2>${M(s.k).l}</h2><b class="num">${fmt(mt)}</b></div>
+  <div class="vb-kick">Svaki mjesec</div>
+  <div class="vb-menu">${byCat(s.k).map(g=>`
+    <button data-a="cat" data-id="${g.id}">
+      <div class="vb-l"><span>${CATS[g.id].n}</span><span class="d"></span><span class="num">${fmt(g.total)}</span></div>
+      ${s.cat===g.id ? `<div class="vb-open">${g.items.map(c=>`<div class="vb-l"><span>${c.n}</span><span class="d"></span><span class="num">${fmt(mine(c))}</span></div>
+        <div class="vb-items">${tags(c).map(x=>`<span class="vb-tag">${x}</span>`).join('')}</div>`).join('')}</div>`
+        : `<div class="vb-items">${g.items.map(c=>c.n+(c.k==='shared'?` (pola od ${fmt0(c.a)} €)`:'')).join(', ')}</div>`}
+    </button>`).join('')}</div>
+  ${trips.length?`<div class="vb-kick">Putovanja u ${({'2026-09':'rujnu','2026-10':'listopadu','2026-11':'studenom','2026-12':'prosincu','2027-01':'siječnju'})[s.k]}</div>
+  <div class="vb-cards">${trips.map(t=>`
+    <button class="vb-post ${s.trip===t.id?'on':''}" data-a="trip" data-id="${t.id}">
+      <span class="stamp num">${fmt0(tripMine(t))} €<small>tvoj dio</small></span>
+      <h3>${t.n}</h3><p>${t.dates} · ${others(t).length?'s: '+others(t).join(', '):'samo ti'}</p>
+    </button>`).join('')}</div>
+  ${trips.filter(t=>t.id===s.trip).map(t=>`<div class="vb-menu">${tripGroups(t).map(([cat,items])=>`
+    <div style="padding:10px 0;border-bottom:1px solid var(--rule)"><div class="vb-kick" style="margin:0 0 4px;color:var(--blue)">${TCATS[cat]}</div>
+    ${items.map(c=>`<div class="vb-l" style="font-size:16px"><span>${c.n}</span><span class="d"></span><span class="num">${c.owner?'—':fmt(mine(c))}</span></div>
+      <div class="vb-items">${tags(c,true).map(x=>`<span class="vb-tag">${x}</span>`).join('')}</div>`).join('')}</div>`).join('')}
+    <div class="vb-l" style="padding:10px 0;font-weight:600"><span>Tvoj dio · svi zajedno ${fmt(tripGroup(t))}</span><span class="d"></span><span class="num">${fmt(tripMine(t))}</span></div></div>`).join('')}`:''}
+  <nav class="vb-colophon">${MENU.map(x=>`<button data-a="todo" data-x="${x}">${x}</button>`).join('')}</nav>
+  <button class="vb-write" data-a="add">Zapiši trošak</button>`;
+}, on(a,el){
+  const s=this.st;
+  if(a==='month'){ s.k=el.dataset.k; s.cat=null; s.trip=null; }
+  if(a==='cat') s.cat = s.cat===el.dataset.id?null:el.dataset.id;
+  if(a==='trip') s.trip = s.trip===el.dataset.id?null:el.dataset.id;
+  if(a==='todo'||a==='add') notReal();
+}};
+
+// shared row helpers for the new variants
+const catItems = (g,row) => g.items.map(c=>row(c.n, fmt(mine(c)), tags(c).join(' · '))).join('');
+const tripItems = (t,row) => t.costs.map(c=>row(c.n, c.owner?'—':fmt(mine(c)), [TCATS[c.c],...tags(c,true)].join(' · '))).join('')
+  + row('Tvoj dio', fmt(tripMine(t)), `svi zajedno ${fmt(tripGroup(t))} · ${t.people.join(', ')}`);
+
+// =========================================================
+// B — "Tenda": awning on top, a shop-sign title, months as tiles, price tags.
+// =========================================================
+const T = {name:'Tenda', cls:'vt', st:{k:'2026-10',cat:null,trip:null}, render(){
+  const s=this.st, trips=tripsIn(s.k);
+  const row = (n,v,note)=>`<div class="vt-it"><span>${n}</span><span class="num">${v}</span></div><div class="vt-note">${note}</div>`;
+  return `
+  <div class="vt-awning"></div><div class="vt-scallop"></div>
+  <div class="vt-hola">¡Hola! · Erasmus boravak</div>
+  <h1 class="vt-sign">Valencia</h1>
+  <div class="vt-dates">2. rujna 2026. – 20. siječnja 2027.</div>
+  <div class="vt-tag"><div><small>Trebaš ukupno</small><b class="num">${fmt0(stayTotal())} €</b></div></div>
+  <div class="vt-months">${MONTHS.map(m=>`<button class="vt-m ${s.k===m.k?'on':''}" data-a="month" data-k="${m.k}"><b>${m.s}</b><small class="num">${fmt0(monthTotal(m.k))} €</small></button>`).join('')}</div>
+  <div class="vt-h"><h2>${M(s.k).l}</h2><b class="num">${fmt(monthTotal(s.k))}</b></div>
+  ${byCat(s.k).map(g=>`<button class="vt-row" data-a="cat" data-id="${g.id}"><span style="flex:1">${CATS[g.id].n}</span><span class="vt-price num">${fmt(g.total)}</span></button>
+    ${s.cat===g.id?`<div class="vt-items">${catItems(g,row)}</div>`:''}`).join('')}
+  ${trips.length?`<div class="vt-sub">Putovanja</div><div class="vt-wave"></div>
+  ${trips.map(t=>`<button class="vt-row" data-a="trip" data-id="${t.id}"><span style="flex:1"><b>${t.n}</b><small>${t.dates} · ${others(t).length?'s: '+others(t).join(', '):'samo ti'}</small></span><span class="vt-price num">${fmt(tripMine(t))}</span></button>
+    ${s.trip===t.id?`<div class="vt-items">${tripItems(t,row)}</div>`:''}`).join('')}`:''}
+  <nav class="vt-foot">${MENU.map(x=>`<button data-a="todo" data-x="${x}">${x}</button>`).join('')}</nav>
+  <button class="vt-add" data-a="add" aria-label="Dodaj trošak">+</button>`;
+}, on(a,el){
+  const s=this.st;
+  if(a==='month'){ s.k=el.dataset.k; s.cat=null; s.trip=null; }
+  if(a==='cat') s.cat = s.cat===el.dataset.id?null:el.dataset.id;
+  if(a==='trip') s.trip = s.trip===el.dataset.id?null:el.dataset.id;
+  if(a==='todo'||a==='add') notReal();
+}};
+
+// =========================================================
+// C — "Naranča": the total sits in a big orange; months are oranges sized by their total.
+// =========================================================
+const orange = (s,leaf,dim) => `<svg width="${s}" height="${Math.round(s*1.15)}" viewBox="0 0 100 115" aria-hidden="true">
+  ${leaf?`<path d="M50 24 L53 12" stroke="var(--leaf)" stroke-width="3" stroke-linecap="round"/><path d="M53 16 C 58 3, 78 -1, 92 6 C 82 18, 66 22, 53 16Z" fill="var(--leaf)"/>`:''}
+  <circle cx="50" cy="67" r="46" fill="var(--orange)" opacity="${dim?.4:1}"/><circle cx="34" cy="50" r="9" fill="#fff" opacity=".28"/></svg>`;
+const N = {name:'Naranča', cls:'vn', st:{k:'2026-10',cat:null,trip:null,menu:false}, render(){
+  const s=this.st, max=maxMonth(), trips=tripsIn(s.k), mt=monthTotal(s.k);
+  const row = (n,v,note)=>`<div class="vn-it"><span>${n}</span><span class="num">${v}</span></div><div class="vn-note">${note}</div>`;
+  return `
+  <div class="vn-top"><span>ERASMUS BORAVAK · 2026/27</span><button data-a="menu" aria-label="Izbornik">≡</button></div>
+  <div class="vn-hero">
+    <div style="flex:1"><h1 class="vn-title">València</h1><p>2. 9. 2026. – 20. 1. 2027.<br>${MONTHS.length} mjeseci, ${TRIPS.length} putovanja</p></div>
+    <div class="vn-fruit">${orange(150,true)}<div class="t"><small>trebaš</small><b class="num">${fmt0(stayTotal())} €</b></div></div>
+  </div>
+  <div class="vn-grove">${MONTHS.map(m=>{const v=monthTotal(m.k),on=s.k===m.k,sz=Math.round(30+40*Math.sqrt(v/max)-(on?0:0));
+    return `<button class="vn-o ${on?'on':''}" data-a="month" data-k="${m.k}">${orange(sz,on,!on)}<b>${m.s}</b><small class="num">${fmt0(v)} €</small></button>`}).join('')}</div>
+  <div class="vn-mh"><h2>${M(s.k).l}</h2><b class="num">${fmt(mt)}</b></div>
+  ${byCat(s.k).map(g=>`<button class="vn-c" data-a="cat" data-id="${g.id}"><span class="r"><span>${CATS[g.id].n}</span><b class="num">${fmt(g.total)}</b></span><span class="bar"><i style="width:${g.total/mt*100}%"></i></span></button>
+    ${s.cat===g.id?`<div class="vn-items">${catItems(g,row)}</div>`:''}`).join('')}
+  ${trips.length?`<div class="vn-sub">Putovanja</div>${trips.map(t=>`
+    <button class="vn-trip" data-a="trip" data-id="${t.id}"><span style="flex:1"><b>${t.n}</b><small>${t.dates} · ${others(t).length?'s: '+others(t).join(', '):'samo ti'}</small></span><b class="num" style="font-family:'DM Sans';font-size:17px">${fmt(tripMine(t))}</b></button>
+    ${s.trip===t.id?`<div class="vn-items" style="margin-top:-2px">${tripItems(t,row)}</div>`:''}`).join('')}`:''}
+  <button class="vn-add" data-a="add" aria-label="Dodaj trošak">+</button>
+  ${menuSheet(s.menu)}`;
+}, on(a,el){
+  const s=this.st;
+  if(a==='month'){ s.k=el.dataset.k; s.cat=null; s.trip=null; }
+  if(a==='cat') s.cat = s.cat===el.dataset.id?null:el.dataset.id;
+  if(a==='trip') s.trip = s.trip===el.dataset.id?null:el.dataset.id;
+  if(a==='menu') s.menu=!s.menu;
+  if(a==='todo'){ s.menu=false; notReal(); }
+  if(a==='add') notReal();
+}};
+
+// ---------- Postavke: Design choice (what the real Settings screen would offer) ----------
+const DESIGNS = [
+  {key:'A',pv:'casopis',n:'Časopis',d:'Plave pločice, mirno i čitko'},
+  {key:'B',pv:'tenda',n:'Tenda',d:'Prugasta tenda, cijene kao na tržnici'},
+  {key:'C',pv:'naranca',n:'Naranča',d:'Valencijske naranče, veći mjesec – veća naranča'}];
+let settingsOpen = false;
+const settingsSheet = () => settingsOpen ? `<div class="scrim" data-g="close"></div><div class="sheet">
+  <div class="set-h">Postavke</div>
+  <div class="set-sub">Dizajn</div>
+  ${DESIGNS.map(d=>`<button class="set-opt ${cur===d.key?'on':''}" data-g="design" data-k="${d.key}"><span class="pv ${d.pv}"></span><span class="tx">${d.n}<small>${d.d}</small></span><span class="ck"></span></button>`).join('')}
+  <div class="set-note">Izbor se sprema na tvoj račun i vrijedi na svim uređajima.</div>
+</div>` : '';
+
+// ---------- wiring + floating prototype switcher ----------
+const VARIANTS = {A, B:T, C:N}, KEYS = Object.keys(VARIANTS);
+let cur = new URLSearchParams(location.search).get('variant');
+if(!VARIANTS[cur]) cur='C';
+function draw(){
+  document.body.className = VARIANTS[cur].cls;
+  const app = document.getElementById('app'); app.className = 'phone '+VARIANTS[cur].cls;
+  app.innerHTML = VARIANTS[cur].render() + settingsSheet();
+  document.getElementById('proto').innerHTML =
+    `<button data-p="-1" aria-label="Prethodna varijanta">←</button><span>${cur} (${VARIANTS[cur].name})</span><button data-p="1" aria-label="Sljedeća varijanta">→</button>`;
+}
+function go(step){
+  cur = KEYS[(KEYS.indexOf(cur)+step+KEYS.length)%KEYS.length];
+  const u = new URL(location.href); u.searchParams.set('variant',cur); history.replaceState(null,'',u);
+  window.scrollTo(0,0); draw();
+}
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-p]'); if(p) return go(+p.dataset.p);
+  const g=e.target.closest('[data-g]');
+  if(g){ if(g.dataset.g==='close') settingsOpen=false;
+         if(g.dataset.g==='design'){ const u=new URL(location.href); cur=g.dataset.k; u.searchParams.set('variant',cur); history.replaceState(null,'',u); }
+         return draw(); }
+  const el=e.target.closest('[data-a]'); if(!el) return;
+  if(el.dataset.a==='todo' && el.dataset.x==='Postavke'){ if(VARIANTS[cur].st.menu) VARIANTS[cur].st.menu=false; settingsOpen=true; return draw(); }
+  VARIANTS[cur].on(el.dataset.a, el); draw();
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,[contenteditable]')) return;
+  if(e.key==='ArrowLeft') go(-1);
+  if(e.key==='ArrowRight') go(1);
+});
+draw();
+</script>
+</body>
+</html>

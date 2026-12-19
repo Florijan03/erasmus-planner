@@ -1,0 +1,217 @@
+/* Naranča design tokens. Source: prototypes/ui-screens.prototype.html, variant C. */
+:root {
+  --bg: #fbf8f0;
+  --ink: #22301f;
+  --soft: #6c7465;
+  --rule: #e7e1d2;
+  --orange: #f28c18;
+  --leaf: #2f6b3a;
+  --card: #ffffff;
+  --danger: #b3261e;
+
+  --font-display: var(--font-dm-serif-display), Georgia, serif;
+  --font-text: var(--font-dm-sans), system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121611;
+    --ink: #eef0e6;
+    --soft: #9aa293;
+    --rule: #283026;
+    --orange: #ff9d33;
+    --leaf: #6fbf7d;
+    --card: #1a2019;
+    --danger: #ff8a80;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* One phone-width column; on a desktop it simply sits in the middle. */
+.page {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) 16px calc(40px + env(safe-area-inset-bottom));
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 18px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+/* ≡ menu: a native <details> so it works without client JavaScript. */
+.menu {
+  position: relative;
+}
+
+.menu > summary {
+  list-style: none;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--ink);
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+.menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 10;
+  min-width: 220px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.12);
+  padding: 6px;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.menu-panel .who {
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--soft);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+
+.menu-panel button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.menu-panel button:hover {
+  background: var(--bg);
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 6px;
+}
+
+.hero-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 46px;
+  line-height: 0.95;
+  margin: 0;
+}
+
+.hero-text p {
+  margin: 8px 0 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.fruit {
+  flex: none;
+  position: relative;
+}
+
+.fruit svg {
+  display: block;
+}
+
+.fruit-label {
+  position: absolute;
+  inset: 58% 0 auto;
+  transform: translateY(-50%);
+  text-align: center;
+  color: #fff;
+}
+
+.fruit-label small {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.fruit-label b {
+  font-size: 25px;
+  letter-spacing: -0.02em;
+}
+
+.empty {
+  margin-top: 28px;
+  padding: 18px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-left: 5px solid var(--leaf);
+  border-radius: 12px;
+}
+
+.empty h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+  margin: 0 0 6px;
+}
+
+.empty p {
+  margin: 0;
+  color: var(--soft);
+}
+
+.skeleton {
+  margin-top: 40px;
+  color: var(--soft);
+  text-align: center;
+}
