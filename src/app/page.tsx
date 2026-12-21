@@ -2,17 +2,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Orange } from "@/components/Orange";
 import { Topbar } from "@/components/Topbar";
+import { Grove } from "@/components/Grove";
 import { getCurrentStudent, type Student } from "@/lib/auth";
-import { listCosts, listStayCategories } from "@/lib/costs";
-import { getMyStay, type ErasmusStay } from "@/lib/stays";
-import {
-  formatDate,
-  formatMoney,
-  formatWholeEuros,
-  monthName,
-  overview,
-  type CostLine,
-} from "@/plan";
+import { loadMyPlan } from "@/lib/my-plan";
+import type { ErasmusStay } from "@/lib/stays";
+import { describeRecurrence, formatDate, formatMoney, formatWholeEuros, overview } from "@/plan";
 import styles from "./overview.module.css";
 
 export default function OverviewPage() {
@@ -27,14 +21,12 @@ export default function OverviewPage() {
 
 async function Overview() {
   const student = await getCurrentStudent();
-  const stay = await getMyStay(student.id);
-  if (!stay) return <NoStay student={student} />;
+  const mine = await loadMyPlan(student);
+  if (!mine) return <NoStay student={student} />;
 
-  const [costs, categories] = await Promise.all([listCosts(stay.id), listStayCategories()]);
-  const plan = overview({ ...stay, costs }, student.id);
-  const categoryName = new Map(categories.map((c) => [c.id, c.name]));
+  const { stay, categories, categoryName } = mine;
+  const plan = overview(mine.plan, student.id);
   const categoryOrder = new Map(categories.map((c, i) => [c.id, i]));
-  const biggestMonth = Math.max(1, ...plan.months.map((m) => m.total));
   const lines = [...plan.costs].sort(
     (a, b) =>
       (categoryOrder.get(a.cost.categoryId) ?? 99) - (categoryOrder.get(b.cost.categoryId) ?? 99),
@@ -62,20 +54,8 @@ async function Overview() {
         </div>
       </div>
 
-      <section className={styles.section}>
-        <h2>Po mjesecima</h2>
-        {plan.months.map((m) => (
-          <div key={m.month} className={styles.month}>
-            <span className={styles.row}>
-              <span>{monthName(m.month)}</span>
-              <b className="num">{formatMoney(m.total)}</b>
-            </span>
-            <span className={styles.bar}>
-              <i style={{ width: `${(m.total / biggestMonth) * 100}%` }} />
-            </span>
-          </div>
-        ))}
-      </section>
+      <Grove months={plan.months} />
+      <p className={styles.groveHint}>dodirni mjesec</p>
 
       <section className={styles.section}>
         <h2>Moji troškovi</h2>
@@ -89,7 +69,7 @@ async function Overview() {
                   <span className={styles.costName}>
                     {line.cost.name}
                     <small>
-                      {categoryName.get(line.cost.categoryId) ?? "Ostalo"} · {when(line)}
+                      {categoryName(line.cost.categoryId)} · {describeRecurrence(line.cost.recurrence)}
                     </small>
                     {plan.outsideStay.includes(line.cost.id) && (
                       <small className={styles.outside}>izvan boravka, ne ulazi u zbroj</small>
@@ -106,7 +86,7 @@ async function Overview() {
         )}
       </section>
 
-      <Link href="/trosak/novi" className={styles.add} aria-label="Dodaj trošak">
+      <Link href="/trosak/novi" className="add-cost" aria-label="Dodaj trošak">
         +
       </Link>
     </>
@@ -143,15 +123,6 @@ function NoStay({ student }: { student: Student }) {
       </section>
     </>
   );
-}
-
-function when({ cost }: CostLine) {
-  const r = cost.recurrence;
-  if (r.kind === "one-off") return `jednom, ${monthName(r.month)}`;
-  if (!r.startMonth && !r.endMonth) return "svaki mjesec";
-  const from = r.startMonth ? monthName(r.startMonth) : "početak";
-  const to = r.endMonth ? monthName(r.endMonth) : "kraj";
-  return `svaki mjesec, ${from} – ${to}`;
 }
 
 function academicYear(stay: ErasmusStay) {

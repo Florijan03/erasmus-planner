@@ -3,17 +3,21 @@
 export { parseAmount } from "./amount";
 export { formatMoney, formatWholeEuros, type Cents } from "./money";
 export {
+  describeRecurrence,
   formatDate,
   formatMonth,
   monthName,
+  monthShortName,
   stayMonths,
   type IsoDate,
   type MonthKey,
 } from "./months";
 export {
+  monthView,
   overview,
   type Cost,
   type CostLine,
+  type MonthView,
   type Overview,
   type Recurrence,
   type StayPlan,

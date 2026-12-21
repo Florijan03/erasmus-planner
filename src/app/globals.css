@@ -202,3 +202,26 @@ select:focus {
   margin: 18px 0 0;
   font-size: 40px;
 }
+
+/* The green + that adds a Cost, floating over the plan screens. */
+.add-cost {
+  position: fixed;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  right: max(16px, calc(50% - 199px));
+  z-index: 5;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--leaf);
+  color: #fff;
+  font-size: 32px;
+  line-height: 58px;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgb(30 60 30 / 0.25);
+}
+
+/* Room under the last row so the + never covers it. */
+.page:has(.add-cost) {
+  padding-bottom: calc(110px + env(safe-area-inset-bottom));
+}

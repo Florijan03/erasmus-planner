@@ -76,3 +76,28 @@ export function overview(plan: StayPlan, viewerId: string): Overview {
     outsideStay,
   };
 }
+
+export type MonthView = {
+  month: MonthKey;
+  total: Cents;
+  categories: { categoryId: string; total: Cents; costs: CostLine[] }[];
+};
+
+// One month of the viewing Student's plan, grouped by Category: biggest
+// Category first, and the biggest Cost first within it.
+export function monthView(plan: StayPlan, viewerId: string, month: MonthKey): MonthView {
+  const groups = new Map<string, CostLine[]>();
+  for (const line of overview(plan, viewerId).costs) {
+    if (!line.months.includes(month)) continue;
+    groups.set(line.cost.categoryId, [...(groups.get(line.cost.categoryId) ?? []), line]);
+  }
+
+  const categories = [...groups].map(([categoryId, lines]) => ({
+    categoryId,
+    total: lines.reduce((sum, line) => sum + line.myAmount, 0),
+    costs: lines.sort((a, b) => b.myAmount - a.myAmount),
+  }));
+  categories.sort((a, b) => b.total - a.total);
+
+  return { month, total: categories.reduce((sum, c) => sum + c.total, 0), categories };
+}

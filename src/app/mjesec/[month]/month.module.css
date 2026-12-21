@@ -1,0 +1,92 @@
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 22px 0 6px;
+}
+
+.heading h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 36px;
+  margin: 0;
+}
+
+.heading h1 small {
+  font-size: 18px;
+  color: var(--soft);
+}
+
+.heading > b {
+  font-size: 20px;
+}
+
+.hint {
+  color: var(--soft);
+}
+
+.category {
+  border-bottom: 1px solid var(--rule);
+}
+
+.category summary {
+  display: block;
+  list-style: none;
+  padding: 11px 0 9px;
+  cursor: pointer;
+}
+
+.category summary::-webkit-details-marker {
+  display: none;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* A thin orange bar: the Category's part of the month. */
+.bar {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--rule);
+  margin-top: 7px;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--orange);
+}
+
+.costs {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 4px 12px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+
+.costs li + li {
+  border-top: 1px dashed var(--rule);
+}
+
+.costs a {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.costs small {
+  display: block;
+  font-size: 11px;
+  color: var(--soft);
+}

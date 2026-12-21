@@ -1,3 +1,5 @@
+import type { Recurrence } from "./overview";
+
 // A calendar date as stored in the database: "2026-09-02".
 export type IsoDate = string;
 // A calendar month: "2026-09". Sorts and compares as a plain string.
@@ -17,6 +19,24 @@ const MONTH_NAMES = [
   "studeni",
   "prosinac",
 ];
+
+// "od listopada", "do prosinca"
+const MONTH_NAMES_GENITIVE = [
+  "siječnja",
+  "veljače",
+  "ožujka",
+  "travnja",
+  "svibnja",
+  "lipnja",
+  "srpnja",
+  "kolovoza",
+  "rujna",
+  "listopada",
+  "studenog",
+  "prosinca",
+];
+
+const MONTH_SHORT_NAMES = ["sij", "velj", "ožu", "tra", "svi", "lip", "srp", "kol", "ruj", "lis", "stu", "pro"];
 
 function parse(date: IsoDate): [year: number, month: number, day: number] {
   const [year, month, day] = date.split("-").map(Number);
@@ -40,8 +60,27 @@ export function stayMonths(arrivesOn: IsoDate, departsOn: IsoDate): MonthKey[] {
   return months;
 }
 
+function monthIndex(month: MonthKey) {
+  return Number(month.slice(5, 7)) - 1;
+}
+
 export function monthName(month: MonthKey): string {
-  return MONTH_NAMES[Number(month.slice(5, 7)) - 1];
+  return MONTH_NAMES[monthIndex(month)];
+}
+
+export function monthShortName(month: MonthKey): string {
+  return MONTH_SHORT_NAMES[monthIndex(month)];
+}
+
+// When a Cost is paid, in words: "svaki mjesec, listopad – prosinac", "jednom, rujan".
+export function describeRecurrence(r: Recurrence): string {
+  if (r.kind === "one-off") return `jednom, ${monthName(r.month)}`;
+  if (r.startMonth && r.endMonth) {
+    return `svaki mjesec, ${monthName(r.startMonth)} – ${monthName(r.endMonth)}`;
+  }
+  if (r.startMonth) return `svaki mjesec, od ${MONTH_NAMES_GENITIVE[monthIndex(r.startMonth)]}`;
+  if (r.endMonth) return `svaki mjesec, do ${MONTH_NAMES_GENITIVE[monthIndex(r.endMonth)]}`;
+  return "svaki mjesec";
 }
 
 export function formatMonth(month: MonthKey): string {
