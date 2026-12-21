@@ -1,0 +1,180 @@
+.menu {
+  position: relative;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* Three lines that turn into a cross when open. */
+.trigger {
+  position: relative;
+  z-index: 21;
+  width: 40px;
+  height: 40px;
+  margin-right: -8px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+
+.bars,
+.barsOpen {
+  position: relative;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: background 0.15s;
+}
+
+.bars::before,
+.bars::after,
+.barsOpen::before,
+.barsOpen::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.2s;
+}
+
+.bars::before {
+  transform: translateY(-6px);
+}
+
+.bars::after {
+  transform: translateY(6px);
+}
+
+.barsOpen {
+  background: transparent;
+}
+
+.barsOpen::before {
+  transform: rotate(45deg);
+}
+
+.barsOpen::after {
+  transform: rotate(-45deg);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  background: rgb(18 22 17 / 0.28);
+  animation: fade 0.15s ease-out;
+  cursor: default;
+}
+
+.panel {
+  position: absolute;
+  right: -4px;
+  top: calc(100% + 8px);
+  z-index: 20;
+  width: min(270px, calc(100vw - 24px));
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 4px solid var(--orange);
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.18);
+  padding: 8px;
+  transform-origin: top right;
+  animation: pop 0.16s ease-out;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 12px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--orange);
+  color: #fff;
+  font-weight: 600;
+}
+
+.email {
+  min-width: 0;
+  font-size: 13px;
+  color: var(--soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 10px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 15px;
+  text-decoration: none;
+  text-align: left;
+}
+
+.item svg {
+  color: var(--soft);
+}
+
+.item:hover,
+.item:focus-visible {
+  background: var(--bg);
+  outline: none;
+}
+
+.item[aria-current="page"] {
+  background: var(--bg);
+  font-weight: 600;
+}
+
+.item[aria-current="page"] svg {
+  color: var(--orange);
+}
+
+.signOut {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--rule);
+}
+
+.signOut .item,
+.signOut .item svg {
+  color: var(--danger);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .backdrop {
+    animation: none;
+  }
+}

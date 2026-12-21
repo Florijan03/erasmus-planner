@@ -77,62 +77,6 @@ button {
   color: var(--soft);
 }
 
-/* ≡ menu: a native <details> so it works without client JavaScript. */
-.menu {
-  position: relative;
-}
-
-.menu > summary {
-  list-style: none;
-  font-size: 24px;
-  line-height: 1;
-  color: var(--ink);
-  cursor: pointer;
-  padding: 4px 2px;
-}
-
-.menu > summary::-webkit-details-marker {
-  display: none;
-}
-
-.menu-panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 6px);
-  z-index: 10;
-  min-width: 220px;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 14px;
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.12);
-  padding: 6px;
-  text-transform: none;
-  letter-spacing: normal;
-  font-size: 15px;
-  color: var(--ink);
-}
-
-.menu-panel .who {
-  padding: 8px 10px;
-  font-size: 12px;
-  color: var(--soft);
-  border-bottom: 1px solid var(--rule);
-  margin-bottom: 4px;
-  overflow-wrap: anywhere;
-}
-
-.menu-panel button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 10px;
-  border-radius: 10px;
-}
-
-.menu-panel button:hover {
-  background: var(--bg);
-}
-
 .hero {
   display: flex;
   align-items: center;
@@ -224,16 +168,6 @@ a {
   text-decoration: none;
 }
 
-.menu-panel a {
-  display: block;
-  padding: 10px;
-  border-radius: 10px;
-  text-decoration: none;
-}
-
-.menu-panel a:hover {
-  background: var(--bg);
-}
 
 /* 16px text keeps iPhone Safari from zooming into a field on focus. */
 input,
