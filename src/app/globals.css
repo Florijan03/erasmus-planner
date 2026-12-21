@@ -170,7 +170,7 @@ a {
 
 
 /* 16px text keeps iPhone Safari from zooming into a field on focus. */
-input,
+input:not([type="checkbox"], [type="radio"]),
 select {
   font: inherit;
   font-size: 16px;
@@ -182,7 +182,7 @@ select {
   width: 100%;
 }
 
-input:focus,
+input:not([type="checkbox"], [type="radio"]):focus,
 select:focus {
   outline: 2px solid var(--orange);
   outline-offset: -1px;

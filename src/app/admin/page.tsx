@@ -6,6 +6,7 @@ import { formatDate, monthName, stayMonths } from "@/plan";
 import {
   addStudentToStay,
   createStay,
+  deleteStay,
   inviteEmail,
   removeInvitation,
   removeStudentFromStay,
@@ -21,6 +22,7 @@ const ERRORS: Record<string, string> = {
   sebe: "Ne možeš ukloniti vlastiti e-mail.",
   boravak: "Upiši grad, datum dolaska i datum odlaska.",
   datumi: "Datum odlaska ne može biti prije datuma dolaska.",
+  potvrda: "Označi potvrdu da želiš obrisati boravak.",
   spremanje: "Spremanje nije uspjelo. Pokušaj ponovno.",
 };
 
@@ -110,8 +112,20 @@ function StayCard({ stay, students }: { stay: ErasmusStay; students: { id: strin
       </p>
 
       <details>
-        <summary className={styles.edit}>Uredi grad i datume</summary>
+        <summary className={styles.edit}>Uredi</summary>
         <StayForm action={updateStay} stay={stay} submitLabel="Spremi" />
+        <form action={deleteStay} className={styles.deleteStay}>
+          <input type="hidden" name="stayId" value={stay.id} />
+          <label>
+            <input type="checkbox" name="confirm" required />
+            <span>
+              Obriši ovaj boravak zajedno sa svim troškovima u njemu. Ovo se ne može vratiti.
+            </span>
+          </label>
+          <button type="submit" className={styles.danger}>
+            Obriši boravak
+          </button>
+        </form>
       </details>
 
       <h4>Studenti</h4>

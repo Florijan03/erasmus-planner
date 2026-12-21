@@ -14,12 +14,6 @@
   color: var(--soft);
 }
 
-.groveHint {
-  margin: 0;
-  text-align: right;
-  font-size: 11px;
-  color: var(--soft);
-}
 
 .costs {
   list-style: none;

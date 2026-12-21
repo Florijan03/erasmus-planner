@@ -70,6 +70,18 @@ export async function updateStay(form: FormData) {
   redirect("/admin");
 }
 
+// Deletes an Erasmus Stay with everything planned in it. The form must carry a
+// ticked confirmation, since this can't be undone.
+export async function deleteStay(form: FormData) {
+  await requireAdmin();
+  if (form.get("confirm") !== "on") fail("potvrda");
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("erasmus_stays").delete().eq("id", text(form, "stayId"));
+  if (error) fail("spremanje");
+  redirect("/admin");
+}
+
 export async function addStudentToStay(form: FormData) {
   await requireAdmin();
   const supabase = await createClient();

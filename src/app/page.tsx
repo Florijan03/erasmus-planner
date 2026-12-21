@@ -2,11 +2,18 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Orange } from "@/components/Orange";
 import { Topbar } from "@/components/Topbar";
-import { Grove } from "@/components/Grove";
+import { MonthExplorer } from "@/components/MonthExplorer";
 import { getCurrentStudent, type Student } from "@/lib/auth";
 import { loadMyPlan } from "@/lib/my-plan";
 import type { ErasmusStay } from "@/lib/stays";
-import { describeRecurrence, formatDate, formatMoney, formatWholeEuros, overview } from "@/plan";
+import {
+  describeRecurrence,
+  formatDate,
+  formatMoney,
+  formatWholeEuros,
+  overview,
+  type MonthKey,
+} from "@/plan";
 import styles from "./overview.module.css";
 
 export default function OverviewPage() {
@@ -54,8 +61,13 @@ async function Overview() {
         </div>
       </div>
 
-      <Grove months={plan.months} />
-      <p className={styles.groveHint}>dodirni mjesec</p>
+      <MonthExplorer
+        plan={mine.plan}
+        viewerId={student.id}
+        months={plan.months}
+        categoryNames={Object.fromEntries(categories.map((c) => [c.id, c.name]))}
+        initialMonth={startingMonth(plan.months.map((m) => m.month))}
+      />
 
       <section className={styles.section}>
         <h2>Moji troškovi</h2>
@@ -123,6 +135,12 @@ function NoStay({ student }: { student: Student }) {
       </section>
     </>
   );
+}
+
+// The month shown first: the current one during the stay, otherwise the first.
+function startingMonth(months: MonthKey[]): MonthKey {
+  const now = new Date().toISOString().slice(0, 7);
+  return months.includes(now) ? now : months[0];
 }
 
 function academicYear(stay: ErasmusStay) {

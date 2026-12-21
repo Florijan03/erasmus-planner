@@ -120,3 +120,33 @@
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+
+.deleteStay {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+}
+
+.deleteStay label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.deleteStay input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 1px;
+  accent-color: var(--danger);
+}
+
+.danger {
+  justify-self: start;
+  color: var(--danger);
+  font-weight: 600;
+}

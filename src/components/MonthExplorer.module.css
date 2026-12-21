@@ -1,3 +1,48 @@
+/* Oranges standing on a leaf-green line. Scrolls sideways for long stays. */
+.grove {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2px;
+  margin: 22px -16px 4px;
+  padding: 0 12px 12px;
+  border-bottom: 2px solid var(--leaf);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.month {
+  flex: 1 0 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.month svg {
+  transition: transform 0.15s;
+}
+
+.month:active svg {
+  transform: scale(0.94);
+}
+
+.month b {
+  margin-top: 2px;
+  font-size: 14px;
+}
+
+.month small {
+  font-size: 11px;
+  color: var(--soft);
+}
+
+.on b {
+  color: var(--leaf);
+}
+
 .heading {
   display: flex;
   justify-content: space-between;
@@ -6,14 +51,14 @@
   margin: 22px 0 6px;
 }
 
-.heading h1 {
+.heading h2 {
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 36px;
   margin: 0;
 }
 
-.heading h1 small {
+.heading h2 small {
   font-size: 18px;
   color: var(--soft);
 }
