@@ -70,7 +70,8 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
         .select("id");
   if (error || data.length === 0) return { error: "Spremanje nije uspjelo. Pokušaj ponovno." };
 
-  redirect("/");
+  // A new Cost shows up on the overview; an edited one back in the list.
+  redirect(id ? "/troskovi" : "/");
 }
 
 // A plain delete for now; the Bin replaces it in ticket 09.
@@ -79,5 +80,5 @@ export async function deleteCost(id: string): Promise<CostFormState> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("costs").delete().eq("id", id).select("id");
   if (error || data.length === 0) return { error: "Brisanje nije uspjelo. Pokušaj ponovno." };
-  redirect("/");
+  redirect("/troskovi");
 }

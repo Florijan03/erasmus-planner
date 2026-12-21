@@ -7,14 +7,11 @@ import { getCurrentStudent, type Student } from "@/lib/auth";
 import { loadMyPlan } from "@/lib/my-plan";
 import type { ErasmusStay } from "@/lib/stays";
 import {
-  describeRecurrence,
   formatDate,
-  formatMoney,
   formatWholeEuros,
   overview,
   type MonthKey,
 } from "@/plan";
-import styles from "./overview.module.css";
 
 export default function OverviewPage() {
   return (
@@ -31,13 +28,8 @@ async function Overview() {
   const mine = await loadMyPlan(student);
   if (!mine) return <NoStay student={student} />;
 
-  const { stay, categories, categoryName } = mine;
+  const { stay, categories } = mine;
   const plan = overview(mine.plan, student.id);
-  const categoryOrder = new Map(categories.map((c, i) => [c.id, i]));
-  const lines = [...plan.costs].sort(
-    (a, b) =>
-      (categoryOrder.get(a.cost.categoryId) ?? 99) - (categoryOrder.get(b.cost.categoryId) ?? 99),
-  );
 
   return (
     <>
@@ -69,34 +61,17 @@ async function Overview() {
         initialMonth={startingMonth(plan.months.map((m) => m.month))}
       />
 
-      <section className={styles.section}>
-        <h2>Moji troškovi</h2>
-        {lines.length === 0 ? (
-          <p className={styles.hint}>Još nema troškova. Dodaj prvi zelenim gumbom +.</p>
-        ) : (
-          <ul className={styles.costs}>
-            {lines.map((line) => (
-              <li key={line.cost.id}>
-                <Link href={`/trosak/${line.cost.id}`}>
-                  <span className={styles.costName}>
-                    {line.cost.name}
-                    <small>
-                      {categoryName(line.cost.categoryId)} · {describeRecurrence(line.cost.recurrence)}
-                    </small>
-                    {plan.outsideStay.includes(line.cost.id) && (
-                      <small className={styles.outside}>izvan boravka, ne ulazi u zbroj</small>
-                    )}
-                  </span>
-                  <b className="num">
-                    {formatMoney(line.cost.amount)}
-                    {line.cost.recurrence.kind === "monthly" && <small>/mj.</small>}
-                  </b>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <Link href="/troskovi" className="costs-card">
+        <span>
+          <b>Moji troškovi</b>
+          <small>
+            {plan.costs.length === 0
+              ? "Još nema troškova"
+              : `${plan.costs.length} ${costsPlural(plan.costs.length)} · popis i uređivanje`}
+          </small>
+        </span>
+        <span aria-hidden>→</span>
+      </Link>
 
       <Link href="/trosak/novi" className="add-cost" aria-label="Dodaj trošak">
         +
@@ -147,6 +122,10 @@ function academicYear(stay: ErasmusStay) {
   const from = stay.arrivesOn.slice(0, 4);
   const to = stay.departsOn.slice(0, 4);
   return from === to ? from : `${from}/${to.slice(2)}`;
+}
+
+function costsPlural(n: number) {
+  return plural(n, "trošak", "troška", "troškova");
 }
 
 function plural(n: number, one: string, few: string, many: string) {
