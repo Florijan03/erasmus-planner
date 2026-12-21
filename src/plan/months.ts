@@ -44,6 +44,10 @@ export function monthName(month: MonthKey): string {
   return MONTH_NAMES[Number(month.slice(5, 7)) - 1];
 }
 
+export function formatMonth(month: MonthKey): string {
+  return `${monthName(month)} ${month.slice(0, 4)}.`;
+}
+
 export function formatDate(date: IsoDate): string {
   const [year, month, day] = parse(date);
   return `${day}. ${month}. ${year}.`;

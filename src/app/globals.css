@@ -197,37 +197,8 @@ select:focus {
   white-space: nowrap;
 }
 
-/* The Erasmus Stay on the overview: where, when, and its months. */
-.stay {
-  margin-top: 22px;
-}
-
-.stay h2 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 28px;
-  margin: 0;
-}
-
-.stay p {
-  margin: 2px 0 12px;
-  color: var(--soft);
-  font-size: 13px;
-}
-
-.months {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.months li {
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  font-size: 13px;
+/* Heading of an inner screen, under the top line. */
+.page-title {
+  margin: 18px 0 0;
+  font-size: 40px;
 }

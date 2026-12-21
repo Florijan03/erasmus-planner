@@ -1,0 +1,96 @@
+.section {
+  margin-top: 26px;
+}
+
+.section h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 28px;
+  margin: 0 0 4px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--soft);
+}
+
+.month {
+  display: block;
+  padding: 10px 0 9px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Thin orange proportion bar, as in the Naranča prototype. */
+.bar {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--rule);
+  margin-top: 7px;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--orange);
+}
+
+.costs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.costs a {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+}
+
+.costName {
+  min-width: 0;
+}
+
+.costName small {
+  display: block;
+  font-size: 12px;
+  color: var(--soft);
+}
+
+.costs b small {
+  font-weight: 400;
+  color: var(--soft);
+  margin-left: 2px;
+}
+
+.costName .outside {
+  color: var(--danger);
+}
+
+.add {
+  position: fixed;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  right: max(16px, calc(50% - 199px));
+  z-index: 5;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--leaf);
+  color: #fff;
+  font-size: 32px;
+  line-height: 58px;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgb(30 60 30 / 0.25);
+}

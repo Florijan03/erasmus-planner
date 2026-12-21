@@ -16,6 +16,15 @@ const ICONS = {
       <path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M17 7v6M14 10h6" />
     </>
   ),
+  categories: (
+    <>
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+    </>
+  ),
+  bin: <path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5M14 11v5" />,
   signOut: <path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />,
 };
 
@@ -86,6 +95,19 @@ export function Menu({ email, isAdmin }: { email: string; isAdmin: boolean }) {
                 <Icon>{item.icon}</Icon>
                 {item.label}
               </Link>
+            ))}
+            {/* Kategorije and Koš arrive with tickets 05 and 09. */}
+            {(
+              [
+                ["Kategorije", ICONS.categories],
+                ["Koš", ICONS.bin],
+              ] as const
+            ).map(([label, icon]) => (
+              <span key={label} className={styles.item} aria-disabled="true">
+                <Icon>{icon}</Icon>
+                {label}
+                <small className={styles.soon}>uskoro</small>
+              </span>
             ))}
             <form action={signOut} className={styles.signOut}>
               <button type="submit" className={styles.item}>
