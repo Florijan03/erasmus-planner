@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseEnv } from "./env";
+import { withSessionLifetime } from "./session-cookie";
 
 const PUBLIC_PATHS = ["/prijava", "/auth/"];
 
@@ -21,7 +22,7 @@ export async function updateSession(request: NextRequest) {
         }
         response = NextResponse.next({ request });
         for (const { name, value, options } of cookiesToSet) {
-          response.cookies.set(name, value, options);
+          response.cookies.set(name, value, withSessionLifetime(options));
         }
       },
     },

@@ -16,6 +16,10 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 This is Next.js 16 with Cache Components on. Its APIs and conventions differ from older versions (for example, `proxy.ts` replaces `middleware.ts`, and reading cookies must happen behind `<Suspense>`). Read the relevant guide in `node_modules/next/dist/docs/` before writing Next.js code, and heed deprecation notices.
 
+## Supabase
+
+Migrations live in `supabase/migrations/` and are applied with `npx supabase db push`. This project does **not** grant table access to the `anon` or `authenticated` roles automatically: every new table needs explicit `grant` statements, alongside its Row Level Security policies, or the app's queries fail with no rows.
+
 ## Commands
 
 - `npm run dev`: start the app locally
