@@ -26,3 +26,11 @@ export async function getCurrentStudent(): Promise<Student> {
 
   return { id: student.id, email: student.email, isAdmin: student.is_admin };
 }
+
+// For the admin page and its actions. Everyone else is sent to the overview.
+// (Row Level Security enforces the same rule in the database.)
+export async function requireAdmin(): Promise<Student> {
+  const student = await getCurrentStudent();
+  if (!student.isAdmin) redirect("/");
+  return student;
+}

@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { Orange } from "@/components/Orange";
+import { Topbar } from "@/components/Topbar";
 import { getCurrentStudent } from "@/lib/auth";
-import { formatWholeEuros } from "@/plan";
-import { signOut } from "./auth/actions";
+import { getMyStay } from "@/lib/stays";
+import { formatDate, formatWholeEuros, monthName, stayMonths } from "@/plan";
 
 export default function OverviewPage() {
   return (
@@ -16,21 +18,11 @@ export default function OverviewPage() {
 
 async function Overview() {
   const student = await getCurrentStudent();
+  const stay = await getMyStay(student.id);
 
   return (
     <>
-      <div className="topbar">
-        <span>Erasmus planer</span>
-        <details className="menu">
-          <summary aria-label="Izbornik">≡</summary>
-          <div className="menu-panel">
-            <div className="who">{student.email}</div>
-            <form action={signOut}>
-              <button type="submit">Odjava</button>
-            </form>
-          </div>
-        </details>
-      </div>
+      <Topbar student={student} />
 
       <div className="hero">
         <div className="hero-text">
@@ -46,14 +38,32 @@ async function Overview() {
         </div>
       </div>
 
-      <section className="empty">
-        <h2>Nema Erasmus boravka</h2>
-        <p>
-          {student.isAdmin
-            ? "Uskoro ćeš ovdje moći napraviti Erasmus boravak i dodati studente."
-            : "Administrator te još nije dodao u Erasmus boravak."}
-        </p>
-      </section>
+      {stay ? (
+        <section className="stay">
+          <h2>{stay.city}</h2>
+          <p>
+            {formatDate(stay.arrivesOn)} – {formatDate(stay.departsOn)}
+          </p>
+          <ul className="months">
+            {stayMonths(stay.arrivesOn, stay.departsOn).map((month) => (
+              <li key={month}>{monthName(month)}</li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <section className="empty">
+          <h2>Nema Erasmus boravka</h2>
+          <p>
+            {student.isAdmin ? (
+              <>
+                Napravi Erasmus boravak i dodaj studente na <Link href="/admin">admin stranici</Link>.
+              </>
+            ) : (
+              "Administrator te još nije dodao u Erasmus boravak."
+            )}
+          </p>
+        </section>
+      )}
     </>
   );
 }

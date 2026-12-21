@@ -1,0 +1,181 @@
+import { Suspense } from "react";
+import { Topbar } from "@/components/Topbar";
+import { requireAdmin } from "@/lib/auth";
+import { listInvitations, listStays, type ErasmusStay } from "@/lib/stays";
+import { formatDate, monthName, stayMonths } from "@/plan";
+import {
+  addStudentToStay,
+  createStay,
+  inviteEmail,
+  removeInvitation,
+  removeStudentFromStay,
+  updateStay,
+} from "./actions";
+import styles from "./admin.module.css";
+
+export const metadata = { title: "Admin · Erasmus planer" };
+
+const ERRORS: Record<string, string> = {
+  email: "To ne izgleda kao e-mail adresa.",
+  "vec-pozvan": "Taj e-mail je već pozvan.",
+  sebe: "Ne možeš ukloniti vlastiti e-mail.",
+  boravak: "Upiši grad, datum dolaska i datum odlaska.",
+  datumi: "Datum odlaska ne može biti prije datuma dolaska.",
+  spremanje: "Spremanje nije uspjelo. Pokušaj ponovno.",
+};
+
+export default function AdminPage({ searchParams }: PageProps<"/admin">) {
+  return (
+    <main className="page">
+      <Suspense fallback={<p className="skeleton">Učitavam…</p>}>
+        <Admin searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Admin({ searchParams }: Pick<PageProps<"/admin">, "searchParams">) {
+  const admin = await requireAdmin();
+  const [{ greska }, { invitations, students }, stays] = await Promise.all([
+    searchParams,
+    listInvitations(),
+    listStays(),
+  ]);
+  const error = typeof greska === "string" ? ERRORS[greska] : undefined;
+
+  return (
+    <>
+      <Topbar student={admin} back />
+      <h1 className={`title ${styles.heading}`}>Admin</h1>
+      {error && <p className={styles.error} role="alert">{error}</p>}
+
+      <section className={styles.section}>
+        <h2>Pozvani studenti</h2>
+        <p className={styles.hint}>
+          Samo ovi e-mailovi mogu ući u aplikaciju. Ako ukloniš e-mail, ta osoba odmah gubi pristup.
+        </p>
+        <ul className={styles.list}>
+          {invitations.map((i) => (
+            <li key={i.email}>
+              <span className={styles.email}>
+                {i.email}
+                <small>
+                  {i.isAdmin ? "admin · " : ""}
+                  {i.signedIn ? "prijavljen/a" : "još se nije prijavio/la"}
+                </small>
+              </span>
+              {i.email !== admin.email && (
+                <form action={removeInvitation}>
+                  <input type="hidden" name="email" value={i.email} />
+                  <button type="submit" className={styles.remove} aria-label={`Ukloni ${i.email}`}>
+                    Ukloni
+                  </button>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+        <form action={inviteEmail} className={styles.inline}>
+          <input type="email" name="email" placeholder="ime@gmail.com" required aria-label="E-mail" />
+          <button type="submit" className="btn">Pozovi</button>
+        </form>
+      </section>
+
+      <section className={styles.section}>
+        <h2>Erasmus boravci</h2>
+        {stays.map((stay) => (
+          <StayCard key={stay.id} stay={stay} students={students} />
+        ))}
+
+        <details className={styles.card}>
+          <summary className={styles.newStay}>+ Novi Erasmus boravak</summary>
+          <StayForm action={createStay} submitLabel="Napravi boravak" />
+        </details>
+      </section>
+    </>
+  );
+}
+
+function StayCard({ stay, students }: { stay: ErasmusStay; students: { id: string; email: string }[] }) {
+  const months = stayMonths(stay.arrivesOn, stay.departsOn);
+  const notInStay = students.filter((s) => !stay.students.some((m) => m.id === s.id));
+
+  return (
+    <article className={styles.card}>
+      <h3>{stay.city}</h3>
+      <p className={styles.hint}>
+        {formatDate(stay.arrivesOn)} – {formatDate(stay.departsOn)} · {months.length}{" "}
+        {months.length === 1 ? "mjesec" : months.length < 5 ? "mjeseca" : "mjeseci"} (
+        {months.map(monthName).join(", ")})
+      </p>
+
+      <details>
+        <summary className={styles.edit}>Uredi grad i datume</summary>
+        <StayForm action={updateStay} stay={stay} submitLabel="Spremi" />
+      </details>
+
+      <h4>Studenti</h4>
+      {stay.students.length === 0 && <p className={styles.hint}>Još nema studenata.</p>}
+      <ul className={styles.list}>
+        {stay.students.map((s) => (
+          <li key={s.id}>
+            <span className={styles.email}>{s.email}</span>
+            <form action={removeStudentFromStay}>
+              <input type="hidden" name="stayId" value={stay.id} />
+              <input type="hidden" name="studentId" value={s.id} />
+              <button type="submit" className={styles.remove} aria-label={`Makni ${s.email}`}>
+                Makni
+              </button>
+            </form>
+          </li>
+        ))}
+      </ul>
+      {notInStay.length > 0 ? (
+        <form action={addStudentToStay} className={styles.inline}>
+          <input type="hidden" name="stayId" value={stay.id} />
+          <select name="studentId" aria-label="Student" required>
+            {notInStay.map((s) => (
+              <option key={s.id} value={s.id}>{s.email}</option>
+            ))}
+          </select>
+          <button type="submit" className="btn">Dodaj</button>
+        </form>
+      ) : (
+        <p className={styles.hint}>
+          Pozvani student se mora jednom prijaviti prije nego ga možeš dodati.
+        </p>
+      )}
+    </article>
+  );
+}
+
+function StayForm({
+  action,
+  stay,
+  submitLabel,
+}: {
+  action: (form: FormData) => Promise<void>;
+  stay?: ErasmusStay;
+  submitLabel: string;
+}) {
+  return (
+    <form action={action} className={styles.stayForm}>
+      {stay && <input type="hidden" name="stayId" value={stay.id} />}
+      <label>
+        Grad
+        <input name="city" defaultValue={stay?.city ?? "Valencia"} required />
+      </label>
+      <div className={styles.dates}>
+        <label>
+          Dolazak
+          <input type="date" name="arrivesOn" defaultValue={stay?.arrivesOn} required />
+        </label>
+        <label>
+          Odlazak
+          <input type="date" name="departsOn" defaultValue={stay?.departsOn} required />
+        </label>
+      </div>
+      <button type="submit" className="btn">{submitLabel}</button>
+    </form>
+  );
+}

@@ -1,0 +1,122 @@
+.heading {
+  margin: 18px 0 4px;
+}
+
+.error {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+
+.section {
+  margin-top: 28px;
+}
+
+.section h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 26px;
+  margin: 0 0 4px;
+}
+
+.hint {
+  margin: 0 0 10px;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.list {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.email {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.email small {
+  display: block;
+  color: var(--soft);
+  font-size: 12px;
+}
+
+.remove {
+  color: var(--danger);
+  font-size: 13px;
+  padding: 6px 4px;
+}
+
+.inline {
+  display: flex;
+  gap: 8px;
+}
+
+.inline input,
+.inline select {
+  flex: 1;
+  min-width: 0;
+}
+
+.card {
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-left: 5px solid var(--orange);
+  border-radius: 12px;
+}
+
+.card h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+  margin: 0;
+}
+
+.card h4 {
+  margin: 14px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.edit,
+.newStay {
+  cursor: pointer;
+  color: var(--leaf);
+  font-weight: 600;
+}
+
+.stayForm {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.stayForm label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
