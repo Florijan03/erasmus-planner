@@ -1,5 +1,5 @@
 import { AddSheet } from "@/components/AddSheet";
-import { Topbar } from "@/components/Topbar";
+import { BACK_HOME, Topbar } from "@/components/Topbar";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
 import type { Student } from "@/lib/auth";
@@ -17,7 +17,7 @@ export function CostsScreen({ student, mine }: { student: Student; mine: MyPlan 
 
   return (
     <I18nProvider lang={lang}>
-      <Topbar student={student} />
+      <Topbar student={student} back={BACK_HOME} />
       <h1 className="title page-title">{t.costs.title}</h1>
       <p className={styles.summary}>
         {t.costs.summary(plan.costs.length)}

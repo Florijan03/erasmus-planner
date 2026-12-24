@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { NAV_ICONS, NavIcon } from "@/components/NavIcon";
-import { Topbar } from "@/components/Topbar";
+import { BACK_HOME, Topbar } from "@/components/Topbar";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
 import type { Student } from "@/lib/auth";
@@ -22,7 +22,7 @@ export function MoreScreen({ student }: { student: Student }) {
 
   return (
     <I18nProvider lang={student.language}>
-      <Topbar student={student} />
+      <Topbar student={student} back={BACK_HOME} />
       <h1 className="title page-title">{t.more.title}</h1>
 
       <Link href="/postavke" className={styles.me}>

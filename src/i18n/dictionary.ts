@@ -16,6 +16,8 @@ const hr = {
   loading: "Učitavam…",
 
   menu: {
+    open: "Izbornik",
+    close: "Zatvori izbornik",
     tabs: "Glavni dijelovi",
     plan: "Moj plan",
     costs: "Moji troškovi",
@@ -488,6 +490,8 @@ const en: Dictionary = {
   loading: "Loading…",
 
   menu: {
+    open: "Menu",
+    close: "Close menu",
     tabs: "Main sections",
     plan: "My plan",
     costs: "My costs",

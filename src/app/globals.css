@@ -270,7 +270,7 @@ select:focus {
   position: fixed;
   border: 0;
   cursor: pointer;
-  bottom: calc(var(--tabbar) + 16px + env(safe-area-inset-bottom));
+  bottom: calc(var(--tabbar) + 20px + env(safe-area-inset-bottom));
   right: max(16px, calc(50% - 199px));
   z-index: 5;
   width: 60px;
@@ -288,10 +288,23 @@ select:focus {
 /* Room under the last row so the + never covers it. */
 /* The tab bar at the bottom, as in an iPhone app. */
 :root {
+  --tabbar: 0px;
+}
+
+:root[data-display="app"] {
   --tabbar: 56px;
 }
 
+:root[data-display="app"] .only-web,
+:root:not([data-display="app"]) .only-app {
+  display: none;
+}
+
 .tabbar {
+  display: none;
+}
+
+:root[data-display="app"] .tabbar {
   position: fixed;
   left: 0;
   right: 0;
@@ -328,7 +341,7 @@ select:focus {
   height: 24px;
 }
 
-.page:has(.tabbar) {
+:root[data-display="app"] .page:has(.tabbar) {
   padding-bottom: calc(var(--tabbar) + 32px + env(safe-area-inset-bottom));
 }
 
@@ -336,8 +349,14 @@ select:focus {
   padding-bottom: calc(var(--tabbar) + 100px + env(safe-area-inset-bottom));
 }
 
-/* A tab's first screen: no back link, the title at the top. */
+/* The overview: in a browser only the ≡ menu; in the app nothing, so the
+   stay's name sits at the top. */
 .topbar.root {
+  min-height: 36px;
+  padding-top: 6px;
+}
+
+:root[data-display="app"] .topbar.root {
   min-height: 0;
   padding-top: 10px;
 }
