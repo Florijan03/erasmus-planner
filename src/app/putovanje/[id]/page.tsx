@@ -13,6 +13,7 @@ import {
   formatDate,
   formatMoney,
   formatWholeEuros,
+  liveTrips,
   monthName,
   tripView,
   type CostLine,
@@ -41,7 +42,7 @@ async function TripScreen({ params, searchParams }: PageProps<"/putovanje/[id]">
     listCategories(student.id, "trip"),
   ]);
   if (!mine) redirect("/");
-  if (!mine.plan.trips?.some((t) => t.id === id)) notFound();
+  if (!liveTrips(mine.plan).some((t) => t.id === id)) notFound();
 
   const view = tripView(mine.plan, student.id, id);
   const { trip } = view;
@@ -143,12 +144,11 @@ async function TripScreen({ params, searchParams }: PageProps<"/putovanje/[id]">
         {canDeleteTrip(trip, student.id) ? (
           <form action={deleteTrip} className={styles.delete}>
             <input type="hidden" name="tripId" value={trip.id} />
-            <label>
-              <input type="checkbox" name="confirm" required />
-              <span>Obriši putovanje zajedno sa svim njegovim troškovima.</span>
-            </label>
+            <span className={styles.hint}>
+              Putovanje i svi njegovi troškovi idu u Koš, odakle ih možeš vratiti.
+            </span>
             <button type="submit" className={styles.danger}>
-              Obriši putovanje
+              Premjesti u koš
             </button>
           </form>
         ) : (

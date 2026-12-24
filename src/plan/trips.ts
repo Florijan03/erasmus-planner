@@ -8,6 +8,8 @@ export type Trip = {
   startsOn: IsoDate;
   endsOn: IsoDate;
   participantIds: string[]; // everyone on the Trip, its creator included
+  deletedAt?: string | null; // in the Bin since
+  deletedBy?: string | null;
 };
 
 // Any Participant can edit a Trip; only its creator can delete it.

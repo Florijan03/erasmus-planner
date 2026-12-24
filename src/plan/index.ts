@@ -2,6 +2,16 @@
 // Everything outside (database, screens) talks to it only through this file.
 export { parseAmount } from "./amount";
 export {
+  binContents,
+  canBinCost,
+  canBinTrip,
+  canPurge,
+  restoreCheck,
+  type BinContents,
+  type BinItem,
+  type RestoreCheck,
+} from "./bin";
+export {
   canDeleteCategory,
   canRenameCategory,
   visibleCategories,
@@ -23,6 +33,7 @@ export {
   canDeleteCost,
   canEditCost,
   canSeeCost,
+  liveTrips,
   monthView,
   overview,
   participantsOf,

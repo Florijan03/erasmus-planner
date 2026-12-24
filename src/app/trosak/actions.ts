@@ -8,7 +8,7 @@ import { getMyStay } from "@/lib/stays";
 import { getTrip } from "@/lib/trips";
 import { createClient } from "@/lib/supabase/server";
 import {
-  canDeleteCost,
+  canBinCost,
   canEditCost,
   canPlaceInCategory,
   checkSplit,
@@ -58,7 +58,7 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
 
   const id = text(form, "id");
   const existing = id ? await getCost(id) : null;
-  if (id && !existing) return { error: "Ovaj trošak ne možeš uređivati." };
+  if (id && (!existing || existing.deletedAt)) return { error: "Ovaj trošak ne možeš uređivati." };
   const createdBy = existing?.createdBy ?? student.id;
 
   // A Trip's Cost stays on its Trip, is one-off and uses the Trip Categories.
@@ -175,15 +175,15 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
   redirect(tripId ? `/putovanje/${tripId}` : existing ? "/troskovi" : "/");
 }
 
-// A plain delete for now; the Bin replaces it in ticket 09. Only the creator may.
+// Sends a Cost to the Bin. Only its creator may.
 export async function deleteCost(id: string): Promise<CostFormState> {
   const student = await getCurrentStudent();
   const cost = await getCost(id);
-  if (!cost || !canDeleteCost(cost, student.id)) {
+  if (!cost || !canBinCost(cost, student.id)) {
     return { error: "Samo onaj tko je dodao trošak može ga obrisati." };
   }
   const supabase = await createClient();
-  const { data, error } = await supabase.from("costs").delete().eq("id", id).select("id");
-  if (error || data.length === 0) return { error: "Brisanje nije uspjelo. Pokušaj ponovno." };
+  const { error } = await supabase.rpc("bin_cost", { cost: id });
+  if (error) return { error: "Brisanje nije uspjelo. Pokušaj ponovno." };
   redirect(cost.tripId ? `/putovanje/${cost.tripId}` : "/troskovi");
 }

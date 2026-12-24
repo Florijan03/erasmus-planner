@@ -474,9 +474,9 @@ export function CostForm({ stay, categories, students, viewerId, cost, trip }: P
         <form action={remove} className={styles.delete}>
           {confirmDelete ? (
             <>
-              <span>Sigurno obrisati „{cost.name}”?</span>
+              <span>Premjestiti „{cost.name}” u Koš? Odande ga možeš vratiti.</span>
               <button type="submit" className={styles.danger} disabled={deleting}>
-                {deleting ? "Brišem…" : "Da, obriši"}
+                {deleting ? "Premještam…" : "Da, u koš"}
               </button>
               <button type="button" onClick={() => setConfirmDelete(false)}>
                 Odustani

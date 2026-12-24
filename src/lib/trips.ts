@@ -9,9 +9,12 @@ type TripRow = {
   starts_on: string;
   ends_on: string;
   trip_participants: { student_id: string }[];
+  deleted_at: string | null;
+  deleted_by: string | null;
 };
 
-const TRIP_COLUMNS = "id, created_by, name, starts_on, ends_on, trip_participants(student_id)";
+const TRIP_COLUMNS =
+  "id, created_by, name, starts_on, ends_on, deleted_at, deleted_by, trip_participants(student_id)";
 
 function toTrip(row: TripRow): Trip {
   return {
@@ -21,10 +24,13 @@ function toTrip(row: TripRow): Trip {
     startsOn: row.starts_on,
     endsOn: row.ends_on,
     participantIds: row.trip_participants.map((p) => p.student_id),
+    deletedAt: row.deleted_at,
+    deletedBy: row.deleted_by,
   };
 }
 
-// The Trips of an Erasmus Stay this Student can see (Row Level Security decides).
+// The Trips of an Erasmus Stay this Student can see (Row Level Security
+// decides), including those in the Bin.
 export async function listTrips(stayId: string): Promise<Trip[]> {
   const supabase = await createClient();
   const { data, error } = await supabase

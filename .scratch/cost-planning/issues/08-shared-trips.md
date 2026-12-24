@@ -4,9 +4,9 @@
 
 **Blocked by:** 06 (Shared Costs), 07 (Personal Trips)
 
-**Status:** ready-for-human (built; the screens still need a try-out on the live app)
+**Status:** done
 
-- [ ] A Student can create a Trip with chosen Participants from the Erasmus Stay
+- [x] A Student can create a Trip with chosen Participants from the Erasmus Stay
 - [x] Costs on a shared Trip are Shared between all Trip Participants by default, using the Share rules from ticket 06
 - [x] A Cost on a shared Trip can be a Per-person Cost: each Participant carries the full amount (tested: €30 food per person on a Trip of two adds €30 to each)
 - [x] A Cost on a shared Trip can be a Personal Cost of one Participant, visible to all Participants (tested)

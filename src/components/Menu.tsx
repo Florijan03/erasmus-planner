@@ -59,6 +59,7 @@ export function Menu({ email, isAdmin }: { email: string; isAdmin: boolean }) {
     { href: "/troskovi", label: "Moji troškovi", icon: ICONS.costs },
     { href: "/putovanja", label: "Putovanja", icon: ICONS.trips },
     { href: "/kategorije", label: "Kategorije", icon: ICONS.categories },
+    { href: "/kos", label: "Koš", icon: ICONS.bin },
     ...(isAdmin ? [{ href: "/admin", label: "Admin", icon: ICONS.admin }] : []),
   ];
 
@@ -101,12 +102,6 @@ export function Menu({ email, isAdmin }: { email: string; isAdmin: boolean }) {
                 {item.label}
               </Link>
             ))}
-            {/* The Bin arrives with ticket 09. */}
-            <span className={styles.item} aria-disabled="true">
-              <Icon>{ICONS.bin}</Icon>
-              Koš
-              <small className={styles.soon}>uskoro</small>
-            </span>
             <form action={signOut} className={styles.signOut}>
               <button type="submit" className={styles.item}>
                 <Icon>{ICONS.signOut}</Icon>

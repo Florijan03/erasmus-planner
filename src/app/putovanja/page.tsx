@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Topbar } from "@/components/Topbar";
 import { getCurrentStudent } from "@/lib/auth";
 import { loadMyPlan } from "@/lib/my-plan";
-import { formatDate, formatMoney, monthName, tripView } from "@/plan";
+import { formatDate, formatMoney, liveTrips, monthName, tripView } from "@/plan";
 
 export const metadata = { title: "Putovanja · Erasmus planer" };
 
@@ -23,7 +23,7 @@ async function Trips() {
   const mine = await loadMyPlan(student);
   if (!mine) redirect("/");
 
-  const trips = (mine.plan.trips ?? []).map((trip) => tripView(mine.plan, student.id, trip.id));
+  const trips = liveTrips(mine.plan).map((trip) => tripView(mine.plan, student.id, trip.id));
   const total = trips.reduce((sum, t) => sum + t.myTotal, 0);
 
   return (

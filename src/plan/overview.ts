@@ -20,6 +20,9 @@ export type Cost = {
   sharing: "personal" | "shared" | "per-person";
   split?: Split | null; // a Shared Cost's Participants and Shares
   isPrivate?: boolean; // a Personal Cost on a shared Trip that only its owner sees
+  deletedAt?: string | null; // in the Bin since
+  deletedBy?: string | null;
+  deletedWith?: "trip" | "category" | null; // went to the Bin together with its Trip or Category
   note?: string | null;
 };
 
@@ -106,16 +109,23 @@ function costMonths(cost: Cost, months: MonthKey[], trips: Map<string, Trip>): M
   );
 }
 
+// The Trips that are not in the Bin.
+export function liveTrips(plan: StayPlan): Trip[] {
+  return (plan.trips ?? []).filter((t) => !t.deletedAt);
+}
+
 // The viewing Student's numbers for an Erasmus Stay: the total for the whole
 // stay, the total for each month, and the Costs behind them.
 export function overview(plan: StayPlan, viewerId: string): Overview {
   const months = stayMonths(plan.arrivesOn, plan.departsOn);
-  const trips = new Map((plan.trips ?? []).map((t) => [t.id, t]));
+  const trips = new Map(liveTrips(plan).map((t) => [t.id, t]));
   const perMonth = new Map(months.map((m) => [m, 0]));
   const costs: CostLine[] = [];
   const outsideStay: string[] = [];
 
   for (const cost of plan.costs) {
+    // Things in the Bin count nowhere, and neither do the Costs of a binned Trip.
+    if (cost.deletedAt || (cost.tripId && !trips.has(cost.tripId))) continue;
     const amount = myAmount(cost, viewerId, trips);
     if (amount === null) continue;
 
@@ -162,7 +172,7 @@ export type MonthView = {
 export function monthView(plan: StayPlan, viewerId: string, month: MonthKey): MonthView {
   const lines = overview(plan, viewerId).costs.filter((line) => line.months.includes(month));
   const categories = byCategory(lines.filter((line) => !line.cost.tripId));
-  const trips = (plan.trips ?? [])
+  const trips = liveTrips(plan)
     .map((trip) => ({
       trip,
       total: lines
@@ -191,13 +201,13 @@ export type TripView = {
 // lists every Cost the Student can see on the Trip, including other
 // Participants' Personal Costs, which count nothing towards the Student's part.
 export function tripView(plan: StayPlan, viewerId: string, tripId: string): TripView {
-  const trip = (plan.trips ?? []).find((t) => t.id === tripId);
-  if (!trip) throw new Error(`Unknown Trip ${tripId}`);
+  const trip = liveTrips(plan).find((t) => t.id === tripId);
+  if (!trip) throw new Error(`Unknown or binned Trip ${tripId}`);
   const months = stayMonths(plan.arrivesOn, plan.departsOn);
   const trips = [trip];
 
   const lines = plan.costs
-    .filter((cost) => cost.tripId === tripId && canSeeCost(cost, viewerId, trips))
+    .filter((cost) => cost.tripId === tripId && !cost.deletedAt && canSeeCost(cost, viewerId, trips))
     .map((cost): CostLine => {
       const amount = myAmount(cost, viewerId, trips) ?? 0;
       const counted = costMonths(cost, months, new Map([[trip.id, trip]]));

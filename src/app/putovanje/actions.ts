@@ -62,13 +62,12 @@ export async function updateTrip(form: FormData) {
   redirect(page);
 }
 
-// Deletes a Trip with its Costs; the Bin replaces this in ticket 09.
+// Sends a Trip and its Costs to the Bin. Only its creator may.
 export async function deleteTrip(form: FormData) {
   await getCurrentStudent();
   const id = text(form, "tripId");
-  if (form.get("confirm") !== "on") redirect(`/putovanje/${id}?greska=potvrda`);
   const supabase = await createClient();
-  const { data, error } = await supabase.from("trips").delete().eq("id", id).select("id");
-  if (error || data.length === 0) redirect(`/putovanje/${id}?greska=spremanje`);
+  const { error } = await supabase.rpc("bin_trip", { trip: id });
+  if (error) redirect(`/putovanje/${id}?greska=spremanje`);
   redirect("/putovanja");
 }

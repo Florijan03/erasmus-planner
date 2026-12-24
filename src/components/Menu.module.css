@@ -129,20 +129,6 @@
   text-align: left;
 }
 
-.item[aria-disabled="true"] {
-  color: var(--soft);
-  cursor: default;
-}
-
-.soon {
-  margin-left: auto;
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--bg);
-  border: 1px solid var(--rule);
-}
-
 .item svg {
   color: var(--soft);
 }
@@ -169,21 +155,7 @@
 }
 
 .signOut .item,
-.signOut .item[aria-disabled="true"] {
-  color: var(--soft);
-  cursor: default;
-}
-
-.soon {
-  margin-left: auto;
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--bg);
-  border: 1px solid var(--rule);
-}
-
-.item svg {
+.signOut .item svg {
   color: var(--danger);
 }
 
@@ -205,8 +177,4 @@
   .backdrop {
     animation: none;
   }
-}
-
-.item[aria-disabled="true"]:hover {
-  background: none;
 }

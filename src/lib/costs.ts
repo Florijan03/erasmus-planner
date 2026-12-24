@@ -16,12 +16,15 @@ type CostRow = {
   trip_id: string | null;
   sharing: "personal" | "shared" | "per_person";
   is_private: boolean;
+  deleted_at: string | null;
+  deleted_by: string | null;
+  deleted_with: "trip" | "category" | null;
   split_mode: "equal" | "percent" | "amount" | null;
   cost_shares: { student_id: string; value: number | null }[];
 };
 
 const COST_COLUMNS =
-  "id, created_by, name, amount_cents, category_id, note, recurrence, start_month, end_month, month, trip_id, sharing, is_private, split_mode, cost_shares(student_id, value)";
+  "id, created_by, name, amount_cents, category_id, note, recurrence, start_month, end_month, month, trip_id, sharing, is_private, deleted_at, deleted_by, deleted_with, split_mode, cost_shares(student_id, value)";
 
 function toCost(row: CostRow): Cost {
   return {
@@ -34,6 +37,9 @@ function toCost(row: CostRow): Cost {
     tripId: row.trip_id,
     sharing: row.sharing === "per_person" ? "per-person" : row.sharing,
     isPrivate: row.is_private,
+    deletedAt: row.deleted_at,
+    deletedBy: row.deleted_by,
+    deletedWith: row.deleted_with,
     split:
       row.sharing === "shared" && row.split_mode
         ? {
@@ -48,7 +54,8 @@ function toCost(row: CostRow): Cost {
   };
 }
 
-// Every Cost of the Erasmus Stay this Student may see (Row Level Security decides).
+// Every Cost of the Erasmus Stay this Student may see (Row Level Security
+// decides), including those in the Bin; the Plan module leaves binned ones out.
 export async function listCosts(stayId: string): Promise<Cost[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
