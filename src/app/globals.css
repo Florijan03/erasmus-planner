@@ -393,3 +393,16 @@ select:focus {
     display: none;
   }
 }
+
+/* Shown while offline: the screen is the last loaded copy. */
+.offline-notice {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: 0;
+  padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px;
+  text-align: center;
+}

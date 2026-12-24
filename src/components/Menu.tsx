@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { signOut } from "@/app/auth/actions";
+import { forgetOfflineCopies } from "./OfflineSupport";
 import styles from "./Menu.module.css";
 
 type Item = { href: string; label: string; icon: React.ReactNode };
@@ -114,7 +115,7 @@ export function Menu({ name, email, isAdmin }: { name: string; email: string; is
                 {item.label}
               </Link>
             ))}
-            <form action={signOut} className={styles.signOut}>
+            <form action={signOut} onSubmit={forgetOfflineCopies} className={styles.signOut}>
               <button type="submit" className={styles.item}>
                 <Icon>{ICONS.signOut}</Icon>
                 Odjava

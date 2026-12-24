@@ -8,6 +8,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Everything except Next internals and the PWA files the browser fetches without a session.
-    "/((?!_next/static|_next/image|manifest.webmanifest|icon|apple-icon|favicon.ico).*)",
+    "/((?!_next/static|_next/image|manifest.webmanifest|icon|apple-icon|favicon.ico|sw.js|offline.html).*)",
   ],
 };
