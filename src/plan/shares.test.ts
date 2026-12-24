@@ -4,6 +4,7 @@ import {
   canEditCost,
   canPlaceInCategory,
   checkSplit,
+  fillRemainingShares,
   monthView,
   overview,
   redistributeAmounts,
@@ -144,5 +145,34 @@ describe("the Category of a Shared Cost", () => {
 
   it("can be any of my own Categories for a Personal Cost", () => {
     expect(canPlaceInCategory(myGym, [ME])).toBe(true);
+  });
+});
+
+describe("filling in the rest of a split", () => {
+  it("gives the other Participant the rest: 45 % leaves 55 %", () => {
+    expect(fillRemainingShares(10000, [{ studentId: ME, value: 4500 }], [FRIEND])).toEqual([
+      { studentId: FRIEND, value: 5500 },
+    ]);
+  });
+
+  it("gives the rest of the total by amount: €700 with €300 typed leaves €400", () => {
+    expect(fillRemainingShares(70000, [{ studentId: ME, value: 30000 }], [FRIEND])).toEqual([
+      { studentId: FRIEND, value: 40000 },
+    ]);
+  });
+
+  it("splits the rest equally between those not typed yet, with leftover cents assigned", () => {
+    expect(fillRemainingShares(10000, [{ studentId: ME, value: 5000 }], [THIRD, FRIEND])).toEqual([
+      { studentId: FRIEND, value: 2500 },
+      { studentId: THIRD, value: 2500 },
+    ]);
+    const filled = fillRemainingShares(10000, [{ studentId: ME, value: 0 }], [FRIEND, THIRD]);
+    expect(filled.reduce((s, f) => s + f.value, 0)).toBe(10000);
+  });
+
+  it("leaves nothing for the others when the typed Shares already exceed the whole", () => {
+    expect(fillRemainingShares(10000, [{ studentId: ME, value: 12000 }], [FRIEND])).toEqual([
+      { studentId: FRIEND, value: 0 },
+    ]);
   });
 });

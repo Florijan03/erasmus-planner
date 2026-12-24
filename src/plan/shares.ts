@@ -55,6 +55,20 @@ export function checkSplit(total: Cents, split: Split): SplitProblem | null {
   return null;
 }
 
+// The Shares of Participants nobody has typed yet: what's left of the whole
+// (10000 for percentages, the total for amounts), split equally between them.
+export function fillRemainingShares(
+  whole: number,
+  typed: { studentId: string; value: number }[],
+  rest: string[],
+): { studentId: string; value: number }[] {
+  const left = Math.max(0, whole - typed.reduce((s, t) => s + t.value, 0));
+  return apportion(
+    left,
+    rest.map((studentId) => ({ studentId, weight: 1 })),
+  ).map(({ studentId, amount }) => ({ studentId, value: amount }));
+}
+
 // When the total of a Cost split by amount changes, keep the same proportion.
 export function redistributeAmounts(split: Split, newTotal: Cents): Split {
   const amounts = apportion(

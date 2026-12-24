@@ -35,6 +35,7 @@ export {
 export {
   canPlaceInCategory,
   checkSplit,
+  fillRemainingShares,
   redistributeAmounts,
   shareAmounts,
   type Split,

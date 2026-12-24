@@ -6,6 +6,7 @@ import { displayName } from "@/components/names";
 import {
   canPlaceInCategory,
   checkSplit,
+  fillRemainingShares,
   formatMoney,
   formatMonth,
   overview,
@@ -86,6 +87,8 @@ export function CostForm({ stay, categories, students, viewerId, cost }: Props) 
       (cost?.split?.shares ?? []).map((s) => [s.studentId, s.value === null ? "" : hundredthsText(s.value)]),
     ),
   );
+  // Whose Shares the Student typed, oldest first; everyone else gets the rest.
+  const [typed, setTyped] = useState<string[]>([]);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const [state, save, saving] = useActionState(saveCost, {} as CostFormState);
@@ -122,13 +125,34 @@ export function CostForm({ stay, categories, students, viewerId, cost }: Props) 
 
   function changeMode(mode: SplitMode) {
     setSplitMode(mode);
+    setTyped([]);
     if (mode !== "equal") setShareInputs(equalInputs(mode, people, total));
+  }
+
+  // Typing one Share fills in the others: 45 % leaves 55 % for the other person.
+  function changeShare(id: string, text: string) {
+    let nowTyped = [...typed.filter((t) => t !== id), id];
+    let rest = people.filter((p) => !nowTyped.includes(p));
+    if (rest.length === 0) {
+      nowTyped = [id];
+      rest = people.filter((p) => p !== id);
+    }
+    const inputs = { ...shareInputs, [id]: text };
+    const filled = fillRemainingShares(
+      splitMode === "percent" ? 10000 : total,
+      nowTyped.map((studentId) => ({ studentId, value: parseAmount(inputs[studentId] ?? "") ?? 0 })),
+      rest,
+    );
+    for (const f of filled) inputs[f.studentId] = hundredthsText(f.value);
+    setTyped(nowTyped);
+    setShareInputs(inputs);
   }
 
   function toggle(id: string, on: boolean) {
     const next = on ? [...participantIds, id] : participantIds.filter((p) => p !== id);
     setParticipantIds(next);
     const nextPeople = [createdBy, ...next.filter((p) => p !== createdBy)];
+    setTyped([]);
     if (splitMode !== "equal") setShareInputs(equalInputs(splitMode, nextPeople, total));
   }
 
@@ -306,7 +330,7 @@ export function CostForm({ stay, categories, students, viewerId, cost }: Props) 
                             <input
                               name={`share_${id}`}
                               value={shareInputs[id] ?? ""}
-                              onChange={(e) => setShareInputs({ ...shareInputs, [id]: e.target.value })}
+                              onChange={(e) => changeShare(id, e.target.value)}
                               inputMode="decimal"
                               aria-label={`Udio: ${nameOf(id)}`}
                             />
