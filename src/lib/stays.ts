@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { studentName } from "@/components/names";
 import type { IsoDate } from "@/plan";
 import { createClient } from "./supabase/server";
 
@@ -8,19 +9,22 @@ export type ErasmusStay = {
   city: string;
   arrivesOn: IsoDate;
   departsOn: IsoDate;
-  students: { id: string; email: string }[];
+  students: StudentRef[];
 };
+
+// Another Student as shown in the app.
+export type StudentRef = { id: string; email: string; name: string };
 
 type StayRow = {
   id: string;
   city: string;
   arrives_on: string;
   departs_on: string;
-  stay_students: { students: { id: string; email: string } | null }[];
+  stay_students: { students: { id: string; email: string; display_name: string | null } | null }[];
 };
 
 const STAY_COLUMNS =
-  "id, city, arrives_on, departs_on, stay_students(students(id, email))";
+  "id, city, arrives_on, departs_on, stay_students(students(id, email, display_name))";
 
 function toStay(row: StayRow): ErasmusStay {
   return {
@@ -30,7 +34,8 @@ function toStay(row: StayRow): ErasmusStay {
     departsOn: row.departs_on,
     students: row.stay_students
       .flatMap((m) => (m.students ? [m.students] : []))
-      .sort((a, b) => a.email.localeCompare(b.email)),
+      .map((s) => ({ id: s.id, email: s.email, name: studentName(s.email, s.display_name) }))
+      .sort((a, b) => a.name.localeCompare(b.name, "hr")),
   };
 }
 

@@ -7,12 +7,14 @@ import { Suspense } from "react";
 import { BinScreen } from "@/app/kos/screen";
 import { CategoriesScreen } from "@/app/kategorije/screen";
 import { SettingsScreen } from "@/app/postavke/screen";
+import { createTrip } from "@/app/putovanje/actions";
+import { TripForm } from "@/app/putovanje/TripForm";
 import { TripScreen } from "@/app/putovanje/[id]/screen";
 import { TripsScreen } from "@/app/putovanja/screen";
 import { OverviewScreen } from "@/app/screen";
 import { CostForm } from "@/app/trosak/CostForm";
 import { CostsScreen } from "@/app/troskovi/screen";
-import { BACK_COSTS, BACK_HOME, Topbar } from "@/components/Topbar";
+import { BACK_COSTS, BACK_HOME, BACK_TRIPS, Topbar } from "@/components/Topbar";
 import { stayMonths } from "@/plan";
 import { me, myPlan, stayCategories, tripCategories } from "../fixtures";
 
@@ -29,6 +31,7 @@ const SCREENS = [
   "kategorije",
   "kos",
   "postavke",
+  "novo-putovanje",
 ] as const;
 
 export default function PreviewPage({ params }: PageProps<"/predlozak/[screen]">) {
@@ -92,6 +95,14 @@ async function Preview({ params }: Pick<PageProps<"/predlozak/[screen]">, "param
       return <BinScreen student={me} mine={myPlan} tripCategories={tripCategories} />;
     case "postavke":
       return <SettingsScreen student={me} />;
+    case "novo-putovanje":
+      return (
+        <>
+          <Topbar student={me} back={BACK_TRIPS} />
+          <h1 className="title page-title">Novo putovanje</h1>
+          <TripForm action={createTrip} stay={myPlan.stay} viewerId={me.id} submitLabel="Napravi putovanje" />
+        </>
+      );
     default:
       return (
         <ul>

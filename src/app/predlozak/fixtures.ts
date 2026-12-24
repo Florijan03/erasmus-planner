@@ -5,19 +5,25 @@ import type { CategoryWithOwner } from "@/lib/categories";
 import type { MyPlan } from "@/lib/my-plan";
 import type { Cost, Trip } from "@/plan";
 
-export const me: Student = { id: "u-ana", email: "ana.horvat@gmail.com", isAdmin: true };
-const friend = { id: "u-marko", email: "marko.kovac@gmail.com" };
+export const me: Student = {
+  id: "u-ana",
+  email: "ana.horvat@gmail.com",
+  name: "Ana",
+  chosenName: "Ana",
+  isAdmin: true,
+};
+const friend = { id: "u-marko", email: "marko.kovac@gmail.com", name: "marko.kovac" };
 
 const stay = {
   id: "stay",
   city: "Valencia",
   arrivesOn: "2026-09-02",
   departsOn: "2027-01-20",
-  students: [{ id: me.id, email: me.email }, friend],
+  students: [{ id: me.id, email: me.email, name: me.name }, friend],
 };
 
 function builtIn(id: string, name: string, isProtected = false): CategoryWithOwner {
-  return { id, name, kind: "built-in", ownerId: null, participantIds: [], isProtected, ownerEmail: null };
+  return { id, name, kind: "built-in", ownerId: null, participantIds: [], isProtected, ownerName: null };
 }
 
 export const stayCategories: CategoryWithOwner[] = [
@@ -30,9 +36,9 @@ export const stayCategories: CategoryWithOwner[] = [
   builtIn("stan-stvari", "Stvari za stan"),
   builtIn("zdravlje", "Zdravlje i osiguranje"),
   builtIn("studij", "Studij"),
-  { id: "teretana", name: "Teretana", kind: "personal", ownerId: me.id, participantIds: [], isProtected: false, ownerEmail: me.email },
-  { id: "stan", name: "Stan", kind: "shared", ownerId: me.id, participantIds: [friend.id], isProtected: false, ownerEmail: me.email },
-  { id: "kuhanje", name: "Zajedničko kuhanje", kind: "shared", ownerId: friend.id, participantIds: [me.id], isProtected: false, ownerEmail: friend.email },
+  { id: "teretana", name: "Teretana", kind: "personal", ownerId: me.id, participantIds: [], isProtected: false, ownerName: me.name },
+  { id: "stan", name: "Stan", kind: "shared", ownerId: me.id, participantIds: [friend.id], isProtected: false, ownerName: me.name },
+  { id: "kuhanje", name: "Zajedničko kuhanje", kind: "shared", ownerId: friend.id, participantIds: [me.id], isProtected: false, ownerName: friend.name },
   builtIn("ostalo", "Ostalo", true),
 ];
 

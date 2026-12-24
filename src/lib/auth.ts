@@ -1,11 +1,14 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { studentName } from "@/components/names";
 import { createClient } from "./supabase/server";
 
 export type Student = {
   id: string;
   email: string;
+  name: string; // as shown to others
+  chosenName: string | null; // the name set in Postavke, if any
   isAdmin: boolean;
 };
 
@@ -19,12 +22,18 @@ export const getCurrentStudent = cache(async (): Promise<Student> => {
 
   const { data: student } = await supabase
     .from("students")
-    .select("id, email, is_admin")
+    .select("id, email, display_name, is_admin")
     .eq("id", userId)
     .maybeSingle();
   if (!student) redirect("/prijava?greska=nije-pozvan");
 
-  return { id: student.id, email: student.email, isAdmin: student.is_admin };
+  return {
+    id: student.id,
+    email: student.email,
+    name: studentName(student.email, student.display_name),
+    chosenName: student.display_name,
+    isAdmin: student.is_admin,
+  };
 });
 
 // For the admin page and its actions. Everyone else is sent to the overview.

@@ -1,4 +1,5 @@
-// How a Student is named on screen: the part of their email before the @.
-export function displayName(email: string): string {
-  return email.split("@")[0];
+// How a Student is named on screen: the name they chose in Postavke, or else
+// the part of their email before the @.
+export function studentName(email: string, chosen?: string | null): string {
+  return chosen?.trim() || email.split("@")[0];
 }

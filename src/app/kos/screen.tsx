@@ -1,4 +1,3 @@
-import { displayName } from "@/components/names";
 import { BACK_HOME, Topbar } from "@/components/Topbar";
 import type { Student } from "@/lib/auth";
 import type { CategoryWithOwner } from "@/lib/categories";
@@ -39,8 +38,7 @@ export function BinScreen({
     tripCategories.find((c) => c.id === id)?.name ?? mine.categoryName(id);
   const nameOf = (id: string | null | undefined) => {
     if (id === student.id) return "ti";
-    const email = mine.stay.students.find((s) => s.id === id)?.email;
-    return email ? displayName(email) : "drugi student";
+    return mine.stay.students.find((s) => s.id === id)?.name ?? "drugi student";
   };
   const deleted = (item: { deletedAt?: string | null; deletedBy?: string | null }) =>
     `obrisao/la ${nameOf(item.deletedBy)}, ${formatDate((item.deletedAt ?? "").slice(0, 10))}`;

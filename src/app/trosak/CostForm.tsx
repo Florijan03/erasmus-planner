@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { displayName } from "@/components/names";
 import {
   canPlaceInCategory,
   checkSplit,
@@ -26,7 +25,7 @@ import styles from "./CostForm.module.css";
 type Props = {
   stay: { arrivesOn: string; departsOn: string; months: MonthKey[] };
   categories: Category[];
-  students: { id: string; email: string }[]; // everyone in the Erasmus Stay
+  students: { id: string; name: string }[]; // everyone in the Erasmus Stay
   viewerId: string;
   cost?: Cost;
   trip?: Trip; // a Trip's Cost: one-off, in the Trip's start month
@@ -65,8 +64,8 @@ export function CostForm({ stay, categories, students, viewerId, cost, trip, ret
   const createdBy = cost?.createdBy ?? viewerId;
   const isCreator = createdBy === viewerId;
   const nameOf = (id: string) => {
-    const email = students.find((s) => s.id === id)?.email;
-    return id === viewerId ? "ti" : email ? displayName(email) : "drugi student";
+    if (id === viewerId) return "ti";
+    return students.find((s) => s.id === id)?.name ?? "drugi student";
   };
 
   const [name, setName] = useState(cost?.name ?? "");

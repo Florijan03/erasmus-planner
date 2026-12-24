@@ -47,7 +47,7 @@ function Icon({ children }: { children: React.ReactNode }) {
 
 // The secondary ≡ menu. Closes on a tap outside, on Escape, on choosing an item,
 // and when Next.js hides the page, so it is never found open on returning.
-export function Menu({ email, isAdmin }: { email: string; isAdmin: boolean }) {
+export function Menu({ name, email, isAdmin }: { name: string; email: string; isAdmin: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -93,8 +93,11 @@ export function Menu({ email, isAdmin }: { email: string; isAdmin: boolean }) {
           />
           <nav className={styles.panel}>
             <div className={styles.who}>
-              <span className={styles.avatar}>{email[0]?.toUpperCase()}</span>
-              <span className={styles.email}>{email}</span>
+              <span className={styles.avatar}>{name[0]?.toUpperCase()}</span>
+              <span className={styles.email}>
+                <b>{name}</b>
+                {email}
+              </span>
             </div>
             {items.map((item) => (
               <Link

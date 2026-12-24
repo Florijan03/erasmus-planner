@@ -68,3 +68,12 @@ export {
   type TripDateProblem,
 } from "./trips";
 export { changeTripParticipants, type ParticipantChange } from "./trip-changes";
+export {
+  addMonths,
+  calendarMonth,
+  pickRange,
+  type CalendarDay,
+  type CalendarWeek,
+  type DateRange,
+  type TripBar,
+} from "./calendar";

@@ -16,11 +16,6 @@
   color: var(--ink);
 }
 
-.dates {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
 
 .hint {
   margin: 0;
@@ -239,7 +234,7 @@ section.who {
   accent-color: var(--tile);
 }
 
-.addPeople .btn {
+.addPeople :global(.btn) {
   justify-self: start;
 }
 

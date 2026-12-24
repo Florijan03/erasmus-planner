@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { displayName } from "@/components/names";
 import { Orange } from "@/components/Orange";
 import { BACK_TRIPS, Topbar } from "@/components/Topbar";
 import type { Student } from "@/lib/auth";
@@ -46,8 +45,7 @@ export function TripScreen({
   const resetCount = Number(obavijest) || 0;
   const nameOf = (id: string) => {
     if (id === student.id) return "ti";
-    const email = mine.stay.students.find((s) => s.id === id)?.email;
-    return email ? displayName(email) : "drugi student";
+    return mine.stay.students.find((s) => s.id === id)?.name ?? "drugi student";
   };
 
   // How a Cost on this Trip is paid, in a few words.
@@ -183,7 +181,7 @@ export function TripScreen({
             {notOnTrip.map((s) => (
               <label key={s.id}>
                 <input type="checkbox" name="studentId" value={s.id} />
-                <span>{displayName(s.email)}</span>
+                <span>{s.name}</span>
               </label>
             ))}
             <button type="submit" className="btn">

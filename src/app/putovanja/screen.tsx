@@ -3,13 +3,20 @@ import { BACK_HOME, Topbar } from "@/components/Topbar";
 import type { Student } from "@/lib/auth";
 import type { MyPlan } from "@/lib/my-plan";
 import { formatDate, formatMoney, liveTrips, monthName, stayMonths, tripView } from "@/plan";
+import { TripsView } from "./TripsCalendar";
 
-// Every Trip of the stay with my part of it.
+// Every Trip of the stay with my part of it, as a list or a calendar.
 export function TripsScreen({ student, mine }: { student: Student; mine: MyPlan }) {
-
   const trips = liveTrips(mine.plan).map((trip) => tripView(mine.plan, student.id, trip.id));
   const total = trips.reduce((sum, t) => sum + t.myTotal, 0);
   const months = stayMonths(mine.stay.arrivesOn, mine.stay.departsOn);
+  // The calendar opens on the next Trip's month, or the stay's first month.
+  const today = new Date().toISOString().slice(0, 10);
+  const next = trips.find(({ trip }) => trip.endsOn >= today) ?? trips[0];
+  const firstMonth = months[0];
+  const lastMonth = months[months.length - 1];
+  const nextMonth = next?.trip.startsOn.slice(0, 7);
+  const initialMonth = nextMonth && nextMonth >= firstMonth && nextMonth <= lastMonth ? nextMonth : firstMonth;
 
   return (
     <>
@@ -19,28 +26,36 @@ export function TripsScreen({ student, mine }: { student: Student; mine: MyPlan 
         {trips.length} {tripsPlural(trips.length)} · ukupno <b className="num">{formatMoney(total)}</b>
       </p>
 
-      <section className="trips">
-        {trips.length === 0 && <p className="page-summary">Još nema putovanja.</p>}
-        {trips.map(({ trip, month, myTotal }) => (
-          <Link key={trip.id} href={`/putovanje/${trip.id}`} className="trip-card">
-            <span>
-              <b>{trip.name}</b>
-              <small>
-                {formatDate(trip.startsOn)} – {formatDate(trip.endsOn)} ·{" "}
-                {months.includes(month) ? (
-                  `ulazi u ${monthName(month)}`
-                ) : (
-                  <span className="outside-tag">izvan boravka, ne ulazi u zbroj</span>
-                )}
-              </small>
-            </span>
-            <span className="num">{formatMoney(myTotal)}</span>
-          </Link>
-        ))}
-        <Link href="/putovanje/novo" className="new-trip">
-          + Novo putovanje
-        </Link>
-      </section>
+      <TripsView
+        trips={trips.map(({ trip, myTotal }) => ({ ...trip, myTotal }))}
+        firstMonth={firstMonth}
+        lastMonth={lastMonth}
+        initialMonth={initialMonth}
+        list={
+          <section className="trips">
+            {trips.length === 0 && <p className="page-summary">Još nema putovanja.</p>}
+            {trips.map(({ trip, month, myTotal }) => (
+              <Link key={trip.id} href={`/putovanje/${trip.id}`} className="trip-card">
+                <span>
+                  <b>{trip.name}</b>
+                  <small>
+                    {formatDate(trip.startsOn)} – {formatDate(trip.endsOn)} ·{" "}
+                    {months.includes(month) ? (
+                      `ulazi u ${monthName(month)}`
+                    ) : (
+                      <span className="outside-tag">izvan boravka, ne ulazi u zbroj</span>
+                    )}
+                  </small>
+                </span>
+                <span className="num">{formatMoney(myTotal)}</span>
+              </Link>
+            ))}
+          </section>
+        }
+      />
+      <Link href="/putovanje/novo" className="new-trip">
+        + Novo putovanje
+      </Link>
     </>
   );
 }

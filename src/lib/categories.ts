@@ -1,8 +1,9 @@
 import "server-only";
+import { studentName } from "@/components/names";
 import { visibleCategories, type Category } from "@/plan";
 import { createClient } from "./supabase/server";
 
-export type CategoryWithOwner = Category & { ownerEmail: string | null };
+export type CategoryWithOwner = Category & { ownerName: string | null };
 
 type CategoryRow = {
   id: string;
@@ -12,7 +13,7 @@ type CategoryRow = {
   is_protected: boolean;
   deleted_at: string | null;
   deleted_by: string | null;
-  owner: { email: string } | null;
+  owner: { email: string; display_name: string | null } | null;
   category_participants: { student_id: string }[];
 };
 
@@ -23,7 +24,7 @@ async function fetchCategories(scope: "stay" | "trip"): Promise<CategoryWithOwne
   const { data, error } = await supabase
     .from("categories")
     .select(
-      "id, name, kind, owner_id, is_protected, deleted_at, deleted_by, owner:students!categories_owner_id_fkey(email), category_participants(student_id)",
+      "id, name, kind, owner_id, is_protected, deleted_at, deleted_by, owner:students!categories_owner_id_fkey(email, display_name), category_participants(student_id)",
     )
     .eq("scope", scope)
     .order("position")
@@ -39,7 +40,7 @@ async function fetchCategories(scope: "stay" | "trip"): Promise<CategoryWithOwne
       ownerId: row.owner_id,
       participantIds: row.category_participants.map((p) => p.student_id),
       isProtected: row.is_protected,
-      ownerEmail: row.owner?.email ?? null,
+      ownerName: row.owner ? studentName(row.owner.email, row.owner.display_name) : null,
       deletedAt: row.deleted_at,
       deletedBy: row.deleted_by,
     }),

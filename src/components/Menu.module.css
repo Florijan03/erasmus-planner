@@ -107,6 +107,15 @@
   font-weight: 600;
 }
 
+.email b {
+  display: block;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .email {
   min-width: 0;
   font-size: 13px;

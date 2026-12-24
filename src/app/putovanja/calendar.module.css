@@ -1,0 +1,163 @@
+/* List or calendar. */
+.switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 16px;
+  padding: 3px;
+  background: var(--rule);
+  border-radius: 12px;
+}
+
+.switch button {
+  min-height: 40px;
+  border-radius: 9px;
+  color: var(--ink);
+}
+
+.switch button[aria-selected="true"] {
+  background: var(--card);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+.calendar {
+  margin-top: 16px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.nav h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 28px;
+  color: var(--tile);
+}
+
+.nav h2 small {
+  font-size: 16px;
+  color: var(--soft);
+}
+
+.nav button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--tile);
+}
+
+.nav button:disabled {
+  color: var(--rule);
+  cursor: default;
+}
+
+.weekdays,
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.weekdays span {
+  padding: 4px 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--soft);
+}
+
+/* A week: the day numbers on the first row, Trips on the rows below. */
+.week {
+  grid-auto-rows: auto;
+  row-gap: 3px;
+  min-height: 62px;
+  padding: 4px 0 6px;
+  border-top: 1px solid var(--rule);
+}
+
+.day {
+  grid-row: 1;
+  padding-left: 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.outside {
+  color: var(--soft);
+  opacity: 0.5;
+}
+
+.bar {
+  display: block;
+  min-width: 0;
+  margin: 0 1px;
+  padding: 2px 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--tile);
+  color: var(--on-tile);
+}
+
+.starts {
+  border-top-left-radius: 7px;
+  border-bottom-left-radius: 7px;
+  margin-left: 3px;
+}
+
+.ends {
+  border-top-right-radius: 7px;
+  border-bottom-right-radius: 7px;
+  margin-right: 3px;
+}
+
+/* Overlapping Trips take turns in orange so they tell apart. */
+.lane1 {
+  background: var(--orange);
+  color: var(--on-orange);
+}
+
+.lane2 {
+  background: var(--tile-b);
+  color: #fff;
+}
+
+.none {
+  margin: 14px 0 0;
+  color: var(--soft);
+  text-align: center;
+}
+
+.list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+}
+
+.list b {
+  display: block;
+  font-weight: 600;
+}
+
+.list small {
+  color: var(--soft);
+  font-size: 13px;
+}

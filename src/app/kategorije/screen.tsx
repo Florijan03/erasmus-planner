@@ -13,7 +13,7 @@ const ERRORS: Record<string, string> = {
   brisanje: "Brisanje nije uspjelo. Pokušaj ponovno.",
 };
 
-type Fellow = { id: string; email: string };
+type Fellow = { id: string; name: string };
 
 // My own Categories, those shared with me, and the Built-in ones.
 export function CategoriesScreen({
@@ -73,7 +73,7 @@ export function CategoriesScreen({
                 {fellows.map((f) => (
                   <label key={f.id}>
                     <input type="checkbox" name="participantIds" value={f.id} />
-                    <span>{f.email}</span>
+                    <span>{f.name}</span>
                   </label>
                 ))}
               </fieldset>
@@ -93,7 +93,7 @@ export function CategoriesScreen({
               <li key={c.id} className={styles.item}>
                 <span className={styles.name}>
                   {c.name}
-                  <small>od {c.ownerEmail ?? "drugog studenta"}</small>
+                  <small>od {c.ownerName ?? "drugog studenta"}</small>
                 </span>
               </li>
             ))}
@@ -125,7 +125,7 @@ function MyCategory({
   const sharedWith = fellows.filter((f) => category.participantIds.includes(f.id));
   const label =
     category.kind === "shared"
-      ? `zajednička · s ${sharedWith.map((f) => f.email).join(", ") || "nikim iz boravka"}`
+      ? `zajednička · s ${sharedWith.map((f) => f.name).join(", ") || "nikim iz boravka"}`
       : "osobna";
 
   return (
@@ -160,7 +160,7 @@ function MyCategory({
                     value={f.id}
                     defaultChecked={category.participantIds.includes(f.id)}
                   />
-                  <span>{f.email}</span>
+                  <span>{f.name}</span>
                 </label>
               ))}
             </fieldset>

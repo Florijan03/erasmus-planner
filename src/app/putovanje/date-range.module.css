@@ -1,0 +1,146 @@
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* The one button that shows the dates and opens the calendar. */
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 16px;
+  text-align: left;
+}
+
+.trigger svg {
+  flex: none;
+  color: var(--tile);
+}
+
+.trigger span {
+  flex: 1;
+}
+
+.trigger small {
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.trigger.empty span {
+  color: var(--soft);
+}
+
+.trigger[aria-expanded="true"] {
+  border-color: var(--tile);
+}
+
+.panel {
+  padding: 10px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.1);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav b {
+  font-weight: 600;
+}
+
+.nav button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 24px;
+  color: var(--tile);
+}
+
+.nav button:disabled {
+  color: var(--rule);
+  cursor: default;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 2px;
+}
+
+.weekday {
+  padding: 4px 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--soft);
+}
+
+.day {
+  height: 42px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.day:disabled {
+  color: var(--soft);
+  opacity: 0.35;
+  cursor: default;
+}
+
+.day:focus-visible {
+  outline: 2px solid var(--tile);
+  outline-offset: -2px;
+}
+
+/* The picked stretch: blue ends, a pale band between. */
+.between {
+  background: color-mix(in srgb, var(--tile) 16%, transparent);
+}
+
+.start,
+.end {
+  background: var(--tile);
+  color: var(--on-tile);
+  font-weight: 700;
+}
+
+.start {
+  border-radius: 21px 0 0 21px;
+}
+
+.end {
+  border-radius: 0 21px 21px 0;
+}
+
+.start.end {
+  border-radius: 21px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.footer :global(.btn):disabled {
+  opacity: 0.5;
+}

@@ -32,7 +32,7 @@ export function Topbar({
       ) : (
         <span>{label}</span>
       )}
-      <Menu email={student.email} isAdmin={student.isAdmin} />
+      <Menu name={student.name} email={student.email} isAdmin={student.isAdmin} />
     </div>
   );
 }
