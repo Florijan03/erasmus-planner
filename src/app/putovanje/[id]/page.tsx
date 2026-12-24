@@ -15,6 +15,7 @@ import {
   formatWholeEuros,
   liveTrips,
   monthName,
+  stayMonths,
   tripView,
   type CostLine,
 } from "@/plan";
@@ -76,7 +77,11 @@ async function TripScreen({ params, searchParams }: PageProps<"/putovanje/[id]">
           <p>
             {formatDate(trip.startsOn)} – {formatDate(trip.endsOn)}
             <br />
-            ulazi u {monthName(view.month)}
+            {stayMonths(mine.stay.arrivesOn, mine.stay.departsOn).includes(view.month) ? (
+              `ulazi u ${monthName(view.month)}`
+            ) : (
+              <span className="outside-tag">izvan boravka: promijeni datume ili ga obriši</span>
+            )}
           </p>
           {shared && (
             <p className={styles.people}>

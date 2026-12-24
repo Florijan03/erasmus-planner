@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Topbar } from "@/components/Topbar";
 import { getCurrentStudent } from "@/lib/auth";
 import { loadMyPlan } from "@/lib/my-plan";
-import { formatDate, formatMoney, liveTrips, monthName, tripView } from "@/plan";
+import { formatDate, formatMoney, liveTrips, monthName, stayMonths, tripView } from "@/plan";
 
 export const metadata = { title: "Putovanja · Erasmus planer" };
 
@@ -25,6 +25,7 @@ async function Trips() {
 
   const trips = liveTrips(mine.plan).map((trip) => tripView(mine.plan, student.id, trip.id));
   const total = trips.reduce((sum, t) => sum + t.myTotal, 0);
+  const months = stayMonths(mine.stay.arrivesOn, mine.stay.departsOn);
 
   return (
     <>
@@ -41,7 +42,12 @@ async function Trips() {
             <span>
               <b>{trip.name}</b>
               <small>
-                {formatDate(trip.startsOn)} – {formatDate(trip.endsOn)} · ulazi u {monthName(month)}
+                {formatDate(trip.startsOn)} – {formatDate(trip.endsOn)} ·{" "}
+                {months.includes(month) ? (
+                  `ulazi u ${monthName(month)}`
+                ) : (
+                  <span className="outside-tag">izvan boravka, ne ulazi u zbroj</span>
+                )}
               </small>
             </span>
             <span className="num">{formatMoney(myTotal)}</span>

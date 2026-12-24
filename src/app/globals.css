@@ -280,3 +280,20 @@ select:focus {
   font-weight: 600;
   text-decoration: none;
 }
+
+/* Costs that fall outside the Erasmus Stay after its dates changed. */
+.outside-notice {
+  display: block;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.outside-tag {
+  color: var(--danger);
+}

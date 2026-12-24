@@ -25,6 +25,10 @@ async function Overview() {
 
   const { stay, categories } = mine;
   const plan = overview(mine.plan, student.id);
+  // Flagged Costs are fixed where they are listed: Trip Costs on their Trip.
+  const outsideOnTripsOnly = plan.costs.every(
+    (line) => !plan.outsideStay.includes(line.cost.id) || line.cost.tripId,
+  );
 
   return (
     <>
@@ -47,6 +51,15 @@ async function Overview() {
           </div>
         </div>
       </div>
+
+      {plan.outsideStay.length > 0 && (
+        <Link href={outsideOnTripsOnly ? "/putovanja" : "/troskovi"} className="outside-notice">
+          {plan.outsideStay.length === 1
+            ? "Jedan trošak je izvan boravka i ne ulazi"
+            : `${plan.outsideStay.length} ${plural(plan.outsideStay.length, "trošak", "troška", "troškova")} izvan boravka ne ulaze`}{" "}
+          u zbroj. Uredi ili obriši →
+        </Link>
+      )}
 
       <MonthExplorer
         plan={mine.plan}

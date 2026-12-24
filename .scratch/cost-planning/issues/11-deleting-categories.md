@@ -4,7 +4,7 @@
 
 **Blocked by:** 05 (Personal and Shared Categories), 09 (Bin for Costs and Trips)
 
-**Status:** ready-for-human (built; the screens still need a try-out on the live app)
+**Status:** done
 
 - [x] Only the creator can delete a Personal or Shared Category (tested); only the Admin can delete a Built-in Category, and never "Ostalo"
 - [x] Deleting a Category moves it and all its Costs to the Bin, recording that they were deleted together (tested)
