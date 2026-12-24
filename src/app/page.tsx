@@ -6,14 +6,7 @@ import { MonthExplorer } from "@/components/MonthExplorer";
 import { getCurrentStudent, type Student } from "@/lib/auth";
 import { loadMyPlan } from "@/lib/my-plan";
 import type { ErasmusStay } from "@/lib/stays";
-import {
-  formatDate,
-  formatMoney,
-  formatWholeEuros,
-  overview,
-  tripView,
-  type MonthKey,
-} from "@/plan";
+import { formatDate, formatWholeEuros, overview, type MonthKey } from "@/plan";
 
 export default function OverviewPage() {
   return (
@@ -32,12 +25,6 @@ async function Overview() {
 
   const { stay, categories } = mine;
   const plan = overview(mine.plan, student.id);
-  const costCount = mine.plan.costs.filter((c) => !c.tripId).length;
-  const tripCount = mine.plan.trips?.length ?? 0;
-  const tripsTotal = (mine.plan.trips ?? []).reduce(
-    (sum, trip) => sum + tripView(mine.plan, student.id, trip.id).myTotal,
-    0,
-  );
 
   return (
     <>
@@ -68,32 +55,6 @@ async function Overview() {
         categoryNames={Object.fromEntries(categories.map((c) => [c.id, c.name]))}
         initialMonth={startingMonth(plan.months.map((m) => m.month))}
       />
-
-      <nav className="overview-links">
-        <Link href="/troskovi" className="costs-card">
-          <span>
-            <b>Moji troškovi</b>
-            <small>
-              {costCount === 0
-                ? "Još nema troškova"
-                : `${costCount} ${costsPlural(costCount)} · popis i uređivanje`}
-            </small>
-          </span>
-          <span aria-hidden>→</span>
-        </Link>
-
-        <Link href="/putovanja" className="costs-card">
-          <span>
-            <b>Putovanja</b>
-            <small>
-              {tripCount === 0
-                ? "Još nema putovanja"
-                : `${tripCount} ${tripsPlural(tripCount)} · ukupno ${formatMoney(tripsTotal)}`}
-            </small>
-          </span>
-          <span aria-hidden>→</span>
-        </Link>
-      </nav>
 
       <Link href="/trosak/novi" className="add-cost" aria-label="Dodaj trošak">
         +
@@ -144,14 +105,6 @@ function academicYear(stay: ErasmusStay) {
   const from = stay.arrivesOn.slice(0, 4);
   const to = stay.departsOn.slice(0, 4);
   return from === to ? from : `${from}/${to.slice(2)}`;
-}
-
-function tripsPlural(n: number) {
-  return plural(n, "putovanje", "putovanja", "putovanja");
-}
-
-function costsPlural(n: number) {
-  return plural(n, "trošak", "troška", "troškova");
 }
 
 function plural(n: number, one: string, few: string, many: string) {
