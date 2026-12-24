@@ -18,7 +18,7 @@ import {
   tripView,
   type CostLine,
 } from "@/plan";
-import { deleteTrip, updateTrip } from "../actions";
+import { changeParticipants, deleteTrip, updateTrip } from "../actions";
 import { TRIP_ERRORS, TripForm } from "../TripForm";
 import styles from "../trip.module.css";
 
@@ -35,7 +35,7 @@ export default function TripPage({ params, searchParams }: PageProps<"/putovanje
 }
 
 async function TripScreen({ params, searchParams }: PageProps<"/putovanje/[id]">) {
-  const [{ id }, { greska }] = await Promise.all([params, searchParams]);
+  const [{ id }, { greska, obavijest }] = await Promise.all([params, searchParams]);
   const student = await getCurrentStudent();
   const [mine, tripCategories] = await Promise.all([
     loadMyPlan(student),
@@ -49,6 +49,9 @@ async function TripScreen({ params, searchParams }: PageProps<"/putovanje/[id]">
   const names = new Map(tripCategories.map((c) => [c.id, c.name]));
   const error = typeof greska === "string" ? TRIP_ERRORS[greska] : undefined;
   const shared = trip.participantIds.length > 1;
+  const isCreator = trip.createdBy === student.id;
+  const notOnTrip = mine.stay.students.filter((s) => !trip.participantIds.includes(s.id));
+  const resetCount = Number(obavijest) || 0;
   const nameOf = (id: string) => {
     if (id === student.id) return "ti";
     const email = mine.stay.students.find((s) => s.id === id)?.email;
@@ -98,6 +101,14 @@ async function TripScreen({ params, searchParams }: PageProps<"/putovanje/[id]">
         </p>
       )}
 
+      {resetCount > 0 && (
+        <p className={styles.notice} role="status">
+          {resetCount === 1
+            ? "Jedan zajednički trošak imao je posebnu podjelu i sada je opet podijeljen jednako."
+            : `${resetCount} zajednička troška imala su posebnu podjelu i sada su opet podijeljena jednako.`}
+        </p>
+      )}
+
       <section className={styles.section}>
         {view.categories.length === 0 ? (
           <p className={styles.hint}>Još nema troškova. Dodaj prijevoz, smještaj, hranu… zelenim gumbom +.</p>
@@ -135,6 +146,60 @@ async function TripScreen({ params, searchParams }: PageProps<"/putovanje/[id]">
               </ul>
             </div>
           ))
+        )}
+      </section>
+
+      <section className={styles.who}>
+        <h2>Tko ide</h2>
+        <ul className={styles.whoList}>
+          {trip.participantIds.map((id) => (
+            <li key={id}>
+              <span>
+                {nameOf(id)}
+                {id === trip.createdBy && <small> · napravio/la putovanje</small>}
+              </span>
+              {isCreator && id !== trip.createdBy && (
+                <form action={changeParticipants}>
+                  <input type="hidden" name="tripId" value={trip.id} />
+                  <input type="hidden" name="change" value="remove" />
+                  <input type="hidden" name="studentId" value={id} />
+                  <button type="submit" className={styles.danger}>
+                    Makni
+                  </button>
+                </form>
+              )}
+              {!isCreator && id === student.id && (
+                <form action={changeParticipants}>
+                  <input type="hidden" name="tripId" value={trip.id} />
+                  <input type="hidden" name="change" value="leave" />
+                  <button type="submit" className={styles.danger}>
+                    Napusti putovanje
+                  </button>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+        {isCreator && notOnTrip.length > 0 && (
+          <form action={changeParticipants} className={styles.addPeople}>
+            <input type="hidden" name="tripId" value={trip.id} />
+            <input type="hidden" name="change" value="add" />
+            {notOnTrip.map((s) => (
+              <label key={s.id}>
+                <input type="checkbox" name="studentId" value={s.id} />
+                <span>{displayName(s.email)}</span>
+              </label>
+            ))}
+            <button type="submit" className="btn">
+              Dodaj na putovanje
+            </button>
+          </form>
+        )}
+        {(isCreator ? trip.participantIds.length > 1 || notOnTrip.length > 0 : true) && (
+          <p className={styles.hint}>
+            Kad se sudionici promijene, zajednički troškovi dijele se jednako na sve, troškovi po osobi
+            vrijede za svakoga, a osobni troškovi onoga tko ode idu u njegov Koš.
+          </p>
         )}
       </section>
 

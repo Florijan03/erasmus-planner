@@ -63,3 +63,4 @@ export {
   type Trip,
   type TripDateProblem,
 } from "./trips";
+export { changeTripParticipants, type ParticipantChange } from "./trip-changes";

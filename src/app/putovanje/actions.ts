@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentStudent } from "@/lib/auth";
 import { getMyStay } from "@/lib/stays";
+import { getTrip } from "@/lib/trips";
 import { createClient } from "@/lib/supabase/server";
 import { checkTripDates } from "@/plan";
 
@@ -70,4 +71,29 @@ export async function deleteTrip(form: FormData) {
   const { error } = await supabase.rpc("bin_trip", { trip: id });
   if (error) redirect(`/putovanje/${id}?greska=spremanje`);
   redirect("/putovanja");
+}
+
+// Adds Students to a Trip, removes one, or takes the current Student off it.
+// The database function applies the Plan module's rules and re-splits Costs.
+export async function changeParticipants(form: FormData) {
+  const student = await getCurrentStudent();
+  const id = text(form, "tripId");
+  const trip = await getTrip(id);
+  if (!trip) redirect("/putovanja");
+
+  const change = text(form, "change");
+  const who = form.getAll("studentId").map(String);
+  const next =
+    change === "add"
+      ? [...trip.participantIds, ...who]
+      : trip.participantIds.filter((p) => !who.includes(p) && !(change === "leave" && p === student.id));
+
+  const supabase = await createClient();
+  const { data: reset, error } = await supabase.rpc("change_trip_participants", {
+    trip: id,
+    participants: next,
+  });
+  if (error) redirect(`/putovanje/${id}?greska=sudionici`);
+  if (change === "leave") redirect("/putovanja");
+  redirect(reset ? `/putovanje/${id}?obavijest=${reset}` : `/putovanje/${id}`);
 }
