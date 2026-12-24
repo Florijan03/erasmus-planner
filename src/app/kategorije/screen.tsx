@@ -1,4 +1,4 @@
-import { Topbar } from "@/components/Topbar";
+import { BACK_HOME, Topbar } from "@/components/Topbar";
 import type { Student } from "@/lib/auth";
 import type { CategoryWithOwner } from "@/lib/categories";
 import type { ErasmusStay } from "@/lib/stays";
@@ -38,7 +38,7 @@ export function CategoriesScreen({
 
   return (
     <>
-      <Topbar student={student} back />
+      <Topbar student={student} back={BACK_HOME} />
       <h1 className="title page-title">Kategorije</h1>
       {error && (
         <p className={styles.error} role="alert">

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Topbar } from "@/components/Topbar";
+import { BACK_HOME, Topbar } from "@/components/Topbar";
 import type { Student } from "@/lib/auth";
 import type { MyPlan } from "@/lib/my-plan";
 import { describeRecurrence, formatMoney, overview, type CostLine } from "@/plan";
@@ -26,7 +26,7 @@ export function CostsScreen({ student, mine }: { student: Student; mine: MyPlan 
 
   return (
     <>
-      <Topbar student={student} back />
+      <Topbar student={student} back={BACK_HOME} />
       <h1 className="title page-title">Moji troškovi</h1>
       <p className={styles.summary}>
         {plan.costs.length} {plural(plan.costs.length)} · za cijeli boravak{" "}

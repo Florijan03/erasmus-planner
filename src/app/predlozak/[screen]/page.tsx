@@ -11,7 +11,7 @@ import { TripsScreen } from "@/app/putovanja/screen";
 import { OverviewScreen } from "@/app/screen";
 import { CostForm } from "@/app/trosak/CostForm";
 import { CostsScreen } from "@/app/troskovi/screen";
-import { Topbar } from "@/components/Topbar";
+import { BACK_COSTS, BACK_HOME, Topbar } from "@/components/Topbar";
 import { stayMonths } from "@/plan";
 import { me, myPlan, stayCategories, tripCategories } from "../fixtures";
 
@@ -63,7 +63,7 @@ async function Preview({ params }: Pick<PageProps<"/predlozak/[screen]">, "param
     case "novi-trosak":
       return (
         <>
-          <Topbar student={me} back />
+          <Topbar student={me} back={BACK_HOME} />
           <h1 className="title page-title">Novi trošak</h1>
           <CostForm stay={stayForForm} categories={stayCategories} students={myPlan.stay.students} viewerId={me.id} />
         </>
@@ -71,7 +71,7 @@ async function Preview({ params }: Pick<PageProps<"/predlozak/[screen]">, "param
     case "zajednicki-trosak":
       return (
         <>
-          <Topbar student={me} back />
+          <Topbar student={me} back={BACK_COSTS} />
           <h1 className="title page-title">Uredi trošak</h1>
           <CostForm stay={stayForForm} categories={stayCategories} students={myPlan.stay.students} viewerId={me.id} cost={rent} />
         </>
@@ -79,7 +79,7 @@ async function Preview({ params }: Pick<PageProps<"/predlozak/[screen]">, "param
     case "trosak-putovanja":
       return (
         <>
-          <Topbar student={me} back />
+          <Topbar student={me} back={{ href: "/putovanje/sevilla", label: sevilla.name }} />
           <h1 className="title page-title">Trošak: Sevilla</h1>
           <CostForm stay={stayForForm} categories={tripCategories} students={myPlan.stay.students} viewerId={me.id} trip={sevilla} />
         </>

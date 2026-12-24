@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Topbar } from "@/components/Topbar";
+import { BACK_HOME, Topbar } from "@/components/Topbar";
 import { requireAdmin } from "@/lib/auth";
 import { listBuiltInCategories, type BuiltInCategory } from "@/lib/categories";
 import { listInvitations, listStays, type ErasmusStay } from "@/lib/stays";
@@ -55,7 +55,7 @@ async function Admin({ searchParams }: Pick<PageProps<"/admin">, "searchParams">
 
   return (
     <>
-      <Topbar student={admin} back />
+      <Topbar student={admin} back={BACK_HOME} />
       <h1 className={`title ${styles.heading}`}>Admin</h1>
       {error && <p className={styles.error} role="alert">{error}</p>}
 

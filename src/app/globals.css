@@ -25,8 +25,10 @@
   --font-text: var(--font-dm-sans), system-ui, sans-serif;
 }
 
+/* Dark mode: follows the phone unless the Student picked a theme in the
+   ≡ menu, which sets data-theme on <html> (see ThemeChoice). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0f141c;
     --ink: #e8edf4;
     --soft: #9aa7b8;
@@ -41,7 +43,26 @@
     --tile-a: #2b4f86;
     --tile-b: #3c67a8;
     --tile-dot: #0f141c;
+    color-scheme: dark;
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f141c;
+  --ink: #e8edf4;
+  --soft: #9aa7b8;
+  --rule: #243042;
+  --orange: #ff9d33;
+  --orange-dim: #a8692c;
+  --leaf: #6fbf7d;
+  --tile: #7aa8e8;
+  --on-tile: #0f141c;
+  --card: #172030;
+  --danger: #ff8a80;
+  --tile-a: #2b4f86;
+  --tile-b: #3c67a8;
+  --tile-dot: #0f141c;
+  color-scheme: dark;
 }
 
 * {
@@ -198,6 +219,15 @@ a {
   color: var(--ink);
   font-weight: 500;
   text-decoration: none;
+}
+
+/* "‹ Putovanja": back to the screen above, iPhone style. */
+.topbar .back {
+  gap: 2px;
+  margin-left: -6px;
+  padding-right: 8px;
+  color: var(--tile);
+  font-size: 16px;
 }
 
 

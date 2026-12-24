@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, DM_Serif_Display } from "next/font/google";
+import { THEME_SCRIPT } from "@/components/theme";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -33,7 +34,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="hr" className={`${dmSans.variable} ${dmSerifDisplay.variable}`}>
+    // The theme script sets data-theme on <html> before React loads.
+    <html lang="hr" className={`${dmSans.variable} ${dmSerifDisplay.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

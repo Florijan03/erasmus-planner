@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Topbar } from "@/components/Topbar";
+import { BACK_HOME, Topbar } from "@/components/Topbar";
 import { getCurrentStudent } from "@/lib/auth";
 import { listCategories } from "@/lib/categories";
 import { getMyStay } from "@/lib/stays";
@@ -35,7 +35,7 @@ async function NewCost({ searchParams }: Pick<PageProps<"/trosak/novi">, "search
 
   return (
     <>
-      <Topbar student={student} back />
+      <Topbar student={student} back={trip ? { href: `/putovanje/${trip.id}`, label: trip.name } : BACK_HOME} />
       <h1 className="title page-title">{trip ? `Trošak: ${trip.name}` : "Novi trošak"}</h1>
       <CostForm
         stay={{ ...stay, months: stayMonths(stay.arrivesOn, stay.departsOn) }}

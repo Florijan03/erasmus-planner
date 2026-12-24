@@ -24,8 +24,8 @@ type Props = {
   initialMonth: MonthKey;
 };
 
-// The months of the stay as a row of oranges, each sized by its total (the
-// overview's chart). Tapping one shows that month's Costs by Category right
+// The months of the stay as a row of oranges (the overview's chart): the
+// chosen month is the biggest, the others are sized a little by their total. Tapping one shows that month's Costs by Category right
 // below, without leaving the page.
 export function MonthExplorer({ plan, viewerId, months, categoryNames, initialMonth }: Props) {
   const [selected, setSelected] = useState(initialMonth);
@@ -37,7 +37,9 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames, initialMo
       <div className={styles.grove} role="group" aria-label="Mjeseci">
         {months.map(({ month, total }) => {
           const on = month === selected;
-          const size = Math.round(30 + 40 * (biggest ? Math.sqrt(total / biggest) : 0));
+          // The chosen month is the big orange; the others stay smaller but
+          // still grow a little with their total, so expensive months show.
+          const size = on ? 68 : Math.round(30 + 16 * (biggest ? Math.sqrt(total / biggest) : 0));
           return (
             <button
               key={month}
@@ -79,7 +81,7 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames, initialMo
               <ul className={styles.costs}>
                 {category.costs.map((line) => (
                   <li key={line.cost.id}>
-                    <Link href={`/trosak/${line.cost.id}`}>
+                    <Link href={`/trosak/${line.cost.id}?od=pregled`}>
                       <span>
                         {line.cost.name}
                         <small>

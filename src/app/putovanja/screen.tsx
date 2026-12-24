@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Topbar } from "@/components/Topbar";
+import { BACK_HOME, Topbar } from "@/components/Topbar";
 import type { Student } from "@/lib/auth";
 import type { MyPlan } from "@/lib/my-plan";
 import { formatDate, formatMoney, liveTrips, monthName, stayMonths, tripView } from "@/plan";
@@ -13,7 +13,7 @@ export function TripsScreen({ student, mine }: { student: Student; mine: MyPlan 
 
   return (
     <>
-      <Topbar student={student} back />
+      <Topbar student={student} back={BACK_HOME} />
       <h1 className="title page-title">Putovanja</h1>
       <p className="page-summary">
         {trips.length} {tripsPlural(trips.length)} · ukupno <b className="num">{formatMoney(total)}</b>

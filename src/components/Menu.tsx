@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { signOut } from "@/app/auth/actions";
 import styles from "./Menu.module.css";
+import { ThemeChoice } from "./ThemeChoice";
 
 type Item = { href: string; label: string; icon: React.ReactNode };
 
@@ -102,6 +103,7 @@ export function Menu({ email, isAdmin }: { email: string; isAdmin: boolean }) {
                 {item.label}
               </Link>
             ))}
+            <ThemeChoice />
             <form action={signOut} className={styles.signOut}>
               <button type="submit" className={styles.item}>
                 <Icon>{ICONS.signOut}</Icon>

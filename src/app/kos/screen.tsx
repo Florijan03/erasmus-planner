@@ -1,5 +1,5 @@
 import { displayName } from "@/components/names";
-import { Topbar } from "@/components/Topbar";
+import { BACK_HOME, Topbar } from "@/components/Topbar";
 import type { Student } from "@/lib/auth";
 import type { CategoryWithOwner } from "@/lib/categories";
 import type { MyPlan } from "@/lib/my-plan";
@@ -49,7 +49,7 @@ export function BinScreen({
 
   return (
     <>
-      <Topbar student={student} back />
+      <Topbar student={student} back={BACK_HOME} />
       <h1 className="title page-title">Koš</h1>
       <p className="page-summary">
         Obrisano čeka ovdje dok ga ne vratiš ili obrišeš zauvijek.

@@ -30,6 +30,7 @@ type Props = {
   viewerId: string;
   cost?: Cost;
   trip?: Trip; // a Trip's Cost: one-off, in the Trip's start month
+  returnTo?: "/"; // where to go after saving, when not the usual list
 };
 
 // Hundredths (cents, or hundredths of a percent) as a Student would type them.
@@ -59,7 +60,7 @@ const SPLIT_PROBLEMS = {
   "amount-sum": "Iznosi moraju zajedno biti jednaki ukupnom iznosu.",
 };
 
-export function CostForm({ stay, categories, students, viewerId, cost, trip }: Props) {
+export function CostForm({ stay, categories, students, viewerId, cost, trip, returnTo }: Props) {
   const r = cost?.recurrence;
   const createdBy = cost?.createdBy ?? viewerId;
   const isCreator = createdBy === viewerId;
@@ -195,6 +196,7 @@ export function CostForm({ stay, categories, students, viewerId, cost, trip }: P
       <form action={save} className={styles.form}>
         {cost && <input type="hidden" name="id" value={cost.id} />}
         {trip && <input type="hidden" name="tripId" value={trip.id} />}
+        {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
 
         <label className={styles.field}>
           <span>Naziv</span>

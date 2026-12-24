@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Topbar } from "@/components/Topbar";
+import { BACK_TRIPS, Topbar } from "@/components/Topbar";
 import { getCurrentStudent } from "@/lib/auth";
 import { getMyStay } from "@/lib/stays";
 import { createTrip } from "../actions";
@@ -27,7 +27,7 @@ async function NewTrip({ searchParams }: Pick<PageProps<"/putovanje/novo">, "sea
 
   return (
     <>
-      <Topbar student={student} back />
+      <Topbar student={student} back={BACK_TRIPS} />
       <h1 className="title page-title">Novo putovanje</h1>
       {error && (
         <p className={styles.error} role="alert">

@@ -171,8 +171,9 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
   if (removeError) return { error: "Spremanje udjela nije uspjelo. Pokušaj ponovno." };
 
   // Back to the Trip; otherwise a new Cost shows up on the overview and an
-  // edited one back in the list.
-  redirect(tripId ? `/putovanje/${tripId}` : existing ? "/troskovi" : "/");
+  // edited one back where it was opened (the overview or the list).
+  const backToOverview = text(form, "returnTo") === "/";
+  redirect(tripId ? `/putovanje/${tripId}` : existing && !backToOverview ? "/troskovi" : "/");
 }
 
 // Sends a Cost to the Bin. Only its creator may.

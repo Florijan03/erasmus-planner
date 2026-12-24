@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { displayName } from "@/components/names";
 import { Orange } from "@/components/Orange";
-import { Topbar } from "@/components/Topbar";
+import { BACK_TRIPS, Topbar } from "@/components/Topbar";
 import type { Student } from "@/lib/auth";
 import type { CategoryWithOwner } from "@/lib/categories";
 import type { MyPlan } from "@/lib/my-plan";
@@ -60,7 +60,7 @@ export function TripScreen({
 
   return (
     <>
-      <Topbar student={student} back />
+      <Topbar student={student} back={BACK_TRIPS} />
 
       <div className="hero">
         <div className="hero-text">
