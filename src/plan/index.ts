@@ -31,6 +31,8 @@ export {
   type Overview,
   type Recurrence,
   type StayPlan,
+  type TripView,
+  tripView,
 } from "./overview";
 export {
   canPlaceInCategory,
@@ -42,3 +44,4 @@ export {
   type SplitMode,
   type SplitProblem,
 } from "./shares";
+export { checkTripDates, type Trip, type TripDateProblem } from "./trips";

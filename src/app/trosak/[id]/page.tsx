@@ -5,6 +5,7 @@ import { getCurrentStudent } from "@/lib/auth";
 import { listCategories } from "@/lib/categories";
 import { getCost } from "@/lib/costs";
 import { getMyStay } from "@/lib/stays";
+import { getTrip } from "@/lib/trips";
 import { canEditCost, stayMonths } from "@/plan";
 import { CostForm } from "../CostForm";
 
@@ -23,13 +24,13 @@ export default function EditCostPage({ params }: PageProps<"/trosak/[id]">) {
 async function EditCost({ params }: Pick<PageProps<"/trosak/[id]">, "params">) {
   const { id } = await params;
   const student = await getCurrentStudent();
-  const [stay, categories, cost] = await Promise.all([
-    getMyStay(student.id),
-    listCategories(student.id),
-    getCost(id),
-  ]);
+  const [stay, cost] = await Promise.all([getMyStay(student.id), getCost(id)]);
   if (!stay) redirect("/");
   if (!cost || !canEditCost(cost, student.id)) notFound();
+  const [categories, trip] = await Promise.all([
+    listCategories(student.id, cost.tripId ? "trip" : "stay"),
+    cost.tripId ? getTrip(cost.tripId) : null,
+  ]);
 
   return (
     <>
@@ -41,6 +42,7 @@ async function EditCost({ params }: Pick<PageProps<"/trosak/[id]">, "params">) {
         students={stay.students}
         viewerId={student.id}
         cost={cost}
+        trip={trip ?? undefined}
       />
     </>
   );

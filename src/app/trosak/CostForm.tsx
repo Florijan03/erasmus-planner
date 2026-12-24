@@ -18,6 +18,7 @@ import {
   type MonthKey,
   type Split,
   type SplitMode,
+  type Trip,
 } from "@/plan";
 import { deleteCost, saveCost, type CostFormState } from "./actions";
 import styles from "./CostForm.module.css";
@@ -28,6 +29,7 @@ type Props = {
   students: { id: string; email: string }[]; // everyone in the Erasmus Stay
   viewerId: string;
   cost?: Cost;
+  trip?: Trip; // a Trip's Cost: one-off, in the Trip's start month
 };
 
 // Hundredths (cents, or hundredths of a percent) as a Student would type them.
@@ -57,7 +59,7 @@ const SPLIT_PROBLEMS = {
   "amount-sum": "Iznosi moraju zajedno biti jednaki ukupnom iznosu.",
 };
 
-export function CostForm({ stay, categories, students, viewerId, cost }: Props) {
+export function CostForm({ stay, categories, students, viewerId, cost, trip }: Props) {
   const r = cost?.recurrence;
   const createdBy = cost?.createdBy ?? viewerId;
   const isCreator = createdBy === viewerId;
@@ -163,6 +165,7 @@ export function CostForm({ stay, categories, students, viewerId, cost }: Props) 
     name,
     amount: total,
     categoryId,
+    tripId: trip?.id ?? null,
     sharing: shared ? "shared" : "personal",
     split,
     recurrence:
@@ -170,7 +173,7 @@ export function CostForm({ stay, categories, students, viewerId, cost }: Props) 
         ? { kind: "one-off", month }
         : { kind: "monthly", startMonth: startMonth || null, endMonth: endMonth || null },
   };
-  const [line] = overview({ ...stay, costs: [draft] }, viewerId).costs;
+  const [line] = overview({ ...stay, trips: trip ? [trip] : [], costs: [draft] }, viewerId).costs;
   const others = students.filter((s) => s.id !== createdBy);
   const error = state.error ?? deleteState.error;
 
@@ -178,6 +181,7 @@ export function CostForm({ stay, categories, students, viewerId, cost }: Props) 
     <>
       <form action={save} className={styles.form}>
         {cost && <input type="hidden" name="id" value={cost.id} />}
+        {trip && <input type="hidden" name="tripId" value={trip.id} />}
 
         <label className={styles.field}>
           <span>Naziv</span>
@@ -207,62 +211,66 @@ export function CostForm({ stay, categories, students, viewerId, cost }: Props) 
           </span>
         </label>
 
-        <fieldset className={styles.field}>
-          <legend>Koliko često</legend>
-          <div className={styles.segmented}>
-            {(
-              [
-                ["monthly", "Svaki mjesec"],
-                ["one_off", "Jednom"],
-              ] as const
-            ).map(([value, label]) => (
-              <label key={value}>
-                <input
-                  type="radio"
-                  name="recurrence"
-                  value={value}
-                  checked={recurrence === value}
-                  onChange={() => setRecurrence(value)}
-                />
-                <span>{label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        {!trip && (
+          <>
+            <fieldset className={styles.field}>
+              <legend>Koliko često</legend>
+              <div className={styles.segmented}>
+                {(
+                  [
+                    ["monthly", "Svaki mjesec"],
+                    ["one_off", "Jednom"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <label key={value}>
+                    <input
+                      type="radio"
+                      name="recurrence"
+                      value={value}
+                      checked={recurrence === value}
+                      onChange={() => setRecurrence(value)}
+                    />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
-        {recurrence === "monthly" ? (
-          <div className={styles.pair}>
-            <label className={styles.field}>
-              <span>Od</span>
-              <select name="startMonth" value={startMonth} onChange={(e) => setStartMonth(e.target.value)}>
-                <option value="">početka boravka</option>
-                {monthOptions(stay.months, startMonth).map((m) => (
-                  <option key={m} value={m}>{formatMonth(m)}</option>
-                ))}
-              </select>
-            </label>
-            <label className={styles.field}>
-              <span>Do</span>
-              <select name="endMonth" value={endMonth} onChange={(e) => setEndMonth(e.target.value)}>
-                <option value="">kraja boravka</option>
-                {monthOptions(stay.months, endMonth).map((m) => (
-                  <option key={m} value={m}>{formatMonth(m)}</option>
-                ))}
-              </select>
-            </label>
-          </div>
-        ) : (
-          <label className={styles.field}>
-            <span>Mjesec</span>
-            <select name="month" value={month} onChange={(e) => setMonth(e.target.value)}>
-              {monthOptions(stay.months, month).map((m) => (
-                <option key={m} value={m}>{formatMonth(m)}</option>
-              ))}
-            </select>
-          </label>
+            {recurrence === "monthly" ? (
+              <div className={styles.pair}>
+                <label className={styles.field}>
+                  <span>Od</span>
+                  <select name="startMonth" value={startMonth} onChange={(e) => setStartMonth(e.target.value)}>
+                    <option value="">početka boravka</option>
+                    {monthOptions(stay.months, startMonth).map((m) => (
+                      <option key={m} value={m}>{formatMonth(m)}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className={styles.field}>
+                  <span>Do</span>
+                  <select name="endMonth" value={endMonth} onChange={(e) => setEndMonth(e.target.value)}>
+                    <option value="">kraja boravka</option>
+                    {monthOptions(stay.months, endMonth).map((m) => (
+                      <option key={m} value={m}>{formatMonth(m)}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            ) : (
+              <label className={styles.field}>
+                <span>Mjesec</span>
+                <select name="month" value={month} onChange={(e) => setMonth(e.target.value)}>
+                  {monthOptions(stay.months, month).map((m) => (
+                    <option key={m} value={m}>{formatMonth(m)}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </>
         )}
 
-        {others.length > 0 && (
+        {others.length > 0 && !trip && (
           <fieldset className={styles.field}>
             <legend>Tko plaća</legend>
             <input type="hidden" name="sharing" value={shared ? "shared" : "personal"} />
@@ -375,9 +383,11 @@ export function CostForm({ stay, categories, students, viewerId, cost }: Props) 
                 </label>
               );
             })}
-            <Link href="/kategorije" className={styles.newCategory}>
-              + nova
-            </Link>
+            {!trip && (
+              <Link href="/kategorije" className={styles.newCategory}>
+                + nova
+              </Link>
+            )}
           </div>
           {shared && categories.some((c) => !canPlaceInCategory(c, people)) && (
             <small className={styles.hint}>
@@ -400,9 +410,9 @@ export function CostForm({ stay, categories, students, viewerId, cost }: Props) 
             <span className={styles.outside}>Ovaj trošak je izvan boravka i ne ulazi u zbroj.</span>
           ) : (
             <>
-              {shared ? "Tvoj dio za cijeli boravak: " : "Za cijeli boravak: "}
+              {trip ? "Za putovanje: " : shared ? "Tvoj dio za cijeli boravak: " : "Za cijeli boravak: "}
               <b className="num">{formatMoney(line.total)}</b>
-              {recurrence === "monthly" && ` (${line.months.length} × ${formatMoney(line.myAmount)})`}
+              {!trip && recurrence === "monthly" && ` (${line.months.length} × ${formatMoney(line.myAmount)})`}
             </>
           )}
         </p>

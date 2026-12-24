@@ -1,0 +1,136 @@
+.form {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field > span {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.error {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+
+.section {
+  margin-top: 18px;
+}
+
+.category {
+  padding: 11px 0 6px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bar {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--rule);
+  margin-top: 7px;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--orange);
+}
+
+.costs {
+  list-style: none;
+  margin: 8px 0 4px;
+  padding: 0 12px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+
+.costs li + li {
+  border-top: 1px dashed var(--rule);
+}
+
+.costs a {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+/* Editing the Trip: a card with a green edge, like the Trip cards. */
+.edit {
+  margin-top: 26px;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-left: 5px solid var(--leaf);
+  border-radius: 12px;
+}
+
+.edit summary {
+  cursor: pointer;
+  color: var(--leaf);
+  font-weight: 600;
+}
+
+.delete {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+}
+
+.delete label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.delete input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--danger);
+}
+
+.danger {
+  justify-self: start;
+  color: var(--danger);
+  font-weight: 600;
+}

@@ -5,6 +5,7 @@ import { getCurrentStudent } from "@/lib/auth";
 import { listCategories } from "@/lib/categories";
 import { getCost } from "@/lib/costs";
 import { getMyStay } from "@/lib/stays";
+import { getTrip } from "@/lib/trips";
 import { createClient } from "@/lib/supabase/server";
 import {
   canDeleteCost,
@@ -52,7 +53,7 @@ function readSplit(form: FormData, participantIds: string[]): Split | null {
 // Creates a Cost, or updates it when the form carries an id.
 export async function saveCost(_: CostFormState, form: FormData): Promise<CostFormState> {
   const student = await getCurrentStudent();
-  const [stay, categories] = await Promise.all([getMyStay(student.id), listCategories(student.id)]);
+  const stay = await getMyStay(student.id);
   if (!stay) return { error: "Nisi u Erasmus boravku." };
 
   const id = text(form, "id");
@@ -62,19 +63,27 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
   }
   const createdBy = existing?.createdBy ?? student.id;
 
+  // A Trip's Cost stays on its Trip, is one-off and uses the Trip Categories.
+  const tripId = existing ? (existing.tripId ?? null) : text(form, "tripId") || null;
+  const [trip, categories] = await Promise.all([
+    tripId ? getTrip(tripId) : null,
+    listCategories(student.id, tripId ? "trip" : "stay"),
+  ]);
+  if (tripId && !trip) return { error: "To putovanje ne postoji ili ga ne vidiš." };
+
   const name = text(form, "name");
   if (!name) return { error: "Upiši naziv troška." };
   const amount = parseAmount(text(form, "amount"));
   if (amount === null) return { error: "Iznos upiši kao broj, npr. 350 ili 12,50." };
 
-  const recurrence = text(form, "recurrence") === "one_off" ? "one_off" : "monthly";
+  const recurrence = trip || text(form, "recurrence") === "one_off" ? "one_off" : "monthly";
   const startMonth = recurrence === "monthly" ? optionalMonth(form, "startMonth") : null;
   const endMonth = recurrence === "monthly" ? optionalMonth(form, "endMonth") : null;
-  const month = recurrence === "one_off" ? optionalMonth(form, "month") : null;
+  const month = recurrence === "one_off" && !trip ? optionalMonth(form, "month") : null;
   if (startMonth === undefined || endMonth === undefined || month === undefined) {
     return { error: "Odaberi mjesec." };
   }
-  if (recurrence === "one_off" && !month) return { error: "Odaberi mjesec." };
+  if (recurrence === "one_off" && !trip && !month) return { error: "Odaberi mjesec." };
   if (startMonth && endMonth && startMonth > endMonth) {
     return { error: "Zadnji mjesec ne može biti prije prvog." };
   }
@@ -123,7 +132,7 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
         .select("id")
     : await supabase
         .from("costs")
-        .insert({ ...fields, stay_id: stay.id })
+        .insert({ ...fields, stay_id: stay.id, trip_id: tripId })
         .select("id");
   if (error || data.length === 0) return { error: "Spremanje nije uspjelo. Pokušaj ponovno." };
   const costId = data[0].id;
@@ -142,8 +151,9 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
     : await stale;
   if (removeError) return { error: "Spremanje udjela nije uspjelo. Pokušaj ponovno." };
 
-  // A new Cost shows up on the overview; an edited one back in the list.
-  redirect(existing ? "/troskovi" : "/");
+  // Back to the Trip; otherwise a new Cost shows up on the overview and an
+  // edited one back in the list.
+  redirect(tripId ? `/putovanje/${tripId}` : existing ? "/troskovi" : "/");
 }
 
 // A plain delete for now; the Bin replaces it in ticket 09. Only the creator may.
@@ -156,5 +166,5 @@ export async function deleteCost(id: string): Promise<CostFormState> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("costs").delete().eq("id", id).select("id");
   if (error || data.length === 0) return { error: "Brisanje nije uspjelo. Pokušaj ponovno." };
-  redirect("/troskovi");
+  redirect(cost.tripId ? `/putovanje/${cost.tripId}` : "/troskovi");
 }

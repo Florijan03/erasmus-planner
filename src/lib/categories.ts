@@ -14,16 +14,20 @@ type CategoryRow = {
   category_participants: { student_id: string }[];
 };
 
-// The Erasmus Stay Categories this Student can see and put Costs in
-// (Row Level Security decides which), in the Plan module's order.
-export async function listCategories(viewerId: string): Promise<CategoryWithOwner[]> {
+// The Categories this Student can see and put Costs in (Row Level Security
+// decides which), in the Plan module's order: the Erasmus Stay ones, or the
+// Built-in starting set for Trips.
+export async function listCategories(
+  viewerId: string,
+  scope: "stay" | "trip" = "stay",
+): Promise<CategoryWithOwner[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("categories")
     .select(
       "id, name, kind, owner_id, is_protected, owner:students!categories_owner_id_fkey(email), category_participants(student_id)",
     )
-    .eq("scope", "stay")
+    .eq("scope", scope)
     .order("position")
     .order("name")
     .returns<CategoryRow[]>();

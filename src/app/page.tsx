@@ -8,8 +8,10 @@ import { loadMyPlan } from "@/lib/my-plan";
 import type { ErasmusStay } from "@/lib/stays";
 import {
   formatDate,
+  formatMoney,
   formatWholeEuros,
   overview,
+  tripView,
   type MonthKey,
 } from "@/plan";
 
@@ -60,6 +62,24 @@ async function Overview() {
         categoryNames={Object.fromEntries(categories.map((c) => [c.id, c.name]))}
         initialMonth={startingMonth(plan.months.map((m) => m.month))}
       />
+
+      <section className="trips">
+        <h2>Putovanja</h2>
+        {(mine.plan.trips ?? []).map((trip) => (
+          <Link key={trip.id} href={`/putovanje/${trip.id}`} className="trip-card">
+            <span>
+              <b>{trip.name}</b>
+              <small>
+                {formatDate(trip.startsOn)} – {formatDate(trip.endsOn)}
+              </small>
+            </span>
+            <span className="num">{formatMoney(tripView(mine.plan, student.id, trip.id).myTotal)}</span>
+          </Link>
+        ))}
+        <Link href="/putovanje/novo" className="new-trip">
+          + Novo putovanje
+        </Link>
+      </section>
 
       <Link href="/troskovi" className="costs-card">
         <span>

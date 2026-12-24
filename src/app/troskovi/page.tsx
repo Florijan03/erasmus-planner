@@ -24,7 +24,8 @@ async function Costs() {
   const mine = await loadMyPlan(student);
   if (!mine) redirect("/");
 
-  const plan = overview(mine.plan, student.id);
+  // Trip Costs are listed on their Trip, not here.
+  const plan = overview({ ...mine.plan, costs: mine.plan.costs.filter((c) => !c.tripId) }, student.id);
   // Grouped by Category, in the Categories' own order. A Cost whose Category
   // I can't see (someone stopped sharing it) is still listed, at the end.
   const known = new Set(mine.categories.map((c) => c.id));

@@ -62,7 +62,7 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames, initialMo
           <b className="num">{formatMoney(view.total)}</b>
         </div>
 
-        {view.categories.length === 0 ? (
+        {view.categories.length === 0 && view.trips.length === 0 ? (
           <p className={styles.hint}>Ovaj mjesec još nema troškova.</p>
         ) : (
           view.categories.map((category) => (
@@ -94,6 +94,20 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames, initialMo
               </ul>
             </details>
           ))
+        )}
+
+        {view.trips.length > 0 && (
+          <>
+            <h3 className={styles.tripsTitle}>Putovanja</h3>
+            {view.trips.map(({ trip, total }) => (
+              <Link key={trip.id} href={`/putovanje/${trip.id}`} className="trip-card">
+                <span>
+                  <b>{trip.name}</b>
+                </span>
+                <span className="num">{formatMoney(total)}</span>
+              </Link>
+            ))}
+          </>
         )}
       </section>
     </>
