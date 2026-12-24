@@ -21,6 +21,7 @@ export const metadata = { title: "Koš · Erasmus planer" };
 
 const ERRORS: Record<string, string> = {
   "putovanje-u-kosu": "Taj trošak je dio putovanja koje je u košu. Vrati cijelo putovanje.",
+  "kategorija-u-kosu": "Kategorija tog troška je u košu. Vrati cijelu kategoriju.",
   "nije-uspjelo": "Nije uspjelo. Možda to ne smiješ, ili je već vraćeno. Pokušaj ponovno.",
 };
 
@@ -55,7 +56,7 @@ async function Bin({ searchParams }: Pick<PageProps<"/kos">, "searchParams">) {
   const deleted = (item: { deletedAt?: string | null; deletedBy?: string | null }) =>
     `obrisao/la ${nameOf(item.deletedBy)}, ${formatDate((item.deletedAt ?? "").slice(0, 10))}`;
   const tripName = (cost: Cost) => mine.plan.trips?.find((t) => t.id === cost.tripId)?.name;
-  const empty = bin.trips.length === 0 && bin.costs.length === 0;
+  const empty = bin.trips.length === 0 && bin.categories.length === 0 && bin.costs.length === 0;
 
   return (
     <>
@@ -102,6 +103,41 @@ async function Bin({ searchParams }: Pick<PageProps<"/kos">, "searchParams">) {
         </section>
       )}
 
+      {bin.categories.length > 0 && (
+        <section className={styles.section}>
+          <h2>Kategorije</h2>
+          <ul className={styles.list}>
+            {bin.categories.map(({ category, costs }) => (
+              <li key={category.id} className={styles.item}>
+                <div className={styles.what}>
+                  <b>{category.name}</b>
+                  <small>
+                    {category.kind === "shared" ? "zajednička" : "osobna"} · {costs.length}{" "}
+                    {costs.length === 1 ? "trošak" : "troškova"}
+                  </small>
+                  <small>{deleted(category)}</small>
+                </div>
+                <div className={styles.actions}>
+                  <form action={restore}>
+                    <input type="hidden" name="kind" value="category" />
+                    <input type="hidden" name="id" value={category.id} />
+                    <button type="submit" className={styles.restore}>
+                      Vrati
+                    </button>
+                  </form>
+                  {canPurge({ category }, student.id) && (
+                    <ConfirmPurge action={purge} kind="category" id={category.id} />
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.note}>
+            Ako kategoriju obrišeš zauvijek, njezini troškovi ostaju u košu i vraćaju se u „Ostalo”.
+          </p>
+        </section>
+      )}
+
       {bin.costs.length > 0 && (
         <section className={styles.section}>
           <h2>Troškovi</h2>
@@ -137,6 +173,15 @@ async function Bin({ searchParams }: Pick<PageProps<"/kos">, "searchParams">) {
                         <input type="hidden" name="id" value={check.tripId} />
                         <button type="submit" className={styles.restore}>
                           Vrati cijelo putovanje
+                        </button>
+                      </form>
+                    ) : check.reason === "category-in-bin" ? (
+                      <form action={restore} className={styles.tripFirst}>
+                        <span>Kategorija je u košu.</span>
+                        <input type="hidden" name="kind" value="category" />
+                        <input type="hidden" name="id" value={check.categoryId} />
+                        <button type="submit" className={styles.restore}>
+                          Vrati cijelu kategoriju
                         </button>
                       </form>
                     ) : null}

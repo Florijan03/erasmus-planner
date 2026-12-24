@@ -3,8 +3,8 @@ import { Topbar } from "@/components/Topbar";
 import { getCurrentStudent, type Student } from "@/lib/auth";
 import { listCategories, type CategoryWithOwner } from "@/lib/categories";
 import { getMyStay } from "@/lib/stays";
-import { canRenameCategory } from "@/plan";
-import { createCategory, renameCategory, updateSharing } from "./actions";
+import { canDeleteCategory, canRenameCategory } from "@/plan";
+import { createCategory, deleteCategory, renameCategory, updateSharing } from "./actions";
 import styles from "./categories.module.css";
 
 export const metadata = { title: "Kategorije · Erasmus planer" };
@@ -13,6 +13,7 @@ const ERRORS: Record<string, string> = {
   naziv: "Upiši naziv kategorije.",
   dijeljenje: "Dijeljenje nije uspjelo. Možeš dijeliti samo sa studentima iz svog boravka.",
   spremanje: "Spremanje nije uspjelo. Pokušaj ponovno.",
+  brisanje: "Brisanje nije uspjelo. Pokušaj ponovno.",
 };
 
 export default function CategoriesPage({ searchParams }: PageProps<"/kategorije">) {
@@ -29,7 +30,7 @@ type Fellow = { id: string; email: string };
 
 async function Categories({ searchParams }: Pick<PageProps<"/kategorije">, "searchParams">) {
   const student = await getCurrentStudent();
-  const [{ greska }, categories, stay] = await Promise.all([
+  const [{ greska, obavijest }, categories, stay] = await Promise.all([
     searchParams,
     listCategories(student.id),
     getMyStay(student.id),
@@ -48,6 +49,11 @@ async function Categories({ searchParams }: Pick<PageProps<"/kategorije">, "sear
       {error && (
         <p className={styles.error} role="alert">
           {error}
+        </p>
+      )}
+      {obavijest === "u-kosu" && (
+        <p className={styles.notice} role="status">
+          Kategorija i njezini troškovi su u Košu. Odande ih možeš vratiti.
         </p>
       )}
 
@@ -170,6 +176,15 @@ function MyCategory({
             </fieldset>
             <button type="submit" className="btn">
               Spremi dijeljenje
+            </button>
+          </form>
+        )}
+        {canDeleteCategory(category, student) && (
+          <form action={deleteCategory} className={styles.deleteForm}>
+            <input type="hidden" name="categoryId" value={category.id} />
+            <span>Kategorija i svi troškovi u njoj idu u Koš{category.kind === "shared" ? ", i troškovi drugih sudionika" : ""}.</span>
+            <button type="submit" className={styles.danger}>
+              Obriši kategoriju
             </button>
           </form>
         )}

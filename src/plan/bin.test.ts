@@ -84,7 +84,7 @@ describe("things in the Bin", () => {
     const bin = binContents(plan, FRIEND);
     expect(bin.trips.map((t) => t.trip.id)).toEqual(["sevilla"]);
     expect(bin.costs.map((c) => c.id)).toEqual(["flat"]);
-    expect(binContents(plan, THIRD)).toEqual({ trips: [], costs: [] });
+    expect(binContents(plan, THIRD)).toEqual({ trips: [], categories: [], costs: [] });
   });
 
   it("show everything to the Admin", () => {

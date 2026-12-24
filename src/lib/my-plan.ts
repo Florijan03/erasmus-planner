@@ -1,7 +1,7 @@
 import "server-only";
 import type { StayPlan } from "@/plan";
 import type { Student } from "./auth";
-import { listCategories, type CategoryWithOwner } from "./categories";
+import { listBinnedCategories, listCategories, type CategoryWithOwner } from "./categories";
 import { listCosts } from "./costs";
 import { getMyStay, type ErasmusStay } from "./stays";
 import { listTrips } from "./trips";
@@ -16,13 +16,23 @@ export type MyPlan = {
 // Everything the plan screens need for the signed-in Student's Erasmus Stay,
 // or null when they don't belong to one yet.
 export async function loadMyPlan(student: Student): Promise<MyPlan | null> {
-  const [stay, categories] = await Promise.all([getMyStay(student.id), listCategories(student.id)]);
+  const [stay, categories, binnedCategories] = await Promise.all([
+    getMyStay(student.id),
+    listCategories(student.id),
+    listBinnedCategories(),
+  ]);
   if (!stay) return null;
   const [costs, trips] = await Promise.all([listCosts(stay.id), listTrips(stay.id)]);
-  const names = new Map(categories.map((c) => [c.id, c.name]));
+  const names = new Map([...categories, ...binnedCategories].map((c) => [c.id, c.name]));
   return {
     stay,
-    plan: { arrivesOn: stay.arrivesOn, departsOn: stay.departsOn, trips, costs },
+    plan: {
+      arrivesOn: stay.arrivesOn,
+      departsOn: stay.departsOn,
+      trips,
+      categories: [...categories, ...binnedCategories],
+      costs,
+    },
     categories,
     categoryName: (id) => names.get(id) ?? "Ostalo",
   };

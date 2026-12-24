@@ -2,18 +2,22 @@
 // Everything outside (database, screens) talks to it only through this file.
 export { parseAmount } from "./amount";
 export {
+  binCategory,
   binContents,
   canBinCost,
   canBinTrip,
   canPurge,
   restoreCheck,
   type BinContents,
+  type CategoryDeletion,
   type BinItem,
   type RestoreCheck,
 } from "./bin";
 export {
   canDeleteCategory,
   canRenameCategory,
+  canSeeCategory,
+  restoredCategoryId,
   visibleCategories,
   type Category,
   type Viewer,

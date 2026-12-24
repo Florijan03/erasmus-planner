@@ -4,7 +4,7 @@ import { useState } from "react";
 import styles from "./bin.module.css";
 
 // Deleting for good can't be undone, so it asks once more.
-export function ConfirmPurge({ action, kind, id }: { action: (form: FormData) => Promise<void>; kind: "cost" | "trip"; id: string }) {
+export function ConfirmPurge({ action, kind, id }: { action: (form: FormData) => Promise<void>; kind: "cost" | "trip" | "category"; id: string }) {
   const [asking, setAsking] = useState(false);
   if (!asking) {
     return (

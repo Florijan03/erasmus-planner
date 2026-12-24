@@ -1,5 +1,6 @@
 import type { Cents } from "./money";
 import { stayMonths, type IsoDate, type MonthKey } from "./months";
+import type { Category } from "./categories";
 import { shareAmounts, type Split } from "./shares";
 import type { Trip } from "./trips";
 
@@ -30,6 +31,7 @@ export type StayPlan = {
   arrivesOn: IsoDate;
   departsOn: IsoDate;
   trips?: Trip[];
+  categories?: Category[]; // needed only for the Bin and deleting Categories
   costs: Cost[];
 };
 

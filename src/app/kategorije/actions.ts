@@ -56,6 +56,15 @@ export async function renameCategory(form: FormData) {
   redirect("/kategorije");
 }
 
+// Sends the Student's own Category and every Cost in it to the Bin.
+export async function deleteCategory(form: FormData) {
+  await getCurrentStudent();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("bin_category", { category: text(form, "categoryId") });
+  if (error) fail("brisanje");
+  redirect("/kategorije?obavijest=u-kosu");
+}
+
 // Sets exactly which Students a Category is shared with. Shared with nobody,
 // it becomes Personal; shared with someone, it becomes Shared.
 export async function updateSharing(form: FormData) {

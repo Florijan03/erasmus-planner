@@ -5,11 +5,13 @@ export type Category = {
   ownerId: string | null; // null for Built-in Categories
   participantIds: string[]; // the other Students a Shared Category is for
   isProtected: boolean; // "Ostalo", the fallback
+  deletedAt?: string | null; // in the Bin since
+  deletedBy?: string | null;
 };
 
 export type Viewer = { id: string; isAdmin: boolean };
 
-function canSee(category: Category, viewerId: string) {
+export function canSeeCategory(category: Category, viewerId: string): boolean {
   if (category.kind === "built-in") return true;
   return category.ownerId === viewerId || category.participantIds.includes(viewerId);
 }
@@ -17,7 +19,7 @@ function canSee(category: Category, viewerId: string) {
 // The Categories a Student can see and put Costs in: Built-in ones first (in
 // the given order), then Personal and Shared ones by name, and "Ostalo" last.
 export function visibleCategories(categories: Category[], viewerId: string): Category[] {
-  const visible = categories.filter((c) => canSee(c, viewerId));
+  const visible = categories.filter((c) => !c.deletedAt && canSeeCategory(c, viewerId));
   const rank = (c: Category) => (c.isProtected ? 2 : c.kind === "built-in" ? 0 : 1);
   return visible
     .map((category, index) => ({ category, index }))
@@ -42,4 +44,11 @@ export function canRenameCategory(category: Category, viewer: Viewer): boolean {
 
 export function canDeleteCategory(category: Category, viewer: Viewer): boolean {
   return manages(category, viewer);
+}
+
+// Where a Cost lands when it comes back from the Bin: its own Category, or
+// "Ostalo" when that Category was deleted for good.
+export function restoredCategoryId(cost: { categoryId: string }, categories: Category[]): string {
+  if (categories.some((c) => c.id === cost.categoryId)) return cost.categoryId;
+  return categories.find((c) => c.isProtected)?.id ?? cost.categoryId;
 }
