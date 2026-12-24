@@ -349,11 +349,17 @@ select:focus {
   padding-bottom: calc(var(--tabbar) + 100px + env(safe-area-inset-bottom));
 }
 
-/* The overview: in a browser only the ≡ menu; in the app nothing, so the
-   stay's name sits at the top. */
+/* The overview: the stay's name sits at the top. In a browser the ≡ menu
+   floats top right, level with the name, and the orange sits below it. */
 .topbar.root {
-  min-height: 36px;
-  padding-top: 6px;
+  height: 0;
+  min-height: 0;
+  padding-top: 10px;
+  align-items: flex-start;
+}
+
+:root:not([data-display="app"]) .overview-hero .fruit {
+  margin-top: 40px;
 }
 
 :root[data-display="app"] .topbar.root {
