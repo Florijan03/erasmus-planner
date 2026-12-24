@@ -1,40 +1,51 @@
+import { CategoryIcon } from "@/components/CategoryIcon";
 import { BACK_HOME, Topbar } from "@/components/Topbar";
+import { dictionary, type Dictionary } from "@/i18n/dictionary";
+import { I18nProvider } from "@/i18n/I18n";
 import type { Student } from "@/lib/auth";
 import type { CategoryWithOwner } from "@/lib/categories";
 import type { ErasmusStay } from "@/lib/stays";
-import { canDeleteCategory, canRenameCategory } from "@/plan";
-import { dictionary } from "@/i18n/dictionary";
-import { I18nProvider } from "@/i18n/I18n";
+import { canDeleteCategory, canRenameCategory, formatMoney } from "@/plan";
 import { createCategory, deleteCategory, renameCategory, updateSharing } from "./actions";
 import styles from "./categories.module.css";
 
 type Fellow = { id: string; name: string };
+export type CategoryUsage = Record<string, { count: number; total: number }>;
 
-// My own Categories, those shared with me, and the Built-in ones.
+// Categories as grouped rows, like Settings: each shows its icon and what it
+// holds, and opens in place to rename, share or delete it. Built-in ones fold
+// into one row.
 export function CategoriesScreen({
   student,
   categories,
   stay,
+  usage,
   greska,
   obavijest,
 }: {
   student: Student;
   categories: CategoryWithOwner[];
   stay: ErasmusStay | null;
+  usage: CategoryUsage;
   greska?: string;
   obavijest?: string;
 }) {
-  const t = dictionary(student.language);
+  const lang = student.language;
+  const t = dictionary(lang);
   const c = t.categories;
   const error = greska ? c.errors[greska] : undefined;
   const fellows = (stay?.students ?? []).filter((s) => s.id !== student.id);
+  const used = (id: string) => {
+    const u = usage[id] ?? { count: 0, total: 0 };
+    return c.usage(u.count, formatMoney(u.total, lang));
+  };
 
   const builtIn = categories.filter((cat) => cat.kind === "built-in");
   const mine = categories.filter((cat) => cat.kind !== "built-in" && cat.ownerId === student.id);
   const sharedWithMe = categories.filter((cat) => cat.kind === "shared" && cat.ownerId !== student.id);
 
   return (
-    <I18nProvider lang={student.language}>
+    <I18nProvider lang={lang}>
       <Topbar student={student} back={BACK_HOME} />
       <h1 className="title page-title">{c.title}</h1>
       {error && (
@@ -48,21 +59,26 @@ export function CategoriesScreen({
         </p>
       )}
 
-      <section className={styles.section}>
-        <h2>{c.mine}</h2>
-        <p className={styles.hint}>
-          {c.mineHint}
-        </p>
-        {mine.length === 0 && <p className={styles.hint}>{c.noneMine}</p>}
-        <ul className={styles.list}>
-          {mine.map((category) => (
-            <MyCategory key={category.id} category={category} student={student} fellows={fellows} />
-          ))}
-        </ul>
-
-        <details className={styles.new}>
-          <summary>{c.new}</summary>
-          <form action={createCategory} className={styles.form}>
+      <h2 className={styles.group}>{c.groupMine}</h2>
+      <div className={styles.rows}>
+        {mine.map((category) => (
+          <MyCategory
+            key={category.id}
+            category={category}
+            student={student}
+            fellows={fellows}
+            usage={used(category.id)}
+            t={t}
+          />
+        ))}
+        <details className={styles.row} open={!!error && mine.length === 0}>
+          <summary>
+            <span className={`${styles.icon} ${styles.add}`} aria-hidden>
+              +
+            </span>
+            <span className={`${styles.text} ${styles.addText}`}>{c.newShort}</span>
+          </summary>
+          <form action={createCategory} className={styles.editor}>
             <input name="name" placeholder={c.namePlaceholder} aria-label={c.name} required autoComplete="off" />
             {fellows.length > 0 && (
               <fieldset className={styles.share}>
@@ -80,32 +96,64 @@ export function CategoriesScreen({
             </button>
           </form>
         </details>
-      </section>
+      </div>
+      <p className={styles.note}>{c.mineHint}</p>
 
       {sharedWithMe.length > 0 && (
-        <section className={styles.section}>
-          <h2>{c.sharedWithMe}</h2>
-          <ul className={styles.list}>
+        <>
+          <h2 className={styles.group}>{c.sharedWithMe}</h2>
+          <div className={styles.rows}>
             {sharedWithMe.map((cat) => (
-              <li key={cat.id} className={styles.item}>
-                <span className={styles.name}>
+              <div key={cat.id} className={`${styles.row} ${styles.fixed}`}>
+                <CategoryTile name={cat.name} builtIn={false} />
+                <span className={styles.text}>
                   {cat.name}
-                  <small>{t.categories.from(cat.ownerName ?? t.categories.otherStudent)}</small>
+                  <small>
+                    {c.from(cat.ownerName ?? c.otherStudent)} · {used(cat.id)}
+                  </small>
                 </span>
-              </li>
+              </div>
             ))}
-          </ul>
-        </section>
+          </div>
+        </>
       )}
 
-      <section className={styles.section}>
-        <h2>{c.builtIn}</h2>
-        <p className={styles.hint}>
-          {student.isAdmin ? c.builtInHintAdmin : c.builtInHint}
-        </p>
-        <p className={styles.builtIn}>{builtIn.map((cat) => cat.name).join(" · ")}</p>
-      </section>
+      <h2 className={styles.group}>{c.builtIn}</h2>
+      <div className={styles.rows}>
+        <details className={styles.row}>
+          <summary>
+            <span className={`${styles.icon} ${styles.count}`} aria-hidden>
+              {builtIn.length}
+            </span>
+            <span className={styles.text}>
+              {c.builtInCount(builtIn.length)}
+              <small>{builtIn.map((cat) => cat.name).join(", ")}</small>
+            </span>
+            <span className={styles.chevron} aria-hidden />
+          </summary>
+          <div className={styles.inner}>
+            {builtIn.map((cat) => (
+              <div key={cat.id} className={styles.innerRow}>
+                <CategoryTile name={cat.name} builtIn />
+                <span className={styles.text}>
+                  {cat.name}
+                  <small>{used(cat.id)}</small>
+                </span>
+              </div>
+            ))}
+          </div>
+        </details>
+      </div>
+      <p className={styles.note}>{student.isAdmin ? c.builtInHintAdmin : c.builtInHint}</p>
     </I18nProvider>
+  );
+}
+
+function CategoryTile({ name, builtIn }: { name: string; builtIn: boolean }) {
+  return (
+    <span className={builtIn ? styles.icon : `${styles.icon} ${styles.own}`} aria-hidden>
+      <CategoryIcon name={name} builtIn={builtIn} />
+    </span>
   );
 }
 
@@ -113,26 +161,34 @@ function MyCategory({
   category,
   student,
   fellows,
+  usage,
+  t,
 }: {
   category: CategoryWithOwner;
   student: Student;
   fellows: Fellow[];
+  usage: string;
+  t: Dictionary;
 }) {
-  const c = dictionary(student.language).categories;
+  const c = t.categories;
   const sharedWith = fellows.filter((f) => category.participantIds.includes(f.id));
-  const label =
-    category.kind === "shared" ? c.shared(sharedWith.map((f) => f.name).join(", ") || c.nobody) : c.personal;
+  const shared = category.kind === "shared";
+  const who = shared ? c.sharedWith(sharedWith.map((f) => f.name).join(", ") || c.nobody) : c.personal;
 
   return (
-    <li className={styles.item}>
-      <details>
-        <summary>
-          <span className={styles.name}>
-            {category.name}
-            <small>{label}</small>
-          </span>
-          <span className={styles.edit}>{c.edit}</span>
-        </summary>
+    <details className={styles.row}>
+      <summary>
+        <CategoryTile name={category.name} builtIn={false} />
+        <span className={styles.text}>
+          {category.name}
+          <small>
+            {who} · {usage}
+          </small>
+        </span>
+        {shared && <span className={styles.badge}>{c.sharedBadge}</span>}
+        <span className={styles.chevron} aria-hidden />
+      </summary>
+      <div className={styles.editor}>
         {canRenameCategory(category, student) && (
           <form action={renameCategory} className={styles.inline}>
             <input type="hidden" name="categoryId" value={category.id} />
@@ -167,13 +223,13 @@ function MyCategory({
         {canDeleteCategory(category, student) && (
           <form action={deleteCategory} className={styles.deleteForm}>
             <input type="hidden" name="categoryId" value={category.id} />
-            <span>{c.deleteHint(category.kind === "shared")}</span>
+            <span>{c.deleteHint(shared)}</span>
             <button type="submit" className={styles.danger}>
               {c.delete}
             </button>
           </form>
         )}
-      </details>
-    </li>
+      </div>
+    </details>
   );
 }

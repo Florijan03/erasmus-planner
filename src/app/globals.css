@@ -268,6 +268,8 @@ select:focus {
 /* The green + that adds a Cost, floating over the plan screens. */
 .add-cost {
   position: fixed;
+  border: 0;
+  cursor: pointer;
   bottom: calc(24px + env(safe-area-inset-bottom));
   right: max(16px, calc(50% - 199px));
   z-index: 5;

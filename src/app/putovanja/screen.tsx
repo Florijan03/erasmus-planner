@@ -14,6 +14,7 @@ import {
   tripView,
   type TripView,
 } from "@/plan";
+import { AddSheet } from "@/components/AddSheet";
 import { TripsView } from "./TripsCalendar";
 import styles from "./timeline.module.css";
 
@@ -109,9 +110,7 @@ export function TripsScreen({ student, mine }: { student: Student; mine: MyPlan 
         list={timeline}
       />
 
-      <Link href="/putovanje/novo" className="add-cost" aria-label={t.trips.newTrip}>
-        +
-      </Link>
+      <AddSheet trips={trips.map(({ trip }) => ({ id: trip.id, name: trip.name }))} />
     </I18nProvider>
   );
 }

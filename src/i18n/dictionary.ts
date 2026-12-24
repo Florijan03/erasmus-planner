@@ -274,6 +274,7 @@ const hr = {
     mineHint: "Osobnu kategoriju vidiš samo ti. Zajedničku vide i studenti s kojima je podijeliš.",
     noneMine: "Još nemaš svojih kategorija.",
     new: "+ Nova kategorija",
+    newShort: "Nova kategorija",
     namePlaceholder: "npr. Teretana",
     name: "Naziv",
     shareWithOptional: "Podijeli s (nije obavezno)",
@@ -295,6 +296,12 @@ const hr = {
     deleteHint: (shared: boolean) =>
       `Kategorija i svi troškovi u njoj idu u Koš${shared ? ", i troškovi drugih sudionika" : ""}.`,
     delete: "Obriši kategoriju",
+    groupMine: "Moje",
+    usage: (n: number, amount: string) =>
+      n === 0 ? "još prazna" : `${n} ${plural("hr", n, ["trošak", "troška", "troškova"])} · ${amount}`,
+    sharedWith: (names: string) => `s ${names}`,
+    sharedBadge: "zajednička",
+    builtInCount: (n: number) => `${n} ${plural("hr", n, ["kategorija", "kategorije", "kategorija"])}`,
   },
 
   bin: {
@@ -431,6 +438,20 @@ const hr = {
     city: "Grad",
     arrives: "Dolazak",
     departs: "Odlazak",
+  },
+
+  add: {
+    open: "Dodaj",
+    title: "Što dodaješ?",
+    close: "Zatvori",
+    stayCost: "Trošak boravka",
+    stayCostHint: "najam, namirnice, izlasci…",
+    tripCost: "Trošak putovanja",
+    noTrips: "prvo napravi putovanje",
+    whichTrip: "Za koje putovanje?",
+    back: "Natrag",
+    newTrip: "Novo putovanje",
+    newTripHint: "s datumima i ljudima",
   },
 };
 
@@ -707,6 +728,7 @@ const en: Dictionary = {
     mineHint: "Only you see a personal category. A shared one is also seen by the students you share it with.",
     noneMine: "You don't have categories of your own yet.",
     new: "+ New category",
+    newShort: "New category",
     namePlaceholder: "e.g. Gym",
     name: "Name",
     shareWithOptional: "Share with (optional)",
@@ -728,6 +750,11 @@ const en: Dictionary = {
     deleteHint: (shared: boolean) =>
       `The category and all its costs go to the Bin${shared ? ", including other participants' costs" : ""}.`,
     delete: "Delete category",
+    groupMine: "Mine",
+    usage: (n: number, amount: string) => (n === 0 ? "empty so far" : `${n} ${plural("en", n, ["cost", "costs"])} · ${amount}`),
+    sharedWith: (names: string) => `with ${names}`,
+    sharedBadge: "shared",
+    builtInCount: (n: number) => `${n} ${plural("en", n, ["category", "categories"])}`,
   },
 
   bin: {
@@ -864,6 +891,20 @@ const en: Dictionary = {
     city: "City",
     arrives: "Arrival",
     departs: "Departure",
+  },
+
+  add: {
+    open: "Add",
+    title: "What are you adding?",
+    close: "Close",
+    stayCost: "Cost of the stay",
+    stayCostHint: "rent, groceries, going out…",
+    tripCost: "Trip cost",
+    noTrips: "create a trip first",
+    whichTrip: "For which trip?",
+    back: "Back",
+    newTrip: "New trip",
+    newTripHint: "with dates and people",
   },
 };
 

@@ -38,6 +38,7 @@ export {
   canDeleteCost,
   canEditCost,
   canSeeCost,
+  categoryUsage,
   exportRows,
   filterCostLines,
   liveTrips,

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AddSheet } from "@/components/AddSheet";
 import { Orange } from "@/components/Orange";
 import { Topbar } from "@/components/Topbar";
 import { MonthExplorer } from "@/components/MonthExplorer";
@@ -74,9 +75,7 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
         categoryNames={Object.fromEntries(categories.map((c) => [c.id, c.name]))}
       />
 
-      <Link href="/trosak/novi" className="add-cost" aria-label={t.overview.addCost}>
-        +
-      </Link>
+      <AddSheet trips={liveTrips(mine.plan).map(({ id, name }) => ({ id, name }))} />
     </I18nProvider>
   );
 }

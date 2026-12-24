@@ -294,3 +294,14 @@ export function exportRows(plan: StayPlan, viewerId: string): ExportRow[] {
     return [...stayRows, ...tripRows];
   });
 }
+
+// How many of my Costs each Category holds, and my part of them for the whole stay.
+export function categoryUsage(plan: StayPlan, viewerId: string): Record<string, { count: number; total: Cents }> {
+  const usage: Record<string, { count: number; total: Cents }> = {};
+  for (const line of overview(plan, viewerId).costs) {
+    const u = (usage[line.cost.categoryId] ??= { count: 0, total: 0 });
+    u.count += 1;
+    u.total += line.total;
+  }
+  return usage;
+}

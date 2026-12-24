@@ -17,7 +17,7 @@ import { CostForm } from "@/app/trosak/CostForm";
 import { CostsScreen } from "@/app/troskovi/screen";
 import { BACK_COSTS, BACK_HOME, BACK_TRIPS, Topbar } from "@/components/Topbar";
 import { buildReport, reportCsv } from "@/lib/report";
-import { stayMonths } from "@/plan";
+import { categoryUsage, stayMonths } from "@/plan";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
 import { fixturesIn } from "../fixtures";
@@ -111,7 +111,12 @@ function render(
         </>
       );
     case "kategorije":
-      return <CategoriesScreen student={me} categories={stayCategories} stay={myPlan.stay} />;
+      return <CategoriesScreen
+          student={me}
+          categories={stayCategories}
+          stay={myPlan.stay}
+          usage={categoryUsage(myPlan.plan, me.id)}
+        />;
     case "kos":
       return <BinScreen student={me} mine={myPlan} tripCategories={tripCategories} />;
     case "postavke":

@@ -7,74 +7,147 @@
   color: var(--danger);
 }
 
-.section {
-  margin-top: 26px;
+.notice {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-left: 5px solid var(--orange);
 }
 
-.section h2 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 26px;
-  margin: 0 0 4px;
+.group {
+  margin: 22px 0 6px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--soft);
 }
 
-.hint {
-  margin: 0 0 10px;
+.note {
+  margin: 6px 4px 0;
   color: var(--soft);
   font-size: 13px;
 }
 
-.list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* Grouped rows, like Settings. */
+.rows {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  overflow: hidden;
 }
 
-.item {
-  border-bottom: 1px solid var(--rule);
+.row + .row {
+  border-top: 1px solid var(--rule);
 }
 
-.item > .name,
-.item summary {
+.row summary,
+.fixed {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  padding: 11px 0;
-}
-
-.item summary {
+  gap: 12px;
+  min-height: 58px;
+  padding: 8px 14px;
   list-style: none;
   cursor: pointer;
 }
 
-.item summary::-webkit-details-marker {
+.row summary::-webkit-details-marker {
   display: none;
 }
 
-.item details[open] {
-  padding-bottom: 14px;
+.fixed {
+  cursor: default;
 }
 
-.name {
+.text {
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.name small {
+.text small {
   display: block;
-  font-size: 12px;
   color: var(--soft);
+  font-size: 12px;
 }
 
-.edit {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  flex: none;
+.addText {
   color: var(--tile);
   font-weight: 600;
+}
+
+/* The Category's tile: its icon, or its first letter for my own. */
+.icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--tile) 14%, transparent);
+  color: var(--tile);
+}
+
+.icon b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 18px;
+}
+
+.own {
+  background: transparent;
+  border: 1px dashed var(--tile-b);
+}
+
+.add {
+  background: transparent;
+  color: var(--tile);
+  font-size: 22px;
+}
+
+.count {
+  font-weight: 700;
   font-size: 14px;
+}
+
+.badge {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tile) 14%, transparent);
+  color: var(--tile);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.chevron::after {
+  content: "›";
+  color: var(--tile);
+  font-size: 20px;
+}
+
+.row[open] .chevron::after {
+  display: inline-block;
+  transform: rotate(90deg);
+}
+
+.editor {
+  display: grid;
+  gap: 12px;
+  padding: 4px 14px 16px;
+}
+
+.inner {
+  padding: 0 14px 6px;
+}
+
+.innerRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px dashed var(--rule);
 }
 
 .inline {
@@ -90,7 +163,6 @@
 .form {
   display: grid;
   gap: 10px;
-  margin-top: 12px;
 }
 
 .share {
@@ -100,7 +172,7 @@
   padding: 10px 12px;
   border: 1px solid var(--rule);
   border-radius: 10px;
-  background: var(--card);
+  background: var(--bg);
 }
 
 .share legend {
@@ -123,46 +195,14 @@
   accent-color: var(--tile);
 }
 
-.new {
-  margin-top: 12px;
-  padding: 14px 16px;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-left: 5px solid var(--orange);
-  border-radius: 12px;
-}
-
-.new summary {
-  display: flex;
-  align-items: center;
+.editor :global(.btn) {
+  justify-self: start;
   min-height: 44px;
-  cursor: pointer;
-  color: var(--tile);
-  font-weight: 600;
-}
-
-.new .share {
-  background: var(--bg);
-}
-
-.builtIn {
-  margin: 0;
-  line-height: 1.7;
-}
-
-.notice {
-  margin: 12px 0 0;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-left: 5px solid var(--orange);
 }
 
 .deleteForm {
   display: grid;
   gap: 8px;
-  margin-top: 14px;
   padding-top: 12px;
   border-top: 1px dashed var(--rule);
   font-size: 13px;

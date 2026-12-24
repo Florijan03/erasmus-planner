@@ -1,10 +1,10 @@
-import Link from "next/link";
+import { AddSheet } from "@/components/AddSheet";
 import { BACK_HOME, Topbar } from "@/components/Topbar";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
 import type { Student } from "@/lib/auth";
 import type { MyPlan } from "@/lib/my-plan";
-import { formatMoney, overview } from "@/plan";
+import { formatMoney, liveTrips, overview } from "@/plan";
 import { CostsList } from "./CostsList";
 import styles from "./costs.module.css";
 
@@ -30,9 +30,7 @@ export function CostsScreen({ student, mine }: { student: Student; mine: MyPlan 
         outsideStay={plan.outsideStay}
       />
 
-      <Link href="/trosak/novi" className="add-cost" aria-label={t.overview.addCost}>
-        +
-      </Link>
+      <AddSheet trips={liveTrips(mine.plan).map(({ id, name }) => ({ id, name }))} />
     </I18nProvider>
   );
 }

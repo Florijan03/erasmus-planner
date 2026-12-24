@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exportRows, filterCostLines, overview, tripCostsToCopy, type Cost, type Trip } from "@/plan";
+import { categoryUsage, exportRows, filterCostLines, overview, tripCostsToCopy, type Cost, type Trip } from "@/plan";
 
 const ME = "a-me";
 const FRIEND = "b-friend";
@@ -102,5 +102,15 @@ describe("exporting the plan", () => {
     expect(rows.filter((r) => r.month === "2026-09").map((r) => r.name)).toEqual(["Polog", "Najam"]);
     expect(rows.find((r) => r.name === "Hostel")).toMatchObject({ month: "2026-11", tripName: "Sevilla", amount: 9000 });
     expect(rows.reduce((sum, r) => sum + r.amount, 0)).toBe(overview(plan, ME).total);
+  });
+});
+
+describe("what each Category holds", () => {
+  it("counts my Costs in it and adds up my part for the whole stay", () => {
+    const plan = { ...stay, costs: [cost("rent", 35000), cost("deposit", 70000, { recurrence: { kind: "one-off", month: "2026-09" } }), cost("gym", 3000, { categoryId: "gym" })] };
+    expect(categoryUsage(plan, ME)).toEqual({
+      stanovanje: { count: 2, total: 5 * 35000 + 70000 },
+      gym: { count: 1, total: 5 * 3000 },
+    });
   });
 });
