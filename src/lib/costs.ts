@@ -2,8 +2,6 @@ import "server-only";
 import type { Cost } from "@/plan";
 import { createClient } from "./supabase/server";
 
-export type Category = { id: string; name: string };
-
 type CostRow = {
   id: string;
   created_by: string;
@@ -34,19 +32,6 @@ function toCost(row: CostRow): Cost {
         ? { kind: "one-off", month: row.month! }
         : { kind: "monthly", startMonth: row.start_month, endMonth: row.end_month },
   };
-}
-
-// The Categories a Student can put an Erasmus Stay Cost in, "Ostalo" last.
-export async function listStayCategories(): Promise<Category[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("categories")
-    .select("id, name")
-    .eq("scope", "stay")
-    .order("position")
-    .order("name");
-  if (error) throw error;
-  return data;
 }
 
 // Every Cost of the Erasmus Stay this Student may see (Row Level Security decides).

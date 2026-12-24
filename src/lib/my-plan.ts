@@ -1,13 +1,14 @@
 import "server-only";
 import type { StayPlan } from "@/plan";
 import type { Student } from "./auth";
-import { listCosts, listStayCategories, type Category } from "./costs";
+import { listCategories, type CategoryWithOwner } from "./categories";
+import { listCosts } from "./costs";
 import { getMyStay, type ErasmusStay } from "./stays";
 
 export type MyPlan = {
   stay: ErasmusStay;
   plan: StayPlan;
-  categories: Category[];
+  categories: CategoryWithOwner[];
   categoryName: (id: string) => string;
 };
 
@@ -16,7 +17,7 @@ export type MyPlan = {
 export async function loadMyPlan(student: Student): Promise<MyPlan | null> {
   const stay = await getMyStay(student.id);
   if (!stay) return null;
-  const [costs, categories] = await Promise.all([listCosts(stay.id), listStayCategories()]);
+  const [costs, categories] = await Promise.all([listCosts(stay.id), listCategories(student.id)]);
   const names = new Map(categories.map((c) => [c.id, c.name]));
   return {
     stay,

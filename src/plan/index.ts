@@ -1,6 +1,13 @@
 // The Plan module: the domain rules of the app, with no I/O.
 // Everything outside (database, screens) talks to it only through this file.
 export { parseAmount } from "./amount";
+export {
+  canDeleteCategory,
+  canRenameCategory,
+  visibleCategories,
+  type Category,
+  type Viewer,
+} from "./categories";
 export { formatMoney, formatWholeEuros, type Cents } from "./money";
 export {
   describeRecurrence,

@@ -4,13 +4,13 @@
 
 **Blocked by:** 03 (Personal Costs and the Erasmus Stay overview)
 
-**Status:** ready-for-agent
+**Status:** ready-for-human (built; the screens still need a try-out on the live app)
 
-- [ ] A Student can create a Personal Category, which only they see; two Students can each have their own Category with the same name without interfering (tested)
-- [ ] A Student can create a Shared Category for chosen other Students, which all of them see (tested)
-- [ ] The creator of a Personal or Shared Category can rename it; nobody else can (tested)
+- [x] A Student can create a Personal Category, which only they see; two Students can each have their own Category with the same name without interfering (tested)
+- [x] A Student can create a Shared Category for chosen other Students, which all of them see (tested)
+- [x] The creator of a Personal or Shared Category can rename it; nobody else can (tested)
 - [ ] Costs can be placed in Built-in, Personal or Shared Categories the Student can see
 - [ ] The Admin can add, rename and delete Built-in Categories on the admin page
-- [ ] "Ostalo" can never be deleted (tested)
-- [ ] Row Level Security enforces Category visibility
-- [ ] Deleting Personal and Shared Categories is NOT part of this ticket (see ticket 11)
+- [x] "Ostalo" can never be deleted (tested)
+- [x] Row Level Security enforces Category visibility
+- [x] Deleting Personal and Shared Categories is NOT part of this ticket (see ticket 11)

@@ -2,7 +2,8 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Topbar } from "@/components/Topbar";
 import { getCurrentStudent } from "@/lib/auth";
-import { getCost, listStayCategories } from "@/lib/costs";
+import { listCategories } from "@/lib/categories";
+import { getCost } from "@/lib/costs";
 import { getMyStay } from "@/lib/stays";
 import { stayMonths } from "@/plan";
 import { CostForm } from "../CostForm";
@@ -24,7 +25,7 @@ async function EditCost({ params }: Pick<PageProps<"/trosak/[id]">, "params">) {
   const student = await getCurrentStudent();
   const [stay, categories, cost] = await Promise.all([
     getMyStay(student.id),
-    listStayCategories(),
+    listCategories(student.id),
     getCost(id),
   ]);
   if (!stay) redirect("/");

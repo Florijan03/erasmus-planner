@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Topbar } from "@/components/Topbar";
 import { getCurrentStudent } from "@/lib/auth";
-import { listStayCategories } from "@/lib/costs";
+import { listCategories } from "@/lib/categories";
 import { getMyStay } from "@/lib/stays";
 import { stayMonths } from "@/plan";
 import { CostForm } from "../CostForm";
@@ -21,7 +21,7 @@ export default function NewCostPage() {
 
 async function NewCost() {
   const student = await getCurrentStudent();
-  const [stay, categories] = await Promise.all([getMyStay(student.id), listStayCategories()]);
+  const [stay, categories] = await Promise.all([getMyStay(student.id), listCategories(student.id)]);
   if (!stay) redirect("/");
 
   return (

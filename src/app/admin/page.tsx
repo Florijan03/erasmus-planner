@@ -1,15 +1,19 @@
 import { Suspense } from "react";
 import { Topbar } from "@/components/Topbar";
 import { requireAdmin } from "@/lib/auth";
+import { listBuiltInCategories, type BuiltInCategory } from "@/lib/categories";
 import { listInvitations, listStays, type ErasmusStay } from "@/lib/stays";
 import { formatDate, monthName, stayMonths } from "@/plan";
 import {
+  addBuiltInCategory,
   addStudentToStay,
   createStay,
+  deleteBuiltInCategory,
   deleteStay,
   inviteEmail,
   removeInvitation,
   removeStudentFromStay,
+  renameBuiltInCategory,
   updateStay,
 } from "./actions";
 import styles from "./admin.module.css";
@@ -23,6 +27,9 @@ const ERRORS: Record<string, string> = {
   boravak: "Upiši grad, datum dolaska i datum odlaska.",
   datumi: "Datum odlaska ne može biti prije datuma dolaska.",
   potvrda: "Označi potvrdu da želiš obrisati boravak.",
+  kategorija: "Upiši naziv kategorije.",
+  "kategorija-u-upotrebi":
+    "Ta kategorija još ima troškova pa se ne može obrisati. Brisanje s Košem stiže uskoro.",
   spremanje: "Spremanje nije uspjelo. Pokušaj ponovno.",
 };
 
@@ -38,10 +45,11 @@ export default function AdminPage({ searchParams }: PageProps<"/admin">) {
 
 async function Admin({ searchParams }: Pick<PageProps<"/admin">, "searchParams">) {
   const admin = await requireAdmin();
-  const [{ greska }, { invitations, students }, stays] = await Promise.all([
+  const [{ greska }, { invitations, students }, stays, builtIn] = await Promise.all([
     searchParams,
     listInvitations(),
     listStays(),
+    listBuiltInCategories(),
   ]);
   const error = typeof greska === "string" ? ERRORS[greska] : undefined;
 
@@ -94,6 +102,56 @@ async function Admin({ searchParams }: Pick<PageProps<"/admin">, "searchParams">
           <StayForm action={createStay} submitLabel="Napravi boravak" />
         </details>
       </section>
+
+      <section className={styles.section}>
+        <h2>Ugrađene kategorije</h2>
+        <p className={styles.hint}>Vide ih svi studenti. „Ostalo” se ne može obrisati ni preimenovati.</p>
+        <BuiltInList title="Za boravak" categories={builtIn.filter((c) => c.scope === "stay")} />
+        <BuiltInList title="Za putovanja" categories={builtIn.filter((c) => c.scope === "trip")} />
+        <form action={addBuiltInCategory} className={styles.inline}>
+          <input name="name" placeholder="Nova kategorija" aria-label="Naziv" required />
+          <select name="scope" aria-label="Za" className={styles.scope}>
+            <option value="stay">boravak</option>
+            <option value="trip">putovanja</option>
+          </select>
+          <button type="submit" className="btn">Dodaj</button>
+        </form>
+      </section>
+    </>
+  );
+}
+
+function BuiltInList({ title, categories }: { title: string; categories: BuiltInCategory[] }) {
+  return (
+    <>
+      <h3 className={styles.listTitle}>{title}</h3>
+      <ul className={styles.list}>
+        {categories.map((c) => (
+          <li key={c.id}>
+            {c.isProtected ? (
+              <span className={styles.email}>
+                {c.name}
+                <small>zaštićena</small>
+              </span>
+            ) : (
+              <details className={styles.categoryEdit}>
+                <summary>{c.name}</summary>
+                <div className={styles.categoryForms}>
+                  <form action={renameBuiltInCategory} className={styles.inline}>
+                    <input type="hidden" name="categoryId" value={c.id} />
+                    <input name="name" defaultValue={c.name} aria-label="Novi naziv" required />
+                    <button type="submit" className="btn">Preimenuj</button>
+                  </form>
+                  <form action={deleteBuiltInCategory}>
+                    <input type="hidden" name="categoryId" value={c.id} />
+                    <button type="submit" className={styles.remove}>Obriši kategoriju</button>
+                  </form>
+                </div>
+              </details>
+            )}
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

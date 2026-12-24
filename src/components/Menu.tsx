@@ -56,6 +56,7 @@ export function Menu({ email, isAdmin }: { email: string; isAdmin: boolean }) {
   const items: Item[] = [
     { href: "/", label: "Moj plan", icon: ICONS.plan },
     { href: "/troskovi", label: "Moji troškovi", icon: ICONS.costs },
+    { href: "/kategorije", label: "Kategorije", icon: ICONS.categories },
     ...(isAdmin ? [{ href: "/admin", label: "Admin", icon: ICONS.admin }] : []),
   ];
 
@@ -98,19 +99,12 @@ export function Menu({ email, isAdmin }: { email: string; isAdmin: boolean }) {
                 {item.label}
               </Link>
             ))}
-            {/* Kategorije and Koš arrive with tickets 05 and 09. */}
-            {(
-              [
-                ["Kategorije", ICONS.categories],
-                ["Koš", ICONS.bin],
-              ] as const
-            ).map(([label, icon]) => (
-              <span key={label} className={styles.item} aria-disabled="true">
-                <Icon>{icon}</Icon>
-                {label}
-                <small className={styles.soon}>uskoro</small>
-              </span>
-            ))}
+            {/* The Bin arrives with ticket 09. */}
+            <span className={styles.item} aria-disabled="true">
+              <Icon>{ICONS.bin}</Icon>
+              Koš
+              <small className={styles.soon}>uskoro</small>
+            </span>
             <form action={signOut} className={styles.signOut}>
               <button type="submit" className={styles.item}>
                 <Icon>{ICONS.signOut}</Icon>

@@ -104,3 +104,49 @@ export async function removeStudentFromStay(form: FormData) {
   if (error) fail("spremanje");
   redirect("/admin");
 }
+
+export async function addBuiltInCategory(form: FormData) {
+  await requireAdmin();
+  const name = text(form, "name");
+  const scope = text(form, "scope") === "trip" ? "trip" : "stay";
+  if (!name) fail("kategorija");
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("categories")
+    .insert({ name, scope, kind: "built_in", position: 50 });
+  if (error) fail("spremanje");
+  redirect("/admin");
+}
+
+export async function renameBuiltInCategory(form: FormData) {
+  await requireAdmin();
+  const name = text(form, "name");
+  if (!name) fail("kategorija");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("categories")
+    .update({ name })
+    .eq("id", text(form, "categoryId"))
+    .eq("kind", "built_in")
+    .select("id");
+  if (error || data.length === 0) fail("spremanje");
+  redirect("/admin");
+}
+
+// "Ostalo" is protected by Row Level Security. A Category that still has Costs
+// can't be deleted yet; deleting with the Bin arrives in ticket 11.
+export async function deleteBuiltInCategory(form: FormData) {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("categories")
+    .delete()
+    .eq("id", text(form, "categoryId"))
+    .eq("kind", "built_in")
+    .select("id");
+  if (error?.code === "23503") fail("kategorija-u-upotrebi");
+  if (error || data.length === 0) fail("spremanje");
+  redirect("/admin");
+}

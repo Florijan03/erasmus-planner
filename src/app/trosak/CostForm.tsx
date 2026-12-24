@@ -1,8 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
-import type { Category } from "@/lib/costs";
-import { formatMoney, formatMonth, overview, parseAmount, type Cost, type MonthKey } from "@/plan";
+import {
+  formatMoney,
+  formatMonth,
+  overview,
+  parseAmount,
+  type Category,
+  type Cost,
+  type MonthKey,
+} from "@/plan";
 import { deleteCost, saveCost, type CostFormState } from "./actions";
 import styles from "./CostForm.module.css";
 
@@ -162,9 +170,15 @@ export function CostForm({ stay, categories, cost }: Props) {
                   onChange={() => setCategoryId(c.id)}
                   required
                 />
-                <span>{c.name}</span>
+                <span className={c.kind === "built-in" ? undefined : styles.own}>
+                  {c.name}
+                  {c.kind === "shared" && <small> · zajednička</small>}
+                </span>
               </label>
             ))}
+            <Link href="/kategorije" className={styles.newCategory}>
+              + nova
+            </Link>
           </div>
         </fieldset>
 

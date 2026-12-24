@@ -150,3 +150,48 @@
   color: var(--danger);
   font-weight: 600;
 }
+
+.listTitle {
+  margin: 14px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--soft);
+  font-weight: 600;
+}
+
+.categoryEdit {
+  width: 100%;
+}
+
+.categoryEdit summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.categoryEdit summary::-webkit-details-marker {
+  display: none;
+}
+
+.categoryEdit summary::after {
+  content: "Uredi";
+  float: right;
+  color: var(--leaf);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.categoryForms {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.categoryForms .remove {
+  padding: 4px 0;
+}
+
+.inline .scope {
+  flex: 0 0 auto;
+  width: auto;
+}
