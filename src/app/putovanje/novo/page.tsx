@@ -34,7 +34,7 @@ async function NewTrip({ searchParams }: Pick<PageProps<"/putovanje/novo">, "sea
           {error}
         </p>
       )}
-      <TripForm action={createTrip} stay={stay} submitLabel="Napravi putovanje" />
+      <TripForm action={createTrip} stay={stay} viewerId={student.id} submitLabel="Napravi putovanje" />
     </>
   );
 }

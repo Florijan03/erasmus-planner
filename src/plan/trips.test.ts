@@ -6,8 +6,22 @@ const FRIEND = "friend";
 const stay = { arrivesOn: "2026-09-02", departsOn: "2027-01-20" };
 
 // Madrid starts at the end of October and ends in November.
-const madrid: Trip = { id: "madrid", createdBy: ME, name: "Madrid", startsOn: "2026-10-30", endsOn: "2026-11-02" };
-const friendsTrip: Trip = { id: "rome", createdBy: FRIEND, name: "Rim", startsOn: "2026-12-05", endsOn: "2026-12-08" };
+const madrid: Trip = {
+  id: "madrid",
+  createdBy: ME,
+  name: "Madrid",
+  startsOn: "2026-10-30",
+  endsOn: "2026-11-02",
+  participantIds: [ME],
+};
+const friendsTrip: Trip = {
+  id: "rome",
+  createdBy: FRIEND,
+  name: "Rim",
+  startsOn: "2026-12-05",
+  endsOn: "2026-12-08",
+  participantIds: [FRIEND],
+};
 
 let nextId = 0;
 function tripCost(trip: Trip, amount: number, categoryId: string, createdBy = trip.createdBy): Cost {

@@ -2,9 +2,16 @@ import "server-only";
 import type { Trip } from "@/plan";
 import { createClient } from "./supabase/server";
 
-type TripRow = { id: string; created_by: string; name: string; starts_on: string; ends_on: string };
+type TripRow = {
+  id: string;
+  created_by: string;
+  name: string;
+  starts_on: string;
+  ends_on: string;
+  trip_participants: { student_id: string }[];
+};
 
-const TRIP_COLUMNS = "id, created_by, name, starts_on, ends_on";
+const TRIP_COLUMNS = "id, created_by, name, starts_on, ends_on, trip_participants(student_id)";
 
 function toTrip(row: TripRow): Trip {
   return {
@@ -13,6 +20,7 @@ function toTrip(row: TripRow): Trip {
     name: row.name,
     startsOn: row.starts_on,
     endsOn: row.ends_on,
+    participantIds: row.trip_participants.map((p) => p.student_id),
   };
 }
 

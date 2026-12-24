@@ -22,6 +22,7 @@ export {
 export {
   canDeleteCost,
   canEditCost,
+  canSeeCost,
   monthView,
   overview,
   participantsOf,
@@ -44,4 +45,10 @@ export {
   type SplitMode,
   type SplitProblem,
 } from "./shares";
-export { checkTripDates, type Trip, type TripDateProblem } from "./trips";
+export {
+  canDeleteTrip,
+  canEditTrip,
+  checkTripDates,
+  type Trip,
+  type TripDateProblem,
+} from "./trips";

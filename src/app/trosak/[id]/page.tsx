@@ -26,11 +26,12 @@ async function EditCost({ params }: Pick<PageProps<"/trosak/[id]">, "params">) {
   const student = await getCurrentStudent();
   const [stay, cost] = await Promise.all([getMyStay(student.id), getCost(id)]);
   if (!stay) redirect("/");
-  if (!cost || !canEditCost(cost, student.id)) notFound();
+  if (!cost) notFound();
   const [categories, trip] = await Promise.all([
     listCategories(student.id, cost.tripId ? "trip" : "stay"),
     cost.tripId ? getTrip(cost.tripId) : null,
   ]);
+  if (!canEditCost(cost, student.id, trip ? [trip] : [])) notFound();
 
   return (
     <>

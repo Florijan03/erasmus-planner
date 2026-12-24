@@ -4,11 +4,11 @@
 
 **Blocked by:** 04 (Month view and chart)
 
-**Status:** ready-for-human (built; the screens still need a try-out on the live app)
+**Status:** done
 
 - [x] Built-in Trip Categories are seeded: Prijevoz, Smještaj, Hrana, Piće, Ulaznice i aktivnosti, Ostalo
-- [ ] A Student can create, edit and delete a Trip (name, start date, end date) within the Erasmus Stay dates
-- [ ] A Student can add One-off Costs to a Trip in Trip Categories; Trip Costs have no recurrence
+- [x] A Student can create, edit and delete a Trip (name, start date, end date) within the Erasmus Stay dates
+- [x] A Student can add One-off Costs to a Trip in Trip Categories; Trip Costs have no recurrence
 - [x] The Trip view shows the Trip's Costs by Category and its total (tested)
 - [x] A Trip's Costs count in the month the Trip starts, even if it ends in the next month (tested)
 - [x] The Month view shows Trips as their own "Putovanja" row, separate from the Erasmus Stay Categories, and the overview totals include them (tested)

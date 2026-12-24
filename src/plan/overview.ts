@@ -15,8 +15,11 @@ export type Cost = {
   categoryId: string;
   recurrence: Recurrence; // a Trip's Costs are one-off and count in the Trip's start month
   tripId?: string | null;
-  sharing: "personal" | "shared";
+  // Personal: one Student's. Shared: split into Shares. Per-person (Trips
+  // only): every Trip Participant carries the full amount.
+  sharing: "personal" | "shared" | "per-person";
   split?: Split | null; // a Shared Cost's Participants and Shares
+  isPrivate?: boolean; // a Personal Cost on a shared Trip that only its owner sees
   note?: string | null;
 };
 
@@ -41,26 +44,48 @@ export type Overview = {
   outsideStay: string[]; // ids of Costs that fall in no month of the stay
 };
 
-// The Students who take part in a Cost: its owner, or a Shared Cost's Participants.
-export function participantsOf(cost: Cost): string[] {
-  return cost.sharing === "shared" && cost.split
-    ? cost.split.shares.map((s) => s.studentId)
-    : [cost.createdBy];
+type Trips = Map<string, Trip> | Trip[];
+
+function tripOf(cost: Cost, trips: Trips): Trip | undefined {
+  if (!cost.tripId) return undefined;
+  return Array.isArray(trips) ? trips.find((t) => t.id === cost.tripId) : trips.get(cost.tripId);
+}
+
+// The Students who carry a Cost: its owner, a Shared Cost's Participants, or
+// everyone on the Trip for a Per-person Cost.
+export function participantsOf(cost: Cost, trips: Trips = []): string[] {
+  if (cost.sharing === "shared" && cost.split) return cost.split.shares.map((s) => s.studentId);
+  if (cost.sharing === "per-person") return tripOf(cost, trips)?.participantIds ?? [];
+  return [cost.createdBy];
 }
 
 // What the viewing Student pays of a Cost, each time it counts, or null when
 // it isn't theirs. A Personal Cost is all its owner's; of a Shared Cost each
-// Participant pays their Share.
-function myAmount(cost: Cost, viewerId: string): Cents | null {
+// Participant pays their Share; a Per-person Cost is paid in full by each.
+function myAmount(cost: Cost, viewerId: string, trips: Trips): Cents | null {
   if (cost.sharing === "shared" && cost.split) {
     return shareAmounts(cost.amount, cost.split).find((s) => s.studentId === viewerId)?.amount ?? null;
+  }
+  if (cost.sharing === "per-person") {
+    return participantsOf(cost, trips).includes(viewerId) ? cost.amount : null;
   }
   return cost.createdBy === viewerId ? cost.amount : null;
 }
 
-// Any Participant can edit a Cost; only the Student who created it can delete it.
-export function canEditCost(cost: Cost, viewerId: string): boolean {
-  return cost.createdBy === viewerId || participantsOf(cost).includes(viewerId);
+// On a Trip, every Participant sees every Cost except other people's Private
+// Costs. Elsewhere a Cost is seen by those who carry it.
+export function canSeeCost(cost: Cost, viewerId: string, trips: Trips = []): boolean {
+  if (cost.createdBy === viewerId) return true;
+  const trip = tripOf(cost, trips);
+  if (trip?.participantIds.includes(viewerId)) return !cost.isPrivate;
+  return participantsOf(cost, trips).includes(viewerId);
+}
+
+// Anyone who carries a Shared or Per-person Cost can edit it; a Personal Cost
+// only its owner. Only the Student who created a Cost can delete it.
+export function canEditCost(cost: Cost, viewerId: string, trips: Trips = []): boolean {
+  if (cost.createdBy === viewerId) return true;
+  return cost.sharing !== "personal" && participantsOf(cost, trips).includes(viewerId);
 }
 
 export function canDeleteCost(cost: Cost, viewerId: string): boolean {
@@ -91,7 +116,7 @@ export function overview(plan: StayPlan, viewerId: string): Overview {
   const outsideStay: string[] = [];
 
   for (const cost of plan.costs) {
-    const amount = myAmount(cost, viewerId);
+    const amount = myAmount(cost, viewerId, trips);
     if (amount === null) continue;
 
     const counted = costMonths(cost, months, trips);
@@ -162,16 +187,32 @@ export type TripView = {
   myTotal: Cents; // my part of it
 };
 
-// A Trip's Costs by Category, its total and the viewing Student's part.
+// A Trip's Costs by Category, its total and the viewing Student's part. It
+// lists every Cost the Student can see on the Trip, including other
+// Participants' Personal Costs, which count nothing towards the Student's part.
 export function tripView(plan: StayPlan, viewerId: string, tripId: string): TripView {
   const trip = (plan.trips ?? []).find((t) => t.id === tripId);
   if (!trip) throw new Error(`Unknown Trip ${tripId}`);
-  const lines = overview(plan, viewerId).costs.filter((line) => line.cost.tripId === tripId);
+  const months = stayMonths(plan.arrivesOn, plan.departsOn);
+  const trips = [trip];
+
+  const lines = plan.costs
+    .filter((cost) => cost.tripId === tripId && canSeeCost(cost, viewerId, trips))
+    .map((cost): CostLine => {
+      const amount = myAmount(cost, viewerId, trips) ?? 0;
+      const counted = costMonths(cost, months, new Map([[trip.id, trip]]));
+      return { cost, myAmount: amount, months: counted, total: amount * counted.length };
+    });
+
+  // The whole Trip: a Per-person Cost counts once for every Participant.
+  const wholeAmount = (cost: Cost) =>
+    cost.sharing === "per-person" ? cost.amount * trip.participantIds.length : cost.amount;
+
   return {
     trip,
     month: trip.startsOn.slice(0, 7),
     categories: byCategory(lines),
-    total: lines.reduce((sum, line) => sum + line.cost.amount, 0),
+    total: lines.reduce((sum, line) => sum + wholeAmount(line.cost), 0),
     myTotal: lines.reduce((sum, line) => sum + line.myAmount, 0),
   };
 }

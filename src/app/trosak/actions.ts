@@ -58,9 +58,7 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
 
   const id = text(form, "id");
   const existing = id ? await getCost(id) : null;
-  if (id && (!existing || !canEditCost(existing, student.id))) {
-    return { error: "Ovaj trošak ne možeš uređivati." };
-  }
+  if (id && !existing) return { error: "Ovaj trošak ne možeš uređivati." };
   const createdBy = existing?.createdBy ?? student.id;
 
   // A Trip's Cost stays on its Trip, is one-off and uses the Trip Categories.
@@ -70,6 +68,10 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
     listCategories(student.id, tripId ? "trip" : "stay"),
   ]);
   if (tripId && !trip) return { error: "To putovanje ne postoji ili ga ne vidiš." };
+  if (existing && !canEditCost(existing, student.id, trip ? [trip] : [])) {
+    return { error: "Ovaj trošak ne možeš uređivati." };
+  }
+  const sharedTrip = !!trip && trip.participantIds.length > 1;
 
   const name = text(form, "name");
   if (!name) return { error: "Upiši naziv troška." };
@@ -88,15 +90,30 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
     return { error: "Zadnji mjesec ne može biti prije prvog." };
   }
 
-  // Only the creator can turn a Shared Cost back into a Personal one.
-  const shared =
-    text(form, "sharing") === "shared" || (existing?.sharing === "shared" && createdBy !== student.id);
+  // Only a Cost's creator chooses how it is shared. On a shared Trip a Cost is
+  // Shared between everyone on the Trip, Per-person, or one Student's own.
+  const asked = text(form, "sharing");
+  const sharing: "personal" | "shared" | "per_person" =
+    existing && createdBy !== student.id
+      ? existing.sharing === "per-person"
+        ? "per_person"
+        : existing.sharing
+      : sharedTrip
+        ? asked === "per_person" || asked === "personal"
+          ? asked
+          : "shared"
+        : !trip && asked === "shared"
+          ? "shared"
+          : "personal";
+  const shared = sharing === "shared";
   const stayStudents = stay.students.map((s) => s.id);
-  const participantIds = shared
-    ? [createdBy, ...form.getAll("participantIds").map(String)].filter(
-        (pid, i, all) => all.indexOf(pid) === i && stayStudents.includes(pid),
-      )
-    : [createdBy];
+  const participantIds = !shared
+    ? [createdBy]
+    : sharedTrip
+      ? trip.participantIds
+      : [createdBy, ...form.getAll("participantIds").map(String)].filter(
+          (pid, i, all) => all.indexOf(pid) === i && stayStudents.includes(pid),
+        );
   const split = shared ? readSplit(form, participantIds) : null;
   if (shared) {
     if (!split) return { error: "Upiši svaki udio kao broj." };
@@ -119,8 +136,10 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
     start_month: startMonth,
     end_month: endMonth,
     month,
-    sharing: shared ? "shared" : "personal",
+    sharing,
     split_mode: split?.mode ?? null,
+    // Only a Personal Cost on a shared Trip can be Private.
+    is_private: sharing === "personal" && sharedTrip && form.get("isPrivate") === "on",
   };
 
   const supabase = await createClient();

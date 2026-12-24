@@ -7,7 +7,17 @@ export type Trip = {
   name: string;
   startsOn: IsoDate;
   endsOn: IsoDate;
+  participantIds: string[]; // everyone on the Trip, its creator included
 };
+
+// Any Participant can edit a Trip; only its creator can delete it.
+export function canEditTrip(trip: Trip, viewerId: string): boolean {
+  return trip.createdBy === viewerId || trip.participantIds.includes(viewerId);
+}
+
+export function canDeleteTrip(trip: Trip, viewerId: string): boolean {
+  return trip.createdBy === viewerId;
+}
 
 export type TripDateProblem = "order" | "outside-stay";
 

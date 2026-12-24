@@ -28,8 +28,15 @@ async function tripFields(form: FormData, page: string) {
   return { stay, fields: { name, starts_on, ends_on } };
 }
 
+// Creates a Trip with its creator and the chosen Students of the stay on it.
 export async function createTrip(form: FormData) {
   const { stay, fields } = await tripFields(form, "/putovanje/novo");
+  const student = await getCurrentStudent();
+  const stayStudents = stay.students.map((s) => s.id);
+  const participantIds = [student.id, ...form.getAll("participantIds").map(String)].filter(
+    (id, i, all) => all.indexOf(id) === i && stayStudents.includes(id),
+  );
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("trips")
@@ -37,6 +44,11 @@ export async function createTrip(form: FormData) {
     .select("id")
     .single();
   if (error) redirect("/putovanje/novo?greska=spremanje");
+
+  const { error: participantsError } = await supabase
+    .from("trip_participants")
+    .insert(participantIds.map((student_id) => ({ trip_id: data.id, student_id })));
+  if (participantsError) redirect(`/putovanje/${data.id}?greska=sudionici`);
   redirect(`/putovanje/${data.id}`);
 }
 

@@ -1,12 +1,22 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { displayName } from "@/components/names";
 import { Orange } from "@/components/Orange";
 import { Topbar } from "@/components/Topbar";
 import { getCurrentStudent } from "@/lib/auth";
 import { listCategories } from "@/lib/categories";
 import { loadMyPlan } from "@/lib/my-plan";
-import { formatDate, formatMoney, formatWholeEuros, monthName, tripView } from "@/plan";
+import {
+  canDeleteTrip,
+  canEditCost,
+  formatDate,
+  formatMoney,
+  formatWholeEuros,
+  monthName,
+  tripView,
+  type CostLine,
+} from "@/plan";
 import { deleteTrip, updateTrip } from "../actions";
 import { TRIP_ERRORS, TripForm } from "../TripForm";
 import styles from "../trip.module.css";
@@ -37,6 +47,20 @@ async function TripScreen({ params, searchParams }: PageProps<"/putovanje/[id]">
   const { trip } = view;
   const names = new Map(tripCategories.map((c) => [c.id, c.name]));
   const error = typeof greska === "string" ? TRIP_ERRORS[greska] : undefined;
+  const shared = trip.participantIds.length > 1;
+  const nameOf = (id: string) => {
+    if (id === student.id) return "ti";
+    const email = mine.stay.students.find((s) => s.id === id)?.email;
+    return email ? displayName(email) : "drugi student";
+  };
+
+  // How a Cost on this Trip is paid, in a few words.
+  const label = ({ cost }: CostLine) => {
+    if (cost.sharing === "shared") return "zajednički · tvoj udio";
+    if (cost.sharing === "per-person") return `po osobi · ${formatMoney(cost.amount)} svatko`;
+    if (cost.createdBy !== student.id) return `osobni · ${nameOf(cost.createdBy)}`;
+    return cost.isPrivate ? "privatni · vidiš samo ti" : shared ? "osobni · tvoj" : null;
+  };
 
   return (
     <>
@@ -50,11 +74,18 @@ async function TripScreen({ params, searchParams }: PageProps<"/putovanje/[id]">
             <br />
             ulazi u {monthName(view.month)}
           </p>
+          {shared && (
+            <p className={styles.people}>
+              Idu: {trip.participantIds.map(nameOf).join(", ")}
+              <br />
+              Cijelo putovanje: <b className="num">{formatMoney(view.total)}</b>
+            </p>
+          )}
         </div>
         <div className="fruit">
           <Orange size={120} leaf />
           <div className="fruit-label">
-            <small>putovanje</small>
+            <small>{shared ? "tvoj dio" : "putovanje"}</small>
             <b className="num">{formatWholeEuros(view.myTotal)}</b>
           </div>
         </div>
@@ -80,14 +111,26 @@ async function TripScreen({ params, searchParams }: PageProps<"/putovanje/[id]">
                 <i style={{ width: `${(category.total / Math.max(1, view.myTotal)) * 100}%` }} />
               </span>
               <ul className={styles.costs}>
-                {category.costs.map((line) => (
-                  <li key={line.cost.id}>
-                    <Link href={`/trosak/${line.cost.id}`}>
-                      <span>{line.cost.name}</span>
+                {category.costs.map((line) => {
+                  const body = (
+                    <>
+                      <span>
+                        {line.cost.name}
+                        {label(line) && <small className={styles.label}>{label(line)}</small>}
+                      </span>
                       <span className="num">{formatMoney(line.myAmount)}</span>
-                    </Link>
-                  </li>
-                ))}
+                    </>
+                  );
+                  return (
+                    <li key={line.cost.id}>
+                      {canEditCost(line.cost, student.id, [trip]) ? (
+                        <Link href={`/trosak/${line.cost.id}`}>{body}</Link>
+                      ) : (
+                        <div className={styles.static}>{body}</div>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))
@@ -96,17 +139,21 @@ async function TripScreen({ params, searchParams }: PageProps<"/putovanje/[id]">
 
       <details className={styles.edit}>
         <summary>Uredi putovanje</summary>
-        <TripForm action={updateTrip} stay={mine.stay} trip={trip} submitLabel="Spremi" />
-        <form action={deleteTrip} className={styles.delete}>
-          <input type="hidden" name="tripId" value={trip.id} />
-          <label>
-            <input type="checkbox" name="confirm" required />
-            <span>Obriši putovanje zajedno sa svim njegovim troškovima.</span>
-          </label>
-          <button type="submit" className={styles.danger}>
-            Obriši putovanje
-          </button>
-        </form>
+        <TripForm action={updateTrip} stay={mine.stay} trip={trip} viewerId={student.id} submitLabel="Spremi" />
+        {canDeleteTrip(trip, student.id) ? (
+          <form action={deleteTrip} className={styles.delete}>
+            <input type="hidden" name="tripId" value={trip.id} />
+            <label>
+              <input type="checkbox" name="confirm" required />
+              <span>Obriši putovanje zajedno sa svim njegovim troškovima.</span>
+            </label>
+            <button type="submit" className={styles.danger}>
+              Obriši putovanje
+            </button>
+          </form>
+        ) : (
+          <p className={styles.hint}>Obrisati ga može samo {nameOf(trip.createdBy)}, jer ga je napravio/la.</p>
+        )}
       </details>
 
       <Link href={`/trosak/novi?putovanje=${trip.id}`} className="add-cost" aria-label="Dodaj trošak putovanja">

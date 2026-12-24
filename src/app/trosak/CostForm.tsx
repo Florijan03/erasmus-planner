@@ -79,7 +79,13 @@ export function CostForm({ stay, categories, students, viewerId, cost, trip }: P
   const [month, setMonth] = useState(r?.kind === "one-off" ? r.month : (stay.months[0] ?? ""));
   const [note, setNote] = useState(cost?.note ?? "");
 
-  const [shared, setShared] = useState(cost?.sharing === "shared");
+  // On a shared Trip a Cost is Shared by default; elsewhere it is Personal.
+  const sharedTrip = !!trip && trip.participantIds.length > 1;
+  const [sharing, setSharing] = useState<Cost["sharing"]>(
+    cost?.sharing ?? (sharedTrip ? "shared" : "personal"),
+  );
+  const [isPrivate, setIsPrivate] = useState(cost?.isPrivate ?? false);
+  const shared = sharing === "shared";
   const [participantIds, setParticipantIds] = useState<string[]>(
     cost?.split?.shares.map((s) => s.studentId) ?? students.map((s) => s.id),
   );
@@ -102,7 +108,13 @@ export function CostForm({ stay, categories, students, viewerId, cost, trip }: P
   const cents = parseAmount(amount);
   const total = cents ?? 0;
   // The creator always takes part; everyone else can be ticked on or off.
-  const people = shared ? [createdBy, ...participantIds.filter((id) => id !== createdBy)] : [createdBy];
+  // Who carries a Shared Cost: everyone on a shared Trip, or the creator and
+  // whoever else is ticked.
+  const people = !shared
+    ? [createdBy]
+    : sharedTrip
+      ? trip.participantIds
+      : [createdBy, ...participantIds.filter((id) => id !== createdBy)];
   const split: Split | null = shared
     ? {
         mode: splitMode,
@@ -166,8 +178,9 @@ export function CostForm({ stay, categories, students, viewerId, cost, trip }: P
     amount: total,
     categoryId,
     tripId: trip?.id ?? null,
-    sharing: shared ? "shared" : "personal",
+    sharing,
     split,
+    isPrivate,
     recurrence:
       recurrence === "one_off"
         ? { kind: "one-off", month }
@@ -270,29 +283,53 @@ export function CostForm({ stay, categories, students, viewerId, cost, trip }: P
           </>
         )}
 
-        {others.length > 0 && !trip && (
+        {((others.length > 0 && !trip) || sharedTrip) && (
           <fieldset className={styles.field}>
             <legend>Tko plaća</legend>
-            <input type="hidden" name="sharing" value={shared ? "shared" : "personal"} />
-            <div className={styles.segmented}>
-              {(
-                [
-                  [false, "Samo ja"],
-                  [true, "Zajedno"],
-                ] as const
+            <input type="hidden" name="sharing" value={sharing === "per-person" ? "per_person" : sharing} />
+            <div className={sharedTrip ? `${styles.segmented} ${styles.three}` : styles.segmented}>
+              {(sharedTrip
+                ? ([
+                    ["shared", "Zajedno"],
+                    ["per-person", "Po osobi"],
+                    ["personal", "Samo moj"],
+                  ] as const)
+                : ([
+                    ["personal", "Samo ja"],
+                    ["shared", "Zajedno"],
+                  ] as const)
               ).map(([value, label]) => (
-                <label key={label}>
+                <label key={value}>
                   <input
                     type="radio"
                     name="sharingChoice"
-                    checked={shared === value}
-                    disabled={!isCreator && cost?.sharing === "shared"}
-                    onChange={() => setShared(value)}
+                    checked={sharing === value}
+                    disabled={!isCreator}
+                    onChange={() => setSharing(value)}
                   />
                   <span>{label}</span>
                 </label>
               ))}
             </div>
+
+            {sharing === "per-person" && trip && (
+              <p className={styles.hint}>
+                Svatko od {trip.participantIds.length} na putovanju plaća puni iznos
+                {cents !== null && ` (${formatMoney(total)})`}.
+              </p>
+            )}
+
+            {sharing === "personal" && sharedTrip && (
+              <label className={styles.private}>
+                <input
+                  type="checkbox"
+                  name="isPrivate"
+                  checked={isPrivate}
+                  onChange={(e) => setIsPrivate(e.target.checked)}
+                />
+                <span>Privatno: vidim ga samo ja, ne i ostali na putovanju</span>
+              </label>
+            )}
 
             {shared && (
               <div className={styles.split}>
@@ -318,19 +355,22 @@ export function CostForm({ stay, categories, students, viewerId, cost, trip }: P
                 </div>
 
                 <ul className={styles.people}>
-                  {[createdBy, ...others.map((s) => s.id)].map((id) => {
-                    const on = id === createdBy || participantIds.includes(id);
+                  {(sharedTrip ? people : [createdBy, ...others.map((s) => s.id)]).map((id) => {
+                    const on = people.includes(id);
                     return (
                       <li key={id} className={on ? undefined : styles.off}>
                         <label className={styles.person}>
-                          <input
-                            type="checkbox"
-                            name="participantIds"
-                            value={id}
-                            checked={on}
-                            disabled={id === createdBy}
-                            onChange={(e) => toggle(id, e.target.checked)}
-                          />
+                          {/* On a shared Trip everyone on it shares; no choosing. */}
+                          {!sharedTrip && (
+                            <input
+                              type="checkbox"
+                              name="participantIds"
+                              value={id}
+                              checked={on}
+                              disabled={id === createdBy}
+                              onChange={(e) => toggle(id, e.target.checked)}
+                            />
+                          )}
                           <span>{nameOf(id)}</span>
                         </label>
                         {on && splitMode !== "equal" && (
