@@ -41,6 +41,16 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
             <br />
             {t.overview.months(plan.months.length)}
           </p>
+          <div className="stay-summary">
+            <div>
+              <small>{t.overview.averageLabel}</small>
+              <b className="num">{formatWholeEuros(plan.averagePerMonth, lang)}</b>
+            </div>
+            <Link href="/putovanja">
+              <small>{t.menu.trips}</small>
+              <b>{t.overview.tripsLink(liveTrips(mine.plan).length)} ›</b>
+            </Link>
+          </div>
         </div>
         <div className="fruit">
           <Orange size={150} leaf />
@@ -49,17 +59,6 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
             <b className="num">{formatWholeEuros(plan.total, lang)}</b>
           </div>
         </div>
-      </div>
-
-      <div className="stay-summary">
-        <div>
-          <small>{t.overview.averageLabel}</small>
-          <b className="num">{formatWholeEuros(plan.averagePerMonth, lang)}</b>
-        </div>
-        <Link href="/putovanja">
-          <small>{t.menu.trips}</small>
-          <b>{t.overview.tripsLink(liveTrips(mine.plan).length)} ›</b>
-        </Link>
       </div>
 
       {plan.outsideStay.length > 0 && (
