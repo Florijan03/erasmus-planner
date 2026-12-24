@@ -20,8 +20,11 @@ export {
   type MonthKey,
 } from "./months";
 export {
+  canDeleteCost,
+  canEditCost,
   monthView,
   overview,
+  participantsOf,
   type Cost,
   type CostLine,
   type MonthView,
@@ -29,3 +32,12 @@ export {
   type Recurrence,
   type StayPlan,
 } from "./overview";
+export {
+  canPlaceInCategory,
+  checkSplit,
+  redistributeAmounts,
+  shareAmounts,
+  type Split,
+  type SplitMode,
+  type SplitProblem,
+} from "./shares";

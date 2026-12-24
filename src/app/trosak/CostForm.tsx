@@ -2,14 +2,21 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { displayName } from "@/components/names";
 import {
+  canPlaceInCategory,
+  checkSplit,
   formatMoney,
   formatMonth,
   overview,
   parseAmount,
+  redistributeAmounts,
+  shareAmounts,
   type Category,
   type Cost,
   type MonthKey,
+  type Split,
+  type SplitMode,
 } from "@/plan";
 import { deleteCost, saveCost, type CostFormState } from "./actions";
 import styles from "./CostForm.module.css";
@@ -17,11 +24,16 @@ import styles from "./CostForm.module.css";
 type Props = {
   stay: { arrivesOn: string; departsOn: string; months: MonthKey[] };
   categories: Category[];
+  students: { id: string; email: string }[]; // everyone in the Erasmus Stay
+  viewerId: string;
   cost?: Cost;
 };
 
-function amountText(cents: number) {
-  return formatMoney(cents).replace(/\s*€$/, "").replace(/ /g, "");
+// Hundredths (cents, or hundredths of a percent) as a Student would type them.
+function hundredthsText(value: number) {
+  const whole = Math.floor(value / 100);
+  const rest = value % 100;
+  return rest ? `${whole},${String(rest).padStart(2, "0").replace(/0$/, "")}` : String(whole);
 }
 
 // Month choices: the stay's months, plus the Cost's own month if it now falls
@@ -31,10 +43,30 @@ function monthOptions(months: MonthKey[], ...current: (string | null | undefined
   return [...months, ...extra].sort();
 }
 
-export function CostForm({ stay, categories, cost }: Props) {
+// Starting values when switching to a percentage or amount split: an equal split.
+function equalInputs(mode: SplitMode, ids: string[], total: number): Record<string, string> {
+  const whole = mode === "percent" ? 10000 : total;
+  const split: Split = { mode: "equal", shares: ids.map((studentId) => ({ studentId, value: null })) };
+  return Object.fromEntries(shareAmounts(whole, split).map((s) => [s.studentId, hundredthsText(s.amount)]));
+}
+
+const SPLIT_PROBLEMS = {
+  "too-few": "Odaberi barem još jednog sudionika.",
+  "percent-sum": "Postoci moraju zajedno biti 100 %.",
+  "amount-sum": "Iznosi moraju zajedno biti jednaki ukupnom iznosu.",
+};
+
+export function CostForm({ stay, categories, students, viewerId, cost }: Props) {
   const r = cost?.recurrence;
+  const createdBy = cost?.createdBy ?? viewerId;
+  const isCreator = createdBy === viewerId;
+  const nameOf = (id: string) => {
+    const email = students.find((s) => s.id === id)?.email;
+    return id === viewerId ? "ti" : email ? displayName(email) : "drugi student";
+  };
+
   const [name, setName] = useState(cost?.name ?? "");
-  const [amount, setAmount] = useState(cost ? amountText(cost.amount) : "");
+  const [amount, setAmount] = useState(cost ? hundredthsText(cost.amount) : "");
   const [categoryId, setCategoryId] = useState(cost?.categoryId ?? "");
   const [recurrence, setRecurrence] = useState<"monthly" | "one_off">(
     r?.kind === "one-off" ? "one_off" : "monthly",
@@ -43,6 +75,17 @@ export function CostForm({ stay, categories, cost }: Props) {
   const [endMonth, setEndMonth] = useState(r?.kind === "monthly" ? (r.endMonth ?? "") : "");
   const [month, setMonth] = useState(r?.kind === "one-off" ? r.month : (stay.months[0] ?? ""));
   const [note, setNote] = useState(cost?.note ?? "");
+
+  const [shared, setShared] = useState(cost?.sharing === "shared");
+  const [participantIds, setParticipantIds] = useState<string[]>(
+    cost?.split?.shares.map((s) => s.studentId) ?? students.map((s) => s.id),
+  );
+  const [splitMode, setSplitMode] = useState<SplitMode>(cost?.split?.mode ?? "equal");
+  const [shareInputs, setShareInputs] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      (cost?.split?.shares ?? []).map((s) => [s.studentId, s.value === null ? "" : hundredthsText(s.value)]),
+    ),
+  );
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const [state, save, saving] = useActionState(saveCost, {} as CostFormState);
@@ -51,22 +94,60 @@ export function CostForm({ stay, categories, cost }: Props) {
     {} as CostFormState,
   );
 
-  // A live preview of what this Cost adds to the whole Erasmus Stay.
   const cents = parseAmount(amount);
+  const total = cents ?? 0;
+  // The creator always takes part; everyone else can be ticked on or off.
+  const people = shared ? [createdBy, ...participantIds.filter((id) => id !== createdBy)] : [createdBy];
+  const split: Split | null = shared
+    ? {
+        mode: splitMode,
+        shares: people.map((studentId) => ({
+          studentId,
+          value: splitMode === "equal" ? null : (parseAmount(shareInputs[studentId] ?? "") ?? 0),
+        })),
+      }
+    : null;
+  const splitProblem = split ? checkSplit(total, split) : null;
+  const shareOf = new Map(split ? shareAmounts(total, split).map((s) => [s.studentId, s.amount]) : []);
+
+  function changeAmount(text: string) {
+    // An amount split follows a new total in the same proportion.
+    const next = parseAmount(text);
+    if (shared && splitMode === "amount" && split && next !== null && checkSplit(total, split) === null) {
+      const moved = redistributeAmounts(split, next);
+      setShareInputs(Object.fromEntries(moved.shares.map((s) => [s.studentId, hundredthsText(s.value ?? 0)])));
+    }
+    setAmount(text);
+  }
+
+  function changeMode(mode: SplitMode) {
+    setSplitMode(mode);
+    if (mode !== "equal") setShareInputs(equalInputs(mode, people, total));
+  }
+
+  function toggle(id: string, on: boolean) {
+    const next = on ? [...participantIds, id] : participantIds.filter((p) => p !== id);
+    setParticipantIds(next);
+    const nextPeople = [createdBy, ...next.filter((p) => p !== createdBy)];
+    if (splitMode !== "equal") setShareInputs(equalInputs(splitMode, nextPeople, total));
+  }
+
+  // A live preview of what this Cost adds to my whole Erasmus Stay.
   const draft: Cost = {
     id: "draft",
-    createdBy: "me",
+    createdBy,
     name,
-    amount: cents ?? 0,
+    amount: total,
     categoryId,
-    sharing: "personal",
+    sharing: shared ? "shared" : "personal",
+    split,
     recurrence:
       recurrence === "one_off"
         ? { kind: "one-off", month }
         : { kind: "monthly", startMonth: startMonth || null, endMonth: endMonth || null },
   };
-  const [line] = overview({ ...stay, costs: [draft] }, "me").costs;
-
+  const [line] = overview({ ...stay, costs: [draft] }, viewerId).costs;
+  const others = students.filter((s) => s.id !== createdBy);
   const error = state.error ?? deleteState.error;
 
   return (
@@ -80,19 +161,19 @@ export function CostForm({ stay, categories, cost }: Props) {
             name="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="npr. Najam sobe"
+            placeholder="npr. Najam stana"
             autoComplete="off"
             required
           />
         </label>
 
         <label className={styles.field}>
-          <span>Iznos</span>
+          <span>{shared ? "Ukupan iznos" : "Iznos"}</span>
           <span className={styles.amount}>
             <input
               name="amount"
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={(e) => changeAmount(e.target.value)}
               inputMode="decimal"
               placeholder="0"
               autoComplete="off"
@@ -157,29 +238,128 @@ export function CostForm({ stay, categories, cost }: Props) {
           </label>
         )}
 
+        {others.length > 0 && (
+          <fieldset className={styles.field}>
+            <legend>Tko plaća</legend>
+            <input type="hidden" name="sharing" value={shared ? "shared" : "personal"} />
+            <div className={styles.segmented}>
+              {(
+                [
+                  [false, "Samo ja"],
+                  [true, "Zajedno"],
+                ] as const
+              ).map(([value, label]) => (
+                <label key={label}>
+                  <input
+                    type="radio"
+                    name="sharingChoice"
+                    checked={shared === value}
+                    disabled={!isCreator && cost?.sharing === "shared"}
+                    onChange={() => setShared(value)}
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+
+            {shared && (
+              <div className={styles.split}>
+                <input type="hidden" name="splitMode" value={splitMode} />
+                <div className={styles.modes} role="radiogroup" aria-label="Kako dijelimo">
+                  {(
+                    [
+                      ["equal", "Jednako"],
+                      ["percent", "Postotak"],
+                      ["amount", "Iznos"],
+                    ] as const
+                  ).map(([mode, label]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      role="radio"
+                      aria-checked={splitMode === mode}
+                      onClick={() => changeMode(mode)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                <ul className={styles.people}>
+                  {[createdBy, ...others.map((s) => s.id)].map((id) => {
+                    const on = id === createdBy || participantIds.includes(id);
+                    return (
+                      <li key={id} className={on ? undefined : styles.off}>
+                        <label className={styles.person}>
+                          <input
+                            type="checkbox"
+                            name="participantIds"
+                            value={id}
+                            checked={on}
+                            disabled={id === createdBy}
+                            onChange={(e) => toggle(id, e.target.checked)}
+                          />
+                          <span>{nameOf(id)}</span>
+                        </label>
+                        {on && splitMode !== "equal" && (
+                          <span className={styles.shareInput}>
+                            <input
+                              name={`share_${id}`}
+                              value={shareInputs[id] ?? ""}
+                              onChange={(e) => setShareInputs({ ...shareInputs, [id]: e.target.value })}
+                              inputMode="decimal"
+                              aria-label={`Udio: ${nameOf(id)}`}
+                            />
+                            <small>{splitMode === "percent" ? "%" : "€"}</small>
+                          </span>
+                        )}
+                        {on && (
+                          <b className="num">{formatMoney(shareOf.get(id) ?? 0)}</b>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+                {cents !== null && splitProblem && (
+                  <p className={styles.outside}>{SPLIT_PROBLEMS[splitProblem]}</p>
+                )}
+              </div>
+            )}
+          </fieldset>
+        )}
+
         <fieldset className={styles.field}>
           <legend>Kategorija</legend>
           <div className={styles.chips}>
-            {categories.map((c) => (
-              <label key={c.id}>
-                <input
-                  type="radio"
-                  name="categoryId"
-                  value={c.id}
-                  checked={categoryId === c.id}
-                  onChange={() => setCategoryId(c.id)}
-                  required
-                />
-                <span className={c.kind === "built-in" ? undefined : styles.own}>
-                  {c.name}
-                  {c.kind === "shared" && <small> · zajednička</small>}
-                </span>
-              </label>
-            ))}
+            {categories.map((c) => {
+              const allowed = canPlaceInCategory(c, people);
+              return (
+                <label key={c.id} className={allowed ? undefined : styles.unavailable}>
+                  <input
+                    type="radio"
+                    name="categoryId"
+                    value={c.id}
+                    checked={categoryId === c.id}
+                    onChange={() => setCategoryId(c.id)}
+                    disabled={!allowed}
+                    required
+                  />
+                  <span className={c.kind === "built-in" ? undefined : styles.own}>
+                    {c.name}
+                    {c.kind === "shared" && <small> · zajednička</small>}
+                  </span>
+                </label>
+              );
+            })}
             <Link href="/kategorije" className={styles.newCategory}>
               + nova
             </Link>
           </div>
+          {shared && categories.some((c) => !canPlaceInCategory(c, people)) && (
+            <small className={styles.hint}>
+              Zajednički trošak može biti samo u kategoriji koju vide svi sudionici.
+            </small>
+          )}
         </fieldset>
 
         <label className={styles.field}>
@@ -190,12 +370,15 @@ export function CostForm({ stay, categories, cost }: Props) {
         <p className={styles.preview}>
           {cents === null ? (
             "Upiši iznos da vidiš koliko je to za cijeli boravak."
+          ) : !line ? (
+            "Ne sudjeluješ u ovom trošku pa ne ulazi u tvoj plan."
           ) : line.months.length === 0 ? (
             <span className={styles.outside}>Ovaj trošak je izvan boravka i ne ulazi u zbroj.</span>
           ) : (
             <>
-              Za cijeli boravak: <b className="num">{formatMoney(line.total)}</b>
-              {recurrence === "monthly" && ` (${line.months.length} × ${formatMoney(cents)})`}
+              {shared ? "Tvoj dio za cijeli boravak: " : "Za cijeli boravak: "}
+              <b className="num">{formatMoney(line.total)}</b>
+              {recurrence === "monthly" && ` (${line.months.length} × ${formatMoney(line.myAmount)})`}
             </>
           )}
         </p>
@@ -213,7 +396,7 @@ export function CostForm({ stay, categories, cost }: Props) {
         </div>
       </form>
 
-      {cost && (
+      {cost && isCreator && (
         <form action={remove} className={styles.delete}>
           {confirmDelete ? (
             <>
@@ -231,6 +414,9 @@ export function CostForm({ stay, categories, cost }: Props) {
             </button>
           )}
         </form>
+      )}
+      {cost && !isCreator && (
+        <p className={styles.hint}>Obrisati ga može samo {nameOf(createdBy)}, jer ga je dodao/la.</p>
       )}
     </>
   );

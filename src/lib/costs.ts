@@ -13,10 +13,13 @@ type CostRow = {
   start_month: string | null;
   end_month: string | null;
   month: string | null;
+  sharing: "personal" | "shared";
+  split_mode: "equal" | "percent" | "amount" | null;
+  cost_shares: { student_id: string; value: number | null }[];
 };
 
 const COST_COLUMNS =
-  "id, created_by, name, amount_cents, category_id, note, recurrence, start_month, end_month, month";
+  "id, created_by, name, amount_cents, category_id, note, recurrence, start_month, end_month, month, sharing, split_mode, cost_shares(student_id, value)";
 
 function toCost(row: CostRow): Cost {
   return {
@@ -26,7 +29,14 @@ function toCost(row: CostRow): Cost {
     amount: row.amount_cents,
     categoryId: row.category_id,
     note: row.note,
-    sharing: "personal",
+    sharing: row.sharing,
+    split:
+      row.sharing === "shared" && row.split_mode
+        ? {
+            mode: row.split_mode,
+            shares: row.cost_shares.map((s) => ({ studentId: s.student_id, value: s.value })),
+          }
+        : null,
     recurrence:
       row.recurrence === "one_off"
         ? { kind: "one-off", month: row.month! }

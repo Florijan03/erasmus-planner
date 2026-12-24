@@ -82,7 +82,10 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames, initialMo
                     <Link href={`/trosak/${line.cost.id}`}>
                       <span>
                         {line.cost.name}
-                        <small>{describeRecurrence(line.cost.recurrence)}</small>
+                        <small>
+                          {describeRecurrence(line.cost.recurrence)}
+                          {line.cost.sharing === "shared" && " · tvoj udio"}
+                        </small>
                       </span>
                       <span className="num">{formatMoney(line.myAmount)}</span>
                     </Link>

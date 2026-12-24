@@ -1,5 +1,6 @@
 import type { Cents } from "./money";
 import { stayMonths, type IsoDate, type MonthKey } from "./months";
+import { shareAmounts, type Split } from "./shares";
 
 export type Recurrence =
   | { kind: "monthly"; startMonth: MonthKey | null; endMonth: MonthKey | null }
@@ -12,7 +13,8 @@ export type Cost = {
   amount: Cents;
   categoryId: string;
   recurrence: Recurrence;
-  sharing: "personal";
+  sharing: "personal" | "shared";
+  split?: Split | null; // a Shared Cost's Participants and Shares
   note?: string | null;
 };
 
@@ -36,10 +38,30 @@ export type Overview = {
   outsideStay: string[]; // ids of Costs that fall in no month of the stay
 };
 
-// What the viewing Student pays of a Cost, each time it counts.
-// A Personal Cost is all its owner's and nobody else's.
+// The Students who take part in a Cost: its owner, or a Shared Cost's Participants.
+export function participantsOf(cost: Cost): string[] {
+  return cost.sharing === "shared" && cost.split
+    ? cost.split.shares.map((s) => s.studentId)
+    : [cost.createdBy];
+}
+
+// What the viewing Student pays of a Cost, each time it counts, or null when
+// it isn't theirs. A Personal Cost is all its owner's; of a Shared Cost each
+// Participant pays their Share.
 function myAmount(cost: Cost, viewerId: string): Cents | null {
+  if (cost.sharing === "shared" && cost.split) {
+    return shareAmounts(cost.amount, cost.split).find((s) => s.studentId === viewerId)?.amount ?? null;
+  }
   return cost.createdBy === viewerId ? cost.amount : null;
+}
+
+// Any Participant can edit a Cost; only the Student who created it can delete it.
+export function canEditCost(cost: Cost, viewerId: string): boolean {
+  return cost.createdBy === viewerId || participantsOf(cost).includes(viewerId);
+}
+
+export function canDeleteCost(cost: Cost, viewerId: string): boolean {
+  return cost.createdBy === viewerId;
 }
 
 // The months of the stay a Cost counts in.

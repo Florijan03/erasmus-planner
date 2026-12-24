@@ -5,7 +5,7 @@ import { getCurrentStudent } from "@/lib/auth";
 import { listCategories } from "@/lib/categories";
 import { getCost } from "@/lib/costs";
 import { getMyStay } from "@/lib/stays";
-import { stayMonths } from "@/plan";
+import { canEditCost, stayMonths } from "@/plan";
 import { CostForm } from "../CostForm";
 
 export const metadata = { title: "Trošak · Erasmus planer" };
@@ -29,7 +29,7 @@ async function EditCost({ params }: Pick<PageProps<"/trosak/[id]">, "params">) {
     getCost(id),
   ]);
   if (!stay) redirect("/");
-  if (!cost || cost.createdBy !== student.id) notFound();
+  if (!cost || !canEditCost(cost, student.id)) notFound();
 
   return (
     <>
@@ -38,6 +38,8 @@ async function EditCost({ params }: Pick<PageProps<"/trosak/[id]">, "params">) {
       <CostForm
         stay={{ ...stay, months: stayMonths(stay.arrivesOn, stay.departsOn) }}
         categories={categories}
+        students={stay.students}
+        viewerId={student.id}
         cost={cost}
       />
     </>

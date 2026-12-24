@@ -25,13 +25,19 @@ async function Costs() {
   if (!mine) redirect("/");
 
   const plan = overview(mine.plan, student.id);
-  // Grouped by Category, in the Categories' own order.
-  const groups = mine.categories
-    .map((category) => ({
-      category,
+  // Grouped by Category, in the Categories' own order. A Cost whose Category
+  // I can't see (someone stopped sharing it) is still listed, at the end.
+  const known = new Set(mine.categories.map((c) => c.id));
+  const groups = [
+    ...mine.categories.map((category) => ({
+      category: { id: category.id, name: category.name },
       lines: plan.costs.filter((line) => line.cost.categoryId === category.id),
-    }))
-    .filter((group) => group.lines.length > 0);
+    })),
+    {
+      category: { id: "unknown", name: "Bez vidljive kategorije" },
+      lines: plan.costs.filter((line) => !known.has(line.cost.categoryId)),
+    },
+  ].filter((group) => group.lines.length > 0);
 
   return (
     <>
@@ -57,13 +63,17 @@ async function Costs() {
                   <Link href={`/trosak/${line.cost.id}`}>
                     <span className={styles.costName}>
                       {line.cost.name}
-                      <small>{describeRecurrence(line.cost.recurrence)}</small>
+                      <small>
+                        {describeRecurrence(line.cost.recurrence)}
+                        {line.cost.sharing === "shared" &&
+                          ` · zajednički, ukupno ${formatMoney(line.cost.amount)}`}
+                      </small>
                       {plan.outsideStay.includes(line.cost.id) && (
                         <small className={styles.outside}>izvan boravka, ne ulazi u zbroj</small>
                       )}
                     </span>
                     <b className="num">
-                      {formatMoney(line.cost.amount)}
+                      {formatMoney(line.myAmount)}
                       {line.cost.recurrence.kind === "monthly" && <small>/mj.</small>}
                     </b>
                   </Link>

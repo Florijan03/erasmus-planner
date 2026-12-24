@@ -2,13 +2,29 @@
 
 import { redirect } from "next/navigation";
 import { getCurrentStudent } from "@/lib/auth";
+import { listCategories } from "@/lib/categories";
+import { getCost } from "@/lib/costs";
 import { getMyStay } from "@/lib/stays";
 import { createClient } from "@/lib/supabase/server";
-import { parseAmount } from "@/plan";
+import {
+  canDeleteCost,
+  canEditCost,
+  canPlaceInCategory,
+  checkSplit,
+  parseAmount,
+  type Split,
+  type SplitMode,
+} from "@/plan";
 
 export type CostFormState = { error?: string };
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+const SPLIT_PROBLEMS = {
+  "too-few": "Zajednički trošak treba barem dva sudionika.",
+  "percent-sum": "Postoci udjela moraju zajedno biti 100 %.",
+  "amount-sum": "Iznosi udjela moraju zajedno biti jednaki ukupnom iznosu.",
+};
 
 function text(form: FormData, name: string) {
   return String(form.get(name) ?? "").trim();
@@ -20,18 +36,36 @@ function optionalMonth(form: FormData, name: string): string | null | undefined 
   return MONTH.test(value) ? value : undefined;
 }
 
+// The split as typed: percentages and amounts both read as hundredths
+// ("60" is 60,00 % or 60,00 €), the units the Plan module uses.
+function readSplit(form: FormData, participantIds: string[]): Split | null {
+  const raw = text(form, "splitMode");
+  const mode: SplitMode = raw === "percent" || raw === "amount" ? raw : "equal";
+  const shares = participantIds.map((studentId) => ({
+    studentId,
+    value: mode === "equal" ? null : parseAmount(text(form, `share_${studentId}`)),
+  }));
+  if (shares.some((s) => mode !== "equal" && s.value === null)) return null;
+  return { mode, shares };
+}
+
 // Creates a Cost, or updates it when the form carries an id.
 export async function saveCost(_: CostFormState, form: FormData): Promise<CostFormState> {
   const student = await getCurrentStudent();
-  const stay = await getMyStay(student.id);
+  const [stay, categories] = await Promise.all([getMyStay(student.id), listCategories(student.id)]);
   if (!stay) return { error: "Nisi u Erasmus boravku." };
+
+  const id = text(form, "id");
+  const existing = id ? await getCost(id) : null;
+  if (id && (!existing || !canEditCost(existing, student.id))) {
+    return { error: "Ovaj trošak ne možeš uređivati." };
+  }
+  const createdBy = existing?.createdBy ?? student.id;
 
   const name = text(form, "name");
   if (!name) return { error: "Upiši naziv troška." };
   const amount = parseAmount(text(form, "amount"));
   if (amount === null) return { error: "Iznos upiši kao broj, npr. 350 ili 12,50." };
-  const categoryId = text(form, "categoryId");
-  if (!categoryId) return { error: "Odaberi kategoriju." };
 
   const recurrence = text(form, "recurrence") === "one_off" ? "one_off" : "monthly";
   const startMonth = recurrence === "monthly" ? optionalMonth(form, "startMonth") : null;
@@ -45,38 +79,80 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
     return { error: "Zadnji mjesec ne može biti prije prvog." };
   }
 
+  // Only the creator can turn a Shared Cost back into a Personal one.
+  const shared =
+    text(form, "sharing") === "shared" || (existing?.sharing === "shared" && createdBy !== student.id);
+  const stayStudents = stay.students.map((s) => s.id);
+  const participantIds = shared
+    ? [createdBy, ...form.getAll("participantIds").map(String)].filter(
+        (pid, i, all) => all.indexOf(pid) === i && stayStudents.includes(pid),
+      )
+    : [createdBy];
+  const split = shared ? readSplit(form, participantIds) : null;
+  if (shared) {
+    if (!split) return { error: "Upiši svaki udio kao broj." };
+    const problem = checkSplit(amount, split);
+    if (problem) return { error: SPLIT_PROBLEMS[problem] };
+  }
+
+  const category = categories.find((c) => c.id === text(form, "categoryId"));
+  if (!category) return { error: "Odaberi kategoriju." };
+  if (!canPlaceInCategory(category, participantIds)) {
+    return { error: "Tu kategoriju ne vide svi sudionici. Odaberi ugrađenu ili zajedničku kategoriju." };
+  }
+
   const fields = {
     name,
     amount_cents: amount,
-    category_id: categoryId,
+    category_id: category.id,
     note: text(form, "note") || null,
     recurrence,
     start_month: startMonth,
     end_month: endMonth,
     month,
+    sharing: shared ? "shared" : "personal",
+    split_mode: split?.mode ?? null,
   };
 
   const supabase = await createClient();
-  const id = text(form, "id");
-  const { data, error } = id
+  const { data, error } = existing
     ? await supabase
         .from("costs")
         .update({ ...fields, updated_at: new Date().toISOString() })
-        .eq("id", id)
+        .eq("id", existing.id)
         .select("id")
     : await supabase
         .from("costs")
         .insert({ ...fields, stay_id: stay.id })
         .select("id");
   if (error || data.length === 0) return { error: "Spremanje nije uspjelo. Pokušaj ponovno." };
+  const costId = data[0].id;
+
+  // Write the wanted Shares first and remove the rest afterwards, so a
+  // Participant editing the Cost never loses access halfway.
+  if (split) {
+    const { error: shareError } = await supabase.from("cost_shares").upsert(
+      split.shares.map((s) => ({ cost_id: costId, student_id: s.studentId, value: s.value })),
+    );
+    if (shareError) return { error: "Spremanje udjela nije uspjelo. Pokušaj ponovno." };
+  }
+  const stale = supabase.from("cost_shares").delete().eq("cost_id", costId);
+  const { error: removeError } = split
+    ? await stale.not("student_id", "in", `(${participantIds.join(",")})`)
+    : await stale;
+  if (removeError) return { error: "Spremanje udjela nije uspjelo. Pokušaj ponovno." };
 
   // A new Cost shows up on the overview; an edited one back in the list.
-  redirect(id ? "/troskovi" : "/");
+  redirect(existing ? "/troskovi" : "/");
 }
 
-// A plain delete for now; the Bin replaces it in ticket 09.
+// A plain delete for now; the Bin replaces it in ticket 09. Only the creator may.
 export async function deleteCost(id: string): Promise<CostFormState> {
-  await getCurrentStudent();
+  const student = await getCurrentStudent();
+  const cost = await getCost(id);
+  if (!cost || !canDeleteCost(cost, student.id)) {
+    return { error: "Samo onaj tko je dodao trošak može ga obrisati." };
+  }
   const supabase = await createClient();
   const { data, error } = await supabase.from("costs").delete().eq("id", id).select("id");
   if (error || data.length === 0) return { error: "Brisanje nije uspjelo. Pokušaj ponovno." };

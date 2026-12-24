@@ -31,6 +31,8 @@ async function NewCost() {
       <CostForm
         stay={{ ...stay, months: stayMonths(stay.arrivesOn, stay.departsOn) }}
         categories={categories}
+        students={stay.students}
+        viewerId={student.id}
       />
     </>
   );
