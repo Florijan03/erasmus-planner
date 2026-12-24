@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { BACK_HOME, Topbar } from "@/components/Topbar";
+import { BACK_COSTS, Topbar } from "@/components/Topbar";
 import { getCurrentStudent } from "@/lib/auth";
 import { listCategories } from "@/lib/categories";
 import { getCost } from "@/lib/costs";
@@ -41,7 +41,7 @@ async function NewCost({ searchParams }: Pick<PageProps<"/trosak/novi">, "search
   const f = dictionary(student.language).costForm;
   return (
     <I18nProvider lang={student.language}>
-      <Topbar student={student} back={trip ? { href: `/putovanje/${trip.id}`, label: trip.name } : BACK_HOME} />
+      <Topbar student={student} back={trip ? { href: `/putovanje/${trip.id}`, label: trip.name } : BACK_COSTS} />
       <h1 className="title page-title">{copyOf ? f.copyTitle : trip ? f.tripTitle(trip.name) : f.newTitle}</h1>
       <CostForm
         stay={{ ...stay, months: stayMonths(stay.arrivesOn, stay.departsOn) }}

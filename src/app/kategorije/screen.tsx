@@ -1,5 +1,5 @@
 import { CategoryIcon } from "@/components/CategoryIcon";
-import { BACK_HOME, Topbar } from "@/components/Topbar";
+import { BACK_MORE, Topbar } from "@/components/Topbar";
 import { dictionary, type Dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
 import type { Student } from "@/lib/auth";
@@ -46,7 +46,7 @@ export function CategoriesScreen({
 
   return (
     <I18nProvider lang={lang}>
-      <Topbar student={student} back={BACK_HOME} />
+      <Topbar student={student} back={BACK_MORE} />
       <h1 className="title page-title">{c.title}</h1>
       {error && (
         <p className={styles.error} role="alert">

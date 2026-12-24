@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { Suspense } from "react";
-import { BACK_HOME, Topbar } from "@/components/Topbar";
+import { BACK_MORE, Topbar } from "@/components/Topbar";
 import { requireAdmin } from "@/lib/auth";
 import { listBuiltInCategories, type BuiltInCategory } from "@/lib/categories";
 import { listInvitations, listStays, type ErasmusStay } from "@/lib/stays";
@@ -32,9 +33,14 @@ export default function AdminPage({ searchParams }: PageProps<"/admin">) {
   );
 }
 
+const SECTIONS = ["ljudi", "boravak", "kategorije"] as const;
+type Section = (typeof SECTIONS)[number];
+
+// One area at a time, chosen with a switch at the top: the people invited,
+// the Erasmus Stays, and the Built-in Categories.
 async function Admin({ searchParams }: Pick<PageProps<"/admin">, "searchParams">) {
   const admin = await requireAdmin();
-  const [{ greska }, { invitations, students }, stays, builtIn] = await Promise.all([
+  const [{ greska, dio }, { invitations, students }, stays, builtIn] = await Promise.all([
     searchParams,
     listInvitations(),
     listStays(),
@@ -43,69 +49,90 @@ async function Admin({ searchParams }: Pick<PageProps<"/admin">, "searchParams">
   const t = dictionary(admin.language);
   const a = t.admin;
   const error = typeof greska === "string" ? a.errors[greska] : undefined;
+  const section: Section = SECTIONS.find((s) => s === dio) ?? "ljudi";
+  const labels: Record<Section, string> = { ljudi: a.people, boravak: a.stay, kategorije: a.categories };
 
   return (
     <I18nProvider lang={admin.language}>
-      <Topbar student={admin} back={BACK_HOME} />
+      <Topbar student={admin} back={BACK_MORE} />
       <h1 className={`title ${styles.heading}`}>{a.title}</h1>
+
+      <nav className={styles.switch} aria-label={a.sections}>
+        {SECTIONS.map((s) => (
+          <Link
+            key={s}
+            href={s === "ljudi" ? "/admin" : `/admin?dio=${s}`}
+            aria-current={s === section ? "page" : undefined}
+            replace
+          >
+            {labels[s]}
+          </Link>
+        ))}
+      </nav>
+
       {error && <p className={styles.error} role="alert">{error}</p>}
 
-      <section className={styles.section}>
-        <h2>{a.invited}</h2>
-        <p className={styles.hint}>{a.invitedHint}</p>
-        <ul className={styles.list}>
-          {invitations.map((i) => (
-            <li key={i.email}>
-              <span className={styles.email}>
-                {i.email}
-                <small>
-                  {i.isAdmin ? a.adminTag : ""}
-                  {i.signedIn ? a.signedIn : a.notSignedIn}
-                </small>
-              </span>
-              {i.email !== admin.email && (
-                <form action={removeInvitation}>
-                  <input type="hidden" name="email" value={i.email} />
-                  <button type="submit" className={styles.remove} aria-label={a.removeWho(i.email)}>
-                    {a.remove}
-                  </button>
-                </form>
-              )}
-            </li>
+      {section === "ljudi" && (
+        <section className={styles.section}>
+          <div className={styles.rows}>
+            {invitations.map((i) => (
+              <div key={i.email} className={styles.person}>
+                <span className={i.signedIn ? styles.avatar : `${styles.avatar} ${styles.waiting}`} aria-hidden>
+                  {i.email[0]?.toUpperCase()}
+                </span>
+                <span className={styles.email}>
+                  {i.email}
+                  <small>
+                    {i.isAdmin ? a.adminTag : ""}
+                    {i.signedIn ? a.signedIn : a.notSignedIn}
+                  </small>
+                </span>
+                {i.email !== admin.email ? (
+                  <form action={removeInvitation}>
+                    <input type="hidden" name="email" value={i.email} />
+                    <button type="submit" className={styles.remove} aria-label={a.removeWho(i.email)}>
+                      {a.remove}
+                    </button>
+                  </form>
+                ) : null}
+              </div>
+            ))}
+          </div>
+          <form action={inviteEmail} className={`${styles.inline} ${styles.invite}`}>
+            <input type="email" name="email" placeholder={a.emailPlaceholder} required aria-label={a.email} />
+            <button type="submit" className="btn">{a.invite}</button>
+          </form>
+          <p className={styles.hint}>{a.invitedHint}</p>
+        </section>
+      )}
+
+      {section === "boravak" && (
+        <section className={styles.section}>
+          {stays.map((stay) => (
+            <StayCard key={stay.id} stay={stay} students={students} lang={admin.language} />
           ))}
-        </ul>
-        <form action={inviteEmail} className={styles.inline}>
-          <input type="email" name="email" placeholder={a.emailPlaceholder} required aria-label={a.email} />
-          <button type="submit" className="btn">{a.invite}</button>
-        </form>
-      </section>
+          <details className={styles.card}>
+            <summary className={styles.newStay}>{a.newStay}</summary>
+            <StayForm action={createStay} submitLabel={a.createStay} t={t} />
+          </details>
+        </section>
+      )}
 
-      <section className={styles.section}>
-        <h2>{a.stays}</h2>
-        {stays.map((stay) => (
-          <StayCard key={stay.id} stay={stay} students={students} lang={admin.language} />
-        ))}
-
-        <details className={styles.card}>
-          <summary className={styles.newStay}>{a.newStay}</summary>
-          <StayForm action={createStay} submitLabel={a.createStay} t={t} />
-        </details>
-      </section>
-
-      <section className={styles.section}>
-        <h2>{a.builtIn}</h2>
-        <p className={styles.hint}>{a.builtInHint}</p>
-        <BuiltInList title={a.forStay} categories={builtIn.filter((c) => c.scope === "stay")} t={t} />
-        <BuiltInList title={a.forTrips} categories={builtIn.filter((c) => c.scope === "trip")} t={t} />
-        <form action={addBuiltInCategory} className={styles.inline}>
-          <input name="name" placeholder={a.newCategory} aria-label={a.name} required />
-          <select name="scope" aria-label={a.scope} className={styles.scope}>
-            <option value="stay">{a.scopeStay}</option>
-            <option value="trip">{a.scopeTrips}</option>
-          </select>
-          <button type="submit" className="btn">{a.add}</button>
-        </form>
-      </section>
+      {section === "kategorije" && (
+        <section className={styles.section}>
+          <p className={styles.hint}>{a.builtInHint}</p>
+          <BuiltInList title={a.forStay} categories={builtIn.filter((c) => c.scope === "stay")} t={t} />
+          <BuiltInList title={a.forTrips} categories={builtIn.filter((c) => c.scope === "trip")} t={t} />
+          <form action={addBuiltInCategory} className={`${styles.inline} ${styles.invite}`}>
+            <input name="name" placeholder={a.newCategory} aria-label={a.name} required />
+            <select name="scope" aria-label={a.scope} className={styles.scope}>
+              <option value="stay">{a.scopeStay}</option>
+              <option value="trip">{a.scopeTrips}</option>
+            </select>
+            <button type="submit" className="btn">{a.add}</button>
+          </form>
+        </section>
+      )}
     </I18nProvider>
   );
 }
@@ -115,7 +142,7 @@ function BuiltInList({ title, categories, t }: { title: string; categories: Buil
   return (
     <>
       <h3 className={styles.listTitle}>{title}</h3>
-      <ul className={styles.list}>
+      <ul className={`${styles.list} ${styles.rows}`}>
         {categories.map((c) => (
           <li key={c.id}>
             {c.isProtected ? (

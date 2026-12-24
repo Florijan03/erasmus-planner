@@ -8,6 +8,7 @@ import { BinScreen } from "@/app/kos/screen";
 import { CategoriesScreen } from "@/app/kategorije/screen";
 import { ExportScreen } from "@/app/izvoz/screen";
 import { SettingsScreen } from "@/app/postavke/screen";
+import { MoreScreen } from "@/app/vise/screen";
 import { createTrip } from "@/app/putovanje/actions";
 import { TripForm } from "@/app/putovanje/TripForm";
 import { TripScreen } from "@/app/putovanje/[id]/screen";
@@ -15,7 +16,7 @@ import { TripsScreen } from "@/app/putovanja/screen";
 import { OverviewScreen } from "@/app/screen";
 import { CostForm } from "@/app/trosak/CostForm";
 import { CostsScreen } from "@/app/troskovi/screen";
-import { BACK_COSTS, BACK_HOME, BACK_TRIPS, Topbar } from "@/components/Topbar";
+import { BACK_COSTS, BACK_TRIPS, Topbar } from "@/components/Topbar";
 import { buildReport, reportCsv } from "@/lib/report";
 import { categoryUsage, stayMonths } from "@/plan";
 import { dictionary } from "@/i18n/dictionary";
@@ -35,6 +36,7 @@ const SCREENS = [
   "kategorije",
   "kos",
   "postavke",
+  "vise",
   "novo-putovanje",
   "izvoz",
   "kopija-troska",
@@ -89,7 +91,7 @@ function render(
     case "novi-trosak":
       return (
         <>
-          <Topbar student={me} back={BACK_HOME} />
+          <Topbar student={me} back={BACK_COSTS} />
           <h1 className="title page-title">{t.costForm.newTitle}</h1>
           <CostForm stay={stayForForm} categories={stayCategories} students={myPlan.stay.students} viewerId={me.id} />
         </>
@@ -119,6 +121,8 @@ function render(
         />;
     case "kos":
       return <BinScreen student={me} mine={myPlan} tripCategories={tripCategories} />;
+    case "vise":
+      return <MoreScreen student={me} />;
     case "postavke":
       return <SettingsScreen student={me} />;
     case "izvoz":
@@ -128,7 +132,7 @@ function render(
     case "kopija-troska":
       return (
         <>
-          <Topbar student={me} back={BACK_HOME} />
+          <Topbar student={me} back={BACK_COSTS} />
           <h1 className="title page-title">{t.costForm.copyTitle}</h1>
           <CostForm stay={stayForForm} categories={stayCategories} students={myPlan.stay.students} viewerId={me.id} copyOf={rent} />
         </>

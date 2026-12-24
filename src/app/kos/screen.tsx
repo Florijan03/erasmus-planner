@@ -1,4 +1,4 @@
-import { BACK_HOME, Topbar } from "@/components/Topbar";
+import { BACK_MORE, Topbar } from "@/components/Topbar";
 import type { Student } from "@/lib/auth";
 import type { CategoryWithOwner } from "@/lib/categories";
 import type { MyPlan } from "@/lib/my-plan";
@@ -46,7 +46,7 @@ export function BinScreen({
 
   return (
     <I18nProvider lang={lang}>
-      <Topbar student={student} back={BACK_HOME} />
+      <Topbar student={student} back={BACK_MORE} />
       <h1 className="title page-title">{b.title}</h1>
       <p className="page-summary">
         {b.intro}

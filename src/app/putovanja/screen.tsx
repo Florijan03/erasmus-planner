@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BACK_HOME, Topbar } from "@/components/Topbar";
+import { Topbar } from "@/components/Topbar";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
 import type { Student } from "@/lib/auth";
@@ -95,7 +95,7 @@ export function TripsScreen({ student, mine }: { student: Student; mine: MyPlan 
 
   return (
     <I18nProvider lang={lang}>
-      <Topbar student={student} back={BACK_HOME} />
+      <Topbar student={student} />
       <h1 className="title page-title">{t.trips.title}</h1>
       <p className="page-summary">
         {t.trips.summary(trips.length)}

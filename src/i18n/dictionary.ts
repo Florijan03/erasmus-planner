@@ -16,8 +16,7 @@ const hr = {
   loading: "Učitavam…",
 
   menu: {
-    open: "Izbornik",
-    close: "Zatvori izbornik",
+    tabs: "Glavni dijelovi",
     plan: "Moj plan",
     costs: "Moji troškovi",
     trips: "Putovanja",
@@ -26,7 +25,21 @@ const hr = {
     bin: "Koš",
     settings: "Postavke",
     admin: "Admin",
+    more: "Više",
     signOut: "Odjava",
+  },
+
+  tabs: {
+    plan: "Plan",
+    costs: "Troškovi",
+    trips: "Putovanja",
+    more: "Više",
+  },
+
+  more: {
+    title: "Više",
+    plan: "Plan",
+    app: "Aplikacija",
   },
 
   overview: {
@@ -388,6 +401,11 @@ const hr = {
 
   admin: {
     title: "Admin",
+    sections: "Dijelovi",
+    people: "Ljudi",
+    stay: "Boravak",
+    categories: "Kategorije",
+    waiting: "čeka",
     errors: {
       email: "To ne izgleda kao e-mail adresa.",
       "vec-pozvan": "Taj e-mail je već pozvan.",
@@ -470,8 +488,7 @@ const en: Dictionary = {
   loading: "Loading…",
 
   menu: {
-    open: "Menu",
-    close: "Close menu",
+    tabs: "Main sections",
     plan: "My plan",
     costs: "My costs",
     trips: "Trips",
@@ -480,7 +497,21 @@ const en: Dictionary = {
     bin: "Bin",
     settings: "Settings",
     admin: "Admin",
+    more: "More",
     signOut: "Sign out",
+  },
+
+  tabs: {
+    plan: "Plan",
+    costs: "Costs",
+    trips: "Trips",
+    more: "More",
+  },
+
+  more: {
+    title: "More",
+    plan: "Plan",
+    app: "App",
   },
 
   overview: {
@@ -841,6 +872,11 @@ const en: Dictionary = {
 
   admin: {
     title: "Admin",
+    sections: "Sections",
+    people: "People",
+    stay: "Stay",
+    categories: "Categories",
+    waiting: "waiting",
     errors: {
       email: "That doesn't look like an email address.",
       "vec-pozvan": "That email is already invited.",

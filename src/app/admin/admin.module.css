@@ -12,7 +12,91 @@
 }
 
 .section {
-  margin-top: 28px;
+  margin-top: 16px;
+}
+
+/* Ljudi · Boravak · Kategorije, like an iPhone segmented control. */
+.switch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin-top: 14px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--rule);
+}
+
+.switch a {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  border-radius: 9px;
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.switch a[aria-current="page"] {
+  background: var(--card);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+/* Grouped rows, like Settings. */
+.rows {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.rows.list li {
+  padding: 8px 14px;
+}
+
+.rows.list li:last-child,
+.person:last-child {
+  border-bottom: 0;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.person .email {
+  flex: 1;
+}
+
+.avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--orange);
+  color: var(--on-orange);
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+
+.avatar.waiting {
+  background: transparent;
+  border: 2px dashed var(--orange);
+  color: var(--soft);
+}
+
+.invite {
+  margin-top: 10px;
+}
+
+.invite + .hint {
+  margin-top: 8px;
 }
 
 .section h2 {
@@ -153,7 +237,7 @@
 }
 
 .listTitle {
-  margin: 14px 0 0;
+  margin: 16px 0 6px 4px;
   font-size: 14px;
   color: var(--soft);
   font-weight: 600;

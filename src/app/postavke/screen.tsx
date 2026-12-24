@@ -1,6 +1,6 @@
 import { studentName } from "@/components/names";
 import { SignOutButton } from "@/components/SignOutButton";
-import { BACK_HOME, Topbar } from "@/components/Topbar";
+import { BACK_MORE, Topbar } from "@/components/Topbar";
 import { ThemeChoice, ThemeName } from "@/components/ThemeChoice";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
@@ -28,7 +28,7 @@ export function SettingsScreen({
 
   return (
     <I18nProvider lang={student.language}>
-      <Topbar student={student} back={BACK_HOME} />
+      <Topbar student={student} back={BACK_MORE} />
       <h1 className="title page-title">{s.title}</h1>
 
       <div className={styles.me}>

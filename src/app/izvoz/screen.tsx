@@ -1,4 +1,4 @@
-import { BACK_HOME, Topbar } from "@/components/Topbar";
+import { BACK_MORE, Topbar } from "@/components/Topbar";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
 import type { Student } from "@/lib/auth";
@@ -22,7 +22,7 @@ export function ExportScreen({ student, mine, report }: { student: Student; mine
   return (
     <I18nProvider lang={lang}>
       <div className={styles.screenOnly}>
-        <Topbar student={student} back={BACK_HOME} />
+        <Topbar student={student} back={BACK_MORE} />
         <h1 className="title page-title">{t.title}</h1>
         <p className={styles.intro}>{t.intro}</p>
         <div className={styles.actions}>

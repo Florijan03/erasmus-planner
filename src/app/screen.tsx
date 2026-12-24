@@ -31,7 +31,7 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
 
   return (
     <I18nProvider lang={lang}>
-      <Topbar student={student} compact />
+      <Topbar student={student} />
 
       <div className="hero overview-hero">
         <div className="hero-text">
