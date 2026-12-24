@@ -152,7 +152,7 @@ A private, mobile-friendly web app (usable from the iPhone home screen and on de
 - **Design: Naranča, in its Azulejo version** (chosen 2026-12-24 from four variants: Naranča, Azulejo, Huerta, Mercado). The oranges, cream and fonts stay; the blue of Valencian tiles is the colour for actions and headings, a band of tiles runs along the top of each screen and under the row of months, and green is only the leaf on an orange.
 - **Design: Naranča only.** The app is built in one design, Naranča, from the prototype `prototypes/ui-screens.prototype.html` (variant C):
   - "València" in DM Serif Display, with the total written inside a large orange.
-  - Months are a row of oranges; the selected one is the biggest and gets a leaf, and the others are sized a little by their total (changed 2026-12-24 after the first try-out).
+  - Months are a row of equal oranges with their totals under them; no month is chosen when the overview opens, and the one the Student taps becomes the big orange with a leaf (changed 2026-12-24 after the first try-outs: a bigger first orange read as "selected").
   - Categories have thin orange proportion bars, and Trips are cards with a green edge.
   - DM Sans for text, with cream, orange and leaf green as the colours, plus dark mode.
   - Colours and fonts are defined as tokens.

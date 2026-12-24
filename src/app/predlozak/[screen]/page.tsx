@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { BinScreen } from "@/app/kos/screen";
 import { CategoriesScreen } from "@/app/kategorije/screen";
+import { SettingsScreen } from "@/app/postavke/screen";
 import { TripScreen } from "@/app/putovanje/[id]/screen";
 import { TripsScreen } from "@/app/putovanja/screen";
 import { OverviewScreen } from "@/app/screen";
@@ -27,6 +28,7 @@ const SCREENS = [
   "trosak-putovanja",
   "kategorije",
   "kos",
+  "postavke",
 ] as const;
 
 export default function PreviewPage({ params }: PageProps<"/predlozak/[screen]">) {
@@ -88,6 +90,8 @@ async function Preview({ params }: Pick<PageProps<"/predlozak/[screen]">, "param
       return <CategoriesScreen student={me} categories={stayCategories} stay={myPlan.stay} />;
     case "kos":
       return <BinScreen student={me} mine={myPlan} tripCategories={tripCategories} />;
+    case "postavke":
+      return <SettingsScreen student={me} />;
     default:
       return (
         <ul>

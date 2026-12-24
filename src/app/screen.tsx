@@ -5,7 +5,7 @@ import { MonthExplorer } from "@/components/MonthExplorer";
 import type { Student } from "@/lib/auth";
 import type { MyPlan } from "@/lib/my-plan";
 import type { ErasmusStay } from "@/lib/stays";
-import { formatDate, formatWholeEuros, overview, type MonthKey } from "@/plan";
+import { formatDate, formatWholeEuros, overview } from "@/plan";
 
 // The overview: the stay's total in a big orange, the months as a row of
 // oranges, and the chosen month's Costs below.
@@ -55,7 +55,6 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
         viewerId={student.id}
         months={plan.months}
         categoryNames={Object.fromEntries(categories.map((c) => [c.id, c.name]))}
-        initialMonth={startingMonth(plan.months.map((m) => m.month))}
       />
 
       <Link href="/trosak/novi" className="add-cost" aria-label="Dodaj trošak">
@@ -95,12 +94,6 @@ function NoStay({ student }: { student: Student }) {
       </section>
     </>
   );
-}
-
-// The month shown first: the current one during the stay, otherwise the first.
-function startingMonth(months: MonthKey[]): MonthKey {
-  const now = new Date().toISOString().slice(0, 7);
-  return months.includes(now) ? now : months[0];
 }
 
 function academicYear(stay: ErasmusStay) {

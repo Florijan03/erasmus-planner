@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { signOut } from "@/app/auth/actions";
 import styles from "./Menu.module.css";
-import { ThemeChoice } from "./ThemeChoice";
 
 type Item = { href: string; label: string; icon: React.ReactNode };
 
@@ -25,6 +24,12 @@ const ICONS = {
       <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
       <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
       <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+    </>
+  ),
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" />
     </>
   ),
   bin: <path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5M14 11v5" />,
@@ -61,6 +66,7 @@ export function Menu({ email, isAdmin }: { email: string; isAdmin: boolean }) {
     { href: "/putovanja", label: "Putovanja", icon: ICONS.trips },
     { href: "/kategorije", label: "Kategorije", icon: ICONS.categories },
     { href: "/kos", label: "Koš", icon: ICONS.bin },
+    { href: "/postavke", label: "Postavke", icon: ICONS.settings },
     ...(isAdmin ? [{ href: "/admin", label: "Admin", icon: ICONS.admin }] : []),
   ];
 
@@ -103,7 +109,6 @@ export function Menu({ email, isAdmin }: { email: string; isAdmin: boolean }) {
                 {item.label}
               </Link>
             ))}
-            <ThemeChoice />
             <form action={signOut} className={styles.signOut}>
               <button type="submit" className={styles.item}>
                 <Icon>{ICONS.signOut}</Icon>

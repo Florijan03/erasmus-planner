@@ -178,35 +178,3 @@
     animation: none;
   }
 }
-
-/* Light, dark or like the phone. */
-.theme {
-  display: grid;
-  gap: 6px;
-  margin-top: 6px;
-  padding: 10px 10px 4px;
-  border-top: 1px solid var(--rule);
-  font-size: 13px;
-  color: var(--soft);
-}
-
-.themeChoices {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding: 3px;
-  background: var(--rule);
-  border-radius: 10px;
-}
-
-.themeChoices button {
-  min-height: 36px;
-  border-radius: 8px;
-  color: var(--ink);
-  font-size: 13px;
-}
-
-.themeChoices button[aria-checked="true"] {
-  background: var(--card);
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
-}

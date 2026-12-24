@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import styles from "./Menu.module.css";
+import styles from "./ThemeChoice.module.css";
 import { THEME_KEY as KEY } from "./theme";
 
 // Light, dark, or following the phone; see ./theme.
@@ -33,10 +33,10 @@ function apply(theme: Theme) {
   else root.dataset.theme = theme;
 }
 
-const CHOICES: [Theme, string][] = [
-  ["system", "Kao mobitel"],
-  ["light", "Svijetla"],
-  ["dark", "Tamna"],
+const CHOICES: [Theme, string, string][] = [
+  ["system", "Kao mobitel", "Prati postavku mobitela"],
+  ["light", "Svijetla", "Uvijek svijetla"],
+  ["dark", "Tamna", "Uvijek tamna"],
 ];
 
 export function ThemeChoice() {
@@ -54,21 +54,21 @@ export function ThemeChoice() {
   }
 
   return (
-    <div className={styles.theme} role="radiogroup" aria-label="Tema">
-      <span>Tema</span>
-      <div className={styles.themeChoices}>
-        {CHOICES.map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            role="radio"
-            aria-checked={theme === value}
-            onClick={() => choose(value)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+    <div className={styles.choices} role="radiogroup" aria-label="Tema">
+      {CHOICES.map(([value, label, hint]) => (
+        <button
+          key={value}
+          type="button"
+          role="radio"
+          aria-checked={theme === value}
+          className={styles.choice}
+          onClick={() => choose(value)}
+        >
+          <span className={`${styles.swatch} ${styles[value]}`} aria-hidden />
+          <b>{label}</b>
+          <small>{hint}</small>
+        </button>
+      ))}
     </div>
   );
 }

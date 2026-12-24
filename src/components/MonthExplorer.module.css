@@ -144,3 +144,9 @@
   color: var(--soft);
   font-weight: 600;
 }
+
+.pick {
+  margin: 14px 0 0;
+  text-align: center;
+  color: var(--soft);
+}
