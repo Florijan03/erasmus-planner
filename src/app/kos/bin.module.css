@@ -60,12 +60,23 @@
   gap: 16px;
 }
 
+/* Restoring is the main action; deleting for good is quieter and asks again. */
 .restore {
-  color: var(--leaf);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--tile);
+  color: var(--on-tile);
   font-weight: 600;
 }
 
 .purge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
   color: var(--danger);
   font-weight: 600;
 }

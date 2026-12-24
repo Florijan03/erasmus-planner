@@ -11,10 +11,9 @@
 }
 
 .field > span {
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--soft);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .dates {
@@ -96,13 +95,16 @@
   padding: 14px 16px;
   background: var(--card);
   border: 1px solid var(--rule);
-  border-left: 5px solid var(--leaf);
+  border-left: 5px solid var(--tile);
   border-radius: 12px;
 }
 
 .edit summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   cursor: pointer;
-  color: var(--leaf);
+  color: var(--tile);
   font-weight: 600;
 }
 
@@ -130,6 +132,9 @@
 }
 
 .danger {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   justify-self: start;
   color: var(--danger);
   font-weight: 600;
@@ -168,7 +173,7 @@ fieldset.who input {
   width: 20px;
   height: 20px;
   flex: none;
-  accent-color: var(--leaf);
+  accent-color: var(--tile);
 }
 
 .people {
@@ -231,7 +236,7 @@ section.who {
   width: 20px;
   height: 20px;
   flex: none;
-  accent-color: var(--leaf);
+  accent-color: var(--tile);
 }
 
 .addPeople .btn {

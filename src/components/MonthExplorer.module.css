@@ -1,12 +1,13 @@
-/* Oranges standing on a leaf-green line. Scrolls sideways for long stays. */
+/* Oranges standing on a row of blue tiles. Scrolls sideways for long stays. */
 .grove {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   gap: 2px;
   margin: 22px -16px 4px;
-  padding: 0 12px 12px;
-  border-bottom: 2px solid var(--leaf);
+  padding: 0 12px 20px;
+  background: conic-gradient(var(--tile-a) 25%, var(--tile-dot) 0 50%, var(--tile-a) 0 75%, var(--tile-dot) 0)
+    left bottom / 12px 12px repeat-x;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -40,7 +41,7 @@
 }
 
 .on b {
-  color: var(--leaf);
+  color: var(--tile);
 }
 
 .heading {
@@ -52,6 +53,7 @@
 }
 
 .heading h2 {
+  color: var(--tile);
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 36px;
@@ -138,9 +140,7 @@
 
 .tripsTitle {
   margin: 18px 0 8px;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--soft);
   font-weight: 600;
 }

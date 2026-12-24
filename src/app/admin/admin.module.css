@@ -55,9 +55,12 @@
 }
 
 .remove {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--danger);
-  font-size: 13px;
-  padding: 6px 4px;
+  font-size: 14px;
+  padding: 0 4px;
 }
 
 .inline {
@@ -89,16 +92,14 @@
 
 .card h4 {
   margin: 14px 0 0;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--soft);
 }
 
 .edit,
 .newStay {
   cursor: pointer;
-  color: var(--leaf);
+  color: var(--tile);
   font-weight: 600;
 }
 
@@ -153,9 +154,7 @@
 
 .listTitle {
   margin: 14px 0 0;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--soft);
   font-weight: 600;
 }
@@ -176,7 +175,7 @@
 .categoryEdit summary::after {
   content: "Uredi";
   float: right;
-  color: var(--leaf);
+  color: var(--tile);
   font-weight: 600;
   font-size: 13px;
 }

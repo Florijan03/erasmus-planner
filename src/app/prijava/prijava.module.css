@@ -13,8 +13,8 @@
 }
 
 .google {
-  background: var(--leaf);
-  color: #fff;
+  background: var(--tile);
+  color: var(--on-tile);
   font-weight: 600;
   padding: 14px 24px;
   border-radius: 99px;

@@ -149,6 +149,7 @@ A private, mobile-friendly web app (usable from the iPhone home screen and on de
     - A Bin item is visible to whoever deleted it, to every Participant of a shared item, and to the Admin.
   - *Deletion and restore*: deleting a Category or Trip sends it and its Costs to the Bin. Restoring a Cost whose Category was permanently deleted moves it to "Ostalo". A single Cost of a binned Trip can't be restored on its own: the operation reports that the whole Trip must be restored. Permanent deletion is explicit only, with no automatic expiry.
 - **Persistence layer**: a thin repository layer loads and saves the model through Supabase. **Row Level Security policies mirror the Plan module's visibility and permission rules**, so a Student can't read or change data they're not allowed to, even by calling Supabase directly. The Plan module is the source of truth for the rules, and RLS repeats them as defence.
+- **Design: Naranča, in its Azulejo version** (chosen 2026-12-24 from four variants: Naranča, Azulejo, Huerta, Mercado). The oranges, cream and fonts stay; the blue of Valencian tiles is the colour for actions and headings, a band of tiles runs along the top of each screen and under the row of months, and green is only the leaf on an orange.
 - **Design: Naranča only.** The app is built in one design, Naranča, from the prototype `prototypes/ui-screens.prototype.html` (variant C):
   - "València" in DM Serif Display, with the total written inside a large orange.
   - Months are a row of oranges sized by their total, and the selected one gets a leaf.

@@ -1,13 +1,25 @@
-/* Naranča design tokens. Source: prototypes/ui-screens.prototype.html, variant C. */
+/* Naranča design tokens, in its Azulejo version: Valencian oranges with the
+   blue of Valencian tiles. Blue (--tile) is for actions and headings; green
+   (--leaf) is only the leaf on an orange. */
 :root {
-  --bg: #fbf8f0;
-  --ink: #22301f;
-  --soft: #6c7465;
-  --rule: #e7e1d2;
+  --bg: #f6f2e8;
+  --ink: #1b2a3d;
+  --soft: #556274;
+  --rule: #dad3c3;
   --orange: #f28c18;
+  --orange-dim: #f7c98f; /* a month that isn't selected */
   --leaf: #2f6b3a;
-  --card: #ffffff;
+  --tile: #1f4e8c;
+  --on-tile: #ffffff;
+  --card: #fffdf8;
   --danger: #b3261e;
+  /* The two blues and the white dot of the tile pattern. */
+  --tile-a: #1f4e8c;
+  --tile-b: #3f71b4;
+  --tile-dot: #fffdf8;
+  /* Text printed on an orange, like the label on a Valencian orange crate:
+     dark in both colour schemes, because the orange stays bright. */
+  --on-orange: #1f2a1c;
 
   --font-display: var(--font-dm-serif-display), Georgia, serif;
   --font-text: var(--font-dm-sans), system-ui, sans-serif;
@@ -15,14 +27,20 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121611;
-    --ink: #eef0e6;
-    --soft: #9aa293;
-    --rule: #283026;
+    --bg: #0f141c;
+    --ink: #e8edf4;
+    --soft: #9aa7b8;
+    --rule: #243042;
     --orange: #ff9d33;
+    --orange-dim: #a8692c;
     --leaf: #6fbf7d;
-    --card: #1a2019;
+    --tile: #7aa8e8;
+    --on-tile: #0f141c;
+    --card: #172030;
     --danger: #ff8a80;
+    --tile-a: #2b4f86;
+    --tile-b: #3c67a8;
+    --tile-dot: #0f141c;
   }
 }
 
@@ -58,6 +76,17 @@ button {
   white-space: nowrap;
 }
 
+/* A band of Valencian tiles across the top of every screen. */
+.page::before {
+  content: "";
+  display: block;
+  height: 14px;
+  margin: 0 -16px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--tile-dot) 2.5px, transparent 3px) 0 0 / 14px 14px,
+    conic-gradient(var(--tile-a) 25%, var(--tile-b) 0 50%, var(--tile-a) 0 75%, var(--tile-b) 0) 0 0 / 14px 14px;
+}
+
 /* One phone-width column; on a desktop it simply sits in the middle. */
 .page {
   max-width: 430px;
@@ -70,10 +99,9 @@ button {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 18px;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  min-height: 44px;
+  padding-top: 12px;
+  font-size: 14px;
   color: var(--soft);
 }
 
@@ -90,6 +118,7 @@ button {
 }
 
 .title {
+  color: var(--tile);
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 46px;
@@ -114,22 +143,20 @@ button {
 
 .fruit-label {
   position: absolute;
-  inset: 58% 0 auto;
+  inset: 60% 0 auto;
   transform: translateY(-50%);
   text-align: center;
-  color: #fff;
+  color: var(--on-orange);
 }
 
 .fruit-label small {
   display: block;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 0.9;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .fruit-label b {
-  font-size: 25px;
+  font-size: 26px;
   letter-spacing: -0.02em;
 }
 
@@ -138,7 +165,7 @@ button {
   padding: 18px;
   background: var(--card);
   border: 1px solid var(--rule);
-  border-left: 5px solid var(--leaf);
+  border-left: 5px solid var(--tile);
   border-radius: 12px;
 }
 
@@ -165,6 +192,11 @@ a {
 }
 
 .topbar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 500;
   text-decoration: none;
 }
 
@@ -189,8 +221,8 @@ select:focus {
 }
 
 .btn {
-  background: var(--leaf);
-  color: #fff;
+  background: var(--tile);
+  color: var(--on-tile);
   border-radius: 10px;
   padding: 10px 16px;
   font-weight: 600;
@@ -212,8 +244,8 @@ select:focus {
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: var(--leaf);
-  color: #fff;
+  background: var(--tile);
+  color: var(--on-tile);
   font-size: 32px;
   line-height: 58px;
   text-align: center;
@@ -227,7 +259,7 @@ select:focus {
 }
 
 
-/* Trips on the overview: cards with a green edge, as in the Naranča prototype. */
+/* Trip cards: a blue tile-coloured edge. */
 .trips {
   margin-top: 26px;
 }
@@ -250,7 +282,7 @@ select:focus {
   padding: 12px 14px;
   background: var(--card);
   border: 1px solid var(--rule);
-  border-left: 5px solid var(--leaf);
+  border-left: 5px solid var(--tile);
   border-radius: 12px;
   text-decoration: none;
 }
@@ -276,7 +308,7 @@ select:focus {
 .new-trip {
   display: inline-block;
   padding: 6px 0;
-  color: var(--leaf);
+  color: var(--tile);
   font-weight: 600;
   text-decoration: none;
 }
@@ -288,8 +320,9 @@ select:focus {
   padding: 10px 12px;
   border-radius: 10px;
   background: var(--card);
-  border: 1px solid var(--danger);
-  color: var(--danger);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--danger);
+  color: var(--ink);
   font-size: 14px;
   text-decoration: none;
 }

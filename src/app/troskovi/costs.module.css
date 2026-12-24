@@ -19,16 +19,17 @@
   gap: 10px;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 24px;
+  font-size: 22px;
   margin: 0;
-  padding-bottom: 4px;
-  border-bottom: 2px solid var(--orange);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
 }
 
 .section h2 small {
   font-family: var(--font-text);
-  font-size: 14px;
-  color: var(--soft);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .hint {

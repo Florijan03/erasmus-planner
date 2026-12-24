@@ -20,7 +20,7 @@ export function Orange({ size, leaf = false, dim = false }: Props) {
           <path d="M53 16 C 58 3, 78 -1, 92 6 C 82 18, 66 22, 53 16Z" fill="var(--leaf)" />
         </>
       )}
-      <circle cx="50" cy="67" r="46" fill="var(--orange)" opacity={dim ? 0.4 : 1} />
+      <circle cx="50" cy="67" r="46" fill={dim ? "var(--orange-dim)" : "var(--orange)"} />
       <circle cx="34" cy="50" r="9" fill="#fff" opacity="0.28" />
     </svg>
   );

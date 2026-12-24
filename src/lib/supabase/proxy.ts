@@ -3,7 +3,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseEnv } from "./env";
 import { withSessionLifetime } from "./session-cookie";
 
-const PUBLIC_PATHS = ["/prijava", "/auth/"];
+// The design preview (/predlozak, made-up data) is reachable only in development.
+const PUBLIC_PATHS = [
+  "/prijava",
+  "/auth/",
+  ...(process.env.NODE_ENV === "development" ? ["/predlozak/"] : []),
+];
 
 // Refreshes the Supabase session cookie on every request and sends anyone
 // without a session to the sign-in page.
