@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bez interneta · Erasmus planer</title>
+<title>Bez interneta · No internet</title>
 <style>
   :root { --bg: #f6f2e8; --ink: #1b2a3d; --soft: #556274; --tile: #1f4e8c; --orange: #f28c18; }
   @media (prefers-color-scheme: dark) { :root { --bg: #0f141c; --ink: #e8edf4; --soft: #9aa7b8; --tile: #7aa8e8; --orange: #ff9d33; } }
@@ -11,8 +11,9 @@
     font: 16px/1.5 system-ui, sans-serif; padding: 24px; box-sizing: border-box; text-align: center; }
   .orange { width: 72px; height: 72px; border-radius: 50%; background: var(--orange); margin: 0 auto 18px; opacity: 0.85; }
   h1 { font: 400 32px/1.1 Georgia, serif; color: var(--tile); margin: 0 0 8px; }
-  p { margin: 0 auto 18px; max-width: 34ch; color: var(--soft); }
-  a { display: inline-block; padding: 12px 22px; border-radius: 10px; background: var(--tile); color: var(--bg); font-weight: 600; text-decoration: none; }
+  h1 + p { margin-bottom: 26px; }
+  p { margin: 0 auto 10px; max-width: 34ch; color: var(--soft); }
+  a { display: inline-block; margin-top: 8px; padding: 12px 22px; border-radius: 10px; background: var(--tile); color: var(--bg); font-weight: 600; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -20,7 +21,9 @@
     <div class="orange" aria-hidden="true"></div>
     <h1>Bez interneta</h1>
     <p>Ova stranica još nije spremljena na uređaju. Otvori je jednom s internetom, a onda radi i bez njega.</p>
-    <a href="/">Moj plan</a>
+    <h1 lang="en">No internet</h1>
+    <p lang="en">This page isn't saved on this device yet. Open it once online, and then it works without internet too.</p>
+    <a href="/">Moj plan · My plan</a>
   </main>
 </body>
 </html>

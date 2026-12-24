@@ -4,12 +4,11 @@ import { getCurrentStudent } from "@/lib/auth";
 import { loadMyPlan } from "@/lib/my-plan";
 import { CostsScreen } from "./screen";
 
-export const metadata = { title: "Moji troškovi · Erasmus planer" };
 
 export default function CostsPage() {
   return (
     <main className="page">
-      <Suspense fallback={<p className="skeleton">Učitavam troškove…</p>}>
+      <Suspense fallback={<p className="skeleton">…</p>}>
         <Costs />
       </Suspense>
     </main>

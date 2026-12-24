@@ -1,10 +1,13 @@
 "use client";
 
+import { useI18n } from "@/i18n/I18n";
+
 // Opens the browser's print dialog, where the plan can be saved as a PDF.
 export function PrintButton() {
+  const { t } = useI18n();
   return (
     <button type="button" className="btn" onClick={() => window.print()}>
-      Spremi kao PDF
+      {t.exportPlan.pdf}
     </button>
   );
 }

@@ -7,7 +7,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 create temp table tap (n serial, line text);
-insert into tap (line) select plan(12);
+insert into tap (line) select plan(15);
 
 -- Made-up Students: Ana and Marko share a stay; Vanja is invited but not in
 -- it; Admin is the Admin.
@@ -74,6 +74,12 @@ insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000
   'a Student cannot rename someone else');
 insert into tap (line) select ok(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$update public.students set is_admin = true where id = 'a0000000-0000-4000-8000-000000000001' returning 1$$) like 'error:%',
   'a Student cannot make themselves Admin');
+insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$with u as (update public.students set language = 'en' where id = 'a0000000-0000-4000-8000-000000000001' returning language) select language from u$$), 'en',
+  'a Student switches their own language');
+insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$with u as (update public.students set language = 'en' where id = 'a0000000-0000-4000-8000-000000000002' returning 1) select count(*)::text from u$$), '0',
+  'a Student cannot change someone else''s language');
+insert into tap (line) select ok(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$update public.students set language = 'de' where id = 'a0000000-0000-4000-8000-000000000001' returning 1$$) like 'error:%',
+  'only Croatian and English are allowed');
 delete from public.invited_emails where email = 'ana@test.invalid';
 insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$select count(*)::text from public.students where id = 'a0000000-0000-4000-8000-000000000001'$$), '0',
   'a removed invitation takes away access at once');

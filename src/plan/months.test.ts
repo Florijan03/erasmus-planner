@@ -28,7 +28,7 @@ describe("Croatian labels", () => {
   });
 
   it("shortens month names for the row of oranges", () => {
-    expect(["2026-09", "2027-01", "2027-02", "2027-03"].map(monthShortName)).toEqual(["ruj", "sij", "velj", "ožu"]);
+    expect(["2026-09", "2027-01", "2027-02", "2027-03"].map((m) => monthShortName(m))).toEqual(["ruj", "sij", "velj", "ožu"]);
   });
 
   it("describes when a Cost is paid", () => {

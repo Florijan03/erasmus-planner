@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { describeRecurrence, filterCostLines, formatMoney, type CostFilter, type CostLine } from "@/plan";
+import { useI18n } from "@/i18n/I18n";
 import styles from "./costs.module.css";
 
 type Category = { id: string; name: string };
@@ -17,6 +18,8 @@ export function CostsList({
   categories: Category[];
   outsideStay: string[];
 }) {
+  const { lang, t } = useI18n();
+  const c = t.costs;
   const [filter, setFilter] = useState<CostFilter>({});
   const shown = filterCostLines(lines, filter);
   const filtering = !!(filter.query?.trim() || filter.categoryId || filter.sharing);
@@ -30,7 +33,7 @@ export function CostsList({
       lines: shown.filter((line) => line.cost.categoryId === category.id),
     })),
     {
-      category: { id: "unknown", name: "Bez vidljive kategorije" },
+      category: { id: "unknown", name: c.noCategory },
       lines: shown.filter((line) => !known.has(line.cost.categoryId)),
     },
   ].filter((group) => group.lines.length > 0);
@@ -44,28 +47,28 @@ export function CostsList({
             type="search"
             value={filter.query ?? ""}
             onChange={(e) => setFilter({ ...filter, query: e.target.value })}
-            placeholder="Traži trošak"
-            aria-label="Traži trošak po nazivu"
+            placeholder={c.search}
+            aria-label={c.searchLabel}
           />
           <div className={styles.filterRow}>
             <select
               value={filter.categoryId ?? ""}
               onChange={(e) => setFilter({ ...filter, categoryId: e.target.value || undefined })}
-              aria-label="Kategorija"
+              aria-label={t.costForm.category}
             >
-              <option value="">Sve kategorije</option>
+              <option value="">{c.allCategories}</option>
               {used.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
               ))}
             </select>
-            <div className={styles.sharing} role="radiogroup" aria-label="Tko plaća">
+            <div className={styles.sharing} role="radiogroup" aria-label={t.costForm.whoPays}>
               {(
                 [
-                  [undefined, "Svi"],
-                  ["shared", "Zajednički"],
-                  ["mine", "Samo moji"],
+                  [undefined, c.all],
+                  ["shared", c.shared],
+                  ["mine", c.mine],
                 ] as const
               ).map(([value, label]) => (
                 <button
@@ -82,10 +85,10 @@ export function CostsList({
           </div>
           {filtering && (
             <p className={styles.found} role="status">
-              Prikazano {shown.length} od {lines.length} · za cijeli boravak{" "}
-              <b className="num">{formatMoney(sum(shown))}</b>{" "}
+              {c.shown(shown.length, lines.length)}
+              <b className="num">{formatMoney(sum(shown), lang)}</b>{" "}
               <button type="button" onClick={() => setFilter({})}>
-                Poništi
+                {c.reset}
               </button>
             </p>
           )}
@@ -93,15 +96,15 @@ export function CostsList({
       )}
 
       {lines.length === 0 ? (
-        <p className={styles.hint}>Još nema troškova. Dodaj prvi plavim gumbom +.</p>
+        <p className={styles.hint}>{c.empty}</p>
       ) : groups.length === 0 ? (
-        <p className={styles.hint}>Nijedan trošak ne odgovara traženju.</p>
+        <p className={styles.hint}>{c.noMatch}</p>
       ) : (
         groups.map(({ category, lines: groupLines }) => (
           <section key={category.id} className={styles.section}>
             <h2>
               {category.name}
-              <small className="num">{formatMoney(sum(groupLines))}</small>
+              <small className="num">{formatMoney(sum(groupLines), lang)}</small>
             </h2>
             <ul className={styles.costs}>
               {groupLines.map((line) => (
@@ -110,16 +113,16 @@ export function CostsList({
                     <span className={styles.costName}>
                       {line.cost.name}
                       <small>
-                        {describeRecurrence(line.cost.recurrence)}
-                        {line.cost.sharing === "shared" && ` · zajednički, ukupno ${formatMoney(line.cost.amount)}`}
+                        {describeRecurrence(line.cost.recurrence, lang)}
+                        {line.cost.sharing === "shared" && c.sharedTotal(formatMoney(line.cost.amount, lang))}
                       </small>
                       {outsideStay.includes(line.cost.id) && (
-                        <small className={styles.outside}>izvan boravka, ne ulazi u zbroj</small>
+                        <small className={styles.outside}>{c.outside}</small>
                       )}
                     </span>
                     <b className="num">
-                      {formatMoney(line.myAmount)}
-                      {line.cost.recurrence.kind === "monthly" && <small>/mj.</small>}
+                      {formatMoney(line.myAmount, lang)}
+                      {line.cost.recurrence.kind === "monthly" && <small>{c.perMonth}</small>}
                     </b>
                   </Link>
                 </li>

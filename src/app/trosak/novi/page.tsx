@@ -7,14 +7,15 @@ import { getCost } from "@/lib/costs";
 import { getMyStay } from "@/lib/stays";
 import { getTrip } from "@/lib/trips";
 import { stayMonths } from "@/plan";
+import { dictionary } from "@/i18n/dictionary";
+import { I18nProvider } from "@/i18n/I18n";
 import { CostForm } from "../CostForm";
 
-export const metadata = { title: "Novi trošak · Erasmus planer" };
 
 export default function NewCostPage({ searchParams }: PageProps<"/trosak/novi">) {
   return (
     <main className="page">
-      <Suspense fallback={<p className="skeleton">Učitavam…</p>}>
+      <Suspense fallback={<p className="skeleton">…</p>}>
         <NewCost searchParams={searchParams} />
       </Suspense>
     </main>
@@ -31,18 +32,17 @@ async function NewCost({ searchParams }: Pick<PageProps<"/trosak/novi">, "search
   const student = await getCurrentStudent();
   const [stay, categories, trip] = await Promise.all([
     getMyStay(student.id),
-    listCategories(student.id, tripId ? "trip" : "stay"),
+    listCategories(student, tripId ? "trip" : "stay"),
     tripId ? getTrip(tripId) : null,
   ]);
   if (!stay) redirect("/");
   if (tripId && !trip) notFound();
 
+  const f = dictionary(student.language).costForm;
   return (
-    <>
+    <I18nProvider lang={student.language}>
       <Topbar student={student} back={trip ? { href: `/putovanje/${trip.id}`, label: trip.name } : BACK_HOME} />
-      <h1 className="title page-title">
-        {copyOf ? "Kopija troška" : trip ? `Trošak: ${trip.name}` : "Novi trošak"}
-      </h1>
+      <h1 className="title page-title">{copyOf ? f.copyTitle : trip ? f.tripTitle(trip.name) : f.newTitle}</h1>
       <CostForm
         stay={{ ...stay, months: stayMonths(stay.arrivesOn, stay.departsOn) }}
         categories={categories}
@@ -51,6 +51,6 @@ async function NewCost({ searchParams }: Pick<PageProps<"/trosak/novi">, "search
         trip={trip ?? undefined}
         copyOf={copyOf ?? undefined}
       />
-    </>
+    </I18nProvider>
   );
 }

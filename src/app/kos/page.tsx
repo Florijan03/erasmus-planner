@@ -5,12 +5,11 @@ import { listCategories } from "@/lib/categories";
 import { loadMyPlan } from "@/lib/my-plan";
 import { BinScreen } from "./screen";
 
-export const metadata = { title: "Koš · Erasmus planer" };
 
 export default function BinPage({ searchParams }: PageProps<"/kos">) {
   return (
     <main className="page">
-      <Suspense fallback={<p className="skeleton">Učitavam koš…</p>}>
+      <Suspense fallback={<p className="skeleton">…</p>}>
         <Bin searchParams={searchParams} />
       </Suspense>
     </main>
@@ -21,7 +20,7 @@ async function Bin({ searchParams }: Pick<PageProps<"/kos">, "searchParams">) {
   const student = await getCurrentStudent();
   const [mine, tripCategories, { greska }] = await Promise.all([
     loadMyPlan(student),
-    listCategories(student.id, "trip"),
+    listCategories(student, "trip"),
     searchParams,
   ]);
   if (!mine) redirect("/");

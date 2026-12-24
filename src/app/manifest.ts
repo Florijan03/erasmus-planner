@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Erasmus planer",
     short_name: "Erasmus",
-    description: "Planiraj troškove svog Erasmus boravka.",
+    description: "Planiraj troškove svog Erasmus boravka · Plan the costs of your Erasmus stay.",
     lang: "hr",
     start_url: "/",
     display: "standalone",

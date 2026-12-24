@@ -19,6 +19,7 @@ import {
   type SplitMode,
   type Trip,
 } from "@/plan";
+import { useI18n } from "@/i18n/I18n";
 import { deleteCost, saveCost, type CostFormState } from "./actions";
 import styles from "./CostForm.module.css";
 
@@ -54,21 +55,17 @@ function equalInputs(mode: SplitMode, ids: string[], total: number): Record<stri
   return Object.fromEntries(shareAmounts(whole, split).map((s) => [s.studentId, hundredthsText(s.amount)]));
 }
 
-const SPLIT_PROBLEMS = {
-  "too-few": "Odaberi barem još jednog sudionika.",
-  "percent-sum": "Postoci moraju zajedno biti 100 %.",
-  "amount-sum": "Iznosi moraju zajedno biti jednaki ukupnom iznosu.",
-};
-
 export function CostForm({ stay, categories, students, viewerId, cost, copyOf, trip, returnTo }: Props) {
+  const { lang, t } = useI18n();
+  const f = t.costForm;
   // A copy fills the form from another Cost but is saved as a new one of mine.
   const from = cost ?? copyOf;
   const r = from?.recurrence;
   const createdBy = cost?.createdBy ?? viewerId;
   const isCreator = createdBy === viewerId;
   const nameOf = (id: string) => {
-    if (id === viewerId) return "ti";
-    return students.find((s) => s.id === id)?.name ?? "drugi student";
+    if (id === viewerId) return t.you;
+    return students.find((s) => s.id === id)?.name ?? t.otherStudent;
   };
 
   const [name, setName] = useState(from?.name ?? "");
@@ -191,7 +188,8 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
   };
   const [line] = overview({ ...stay, trips: trip ? [trip] : [], costs: [draft] }, viewerId).costs;
   const others = students.filter((s) => s.id !== createdBy);
-  const error = state.error ?? deleteState.error;
+  const errorCode = state.error ?? deleteState.error;
+  const error = errorCode ? f.errors[errorCode] : undefined;
 
   return (
     <>
@@ -201,19 +199,19 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
         {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
 
         <label className={styles.field}>
-          <span>Naziv</span>
+          <span>{f.name}</span>
           <input
             name="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="npr. Najam stana"
+            placeholder={f.namePlaceholder}
             autoComplete="off"
             required
           />
         </label>
 
         <label className={styles.field}>
-          <span>{shared ? "Ukupan iznos" : "Iznos"}</span>
+          <span>{shared ? f.totalAmount : f.amount}</span>
           <span className={styles.amount}>
             <input
               name="amount"
@@ -231,12 +229,12 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
         {!trip && (
           <>
             <fieldset className={styles.field}>
-              <legend>Koliko često</legend>
+              <legend>{f.howOften}</legend>
               <div className={styles.segmented}>
                 {(
                   [
-                    ["monthly", "Svaki mjesec"],
-                    ["one_off", "Jednom"],
+                    ["monthly", f.monthly],
+                    ["one_off", f.once],
                   ] as const
                 ).map(([value, label]) => (
                   <label key={value}>
@@ -256,30 +254,30 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
             {recurrence === "monthly" ? (
               <div className={styles.pair}>
                 <label className={styles.field}>
-                  <span>Od</span>
+                  <span>{f.from}</span>
                   <select name="startMonth" value={startMonth} onChange={(e) => setStartMonth(e.target.value)}>
-                    <option value="">početka boravka</option>
+                    <option value="">{f.stayStart}</option>
                     {monthOptions(stay.months, startMonth).map((m) => (
-                      <option key={m} value={m}>{formatMonth(m)}</option>
+                      <option key={m} value={m}>{formatMonth(m, lang)}</option>
                     ))}
                   </select>
                 </label>
                 <label className={styles.field}>
-                  <span>Do</span>
+                  <span>{f.to}</span>
                   <select name="endMonth" value={endMonth} onChange={(e) => setEndMonth(e.target.value)}>
-                    <option value="">kraja boravka</option>
+                    <option value="">{f.stayEnd}</option>
                     {monthOptions(stay.months, endMonth).map((m) => (
-                      <option key={m} value={m}>{formatMonth(m)}</option>
+                      <option key={m} value={m}>{formatMonth(m, lang)}</option>
                     ))}
                   </select>
                 </label>
               </div>
             ) : (
               <label className={styles.field}>
-                <span>Mjesec</span>
+                <span>{f.month}</span>
                 <select name="month" value={month} onChange={(e) => setMonth(e.target.value)}>
                   {monthOptions(stay.months, month).map((m) => (
-                    <option key={m} value={m}>{formatMonth(m)}</option>
+                    <option key={m} value={m}>{formatMonth(m, lang)}</option>
                   ))}
                 </select>
               </label>
@@ -289,18 +287,18 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
 
         {((others.length > 0 && !trip) || sharedTrip) && (
           <fieldset className={styles.field}>
-            <legend>Tko plaća</legend>
+            <legend>{f.whoPays}</legend>
             <input type="hidden" name="sharing" value={sharing === "per-person" ? "per_person" : sharing} />
             <div className={sharedTrip ? `${styles.segmented} ${styles.three}` : styles.segmented}>
               {(sharedTrip
                 ? ([
-                    ["shared", "Zajedno"],
-                    ["per-person", "Po osobi"],
-                    ["personal", "Samo moj"],
+                    ["shared", f.together],
+                    ["per-person", f.perPerson],
+                    ["personal", f.justMine],
                   ] as const)
                 : ([
-                    ["personal", "Samo ja"],
-                    ["shared", "Zajedno"],
+                    ["personal", f.justMe],
+                    ["shared", f.together],
                   ] as const)
               ).map(([value, label]) => (
                 <label key={value}>
@@ -318,8 +316,7 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
 
             {sharing === "per-person" && trip && (
               <p className={styles.hint}>
-                Svatko od {trip.participantIds.length} na putovanju plaća puni iznos
-                {cents !== null && ` (${formatMoney(total)})`}.
+                {f.perPersonHint(trip.participantIds.length, cents !== null ? formatMoney(total, lang) : null)}
               </p>
             )}
 
@@ -331,19 +328,19 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
                   checked={isPrivate}
                   onChange={(e) => setIsPrivate(e.target.checked)}
                 />
-                <span>Privatno: vidim ga samo ja, ne i ostali na putovanju</span>
+                <span>{f.private}</span>
               </label>
             )}
 
             {shared && (
               <div className={styles.split}>
                 <input type="hidden" name="splitMode" value={splitMode} />
-                <div className={styles.modes} role="radiogroup" aria-label="Kako dijelimo">
+                <div className={styles.modes} role="radiogroup" aria-label={f.howSplit}>
                   {(
                     [
-                      ["equal", "Jednako"],
-                      ["percent", "Postotak"],
-                      ["amount", "Iznos"],
+                      ["equal", f.equal],
+                      ["percent", f.percent],
+                      ["amount", f.byAmount],
                     ] as const
                   ).map(([mode, label]) => (
                     <button
@@ -384,20 +381,20 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
                               value={shareInputs[id] ?? ""}
                               onChange={(e) => changeShare(id, e.target.value)}
                               inputMode="decimal"
-                              aria-label={`Udio: ${nameOf(id)}`}
+                              aria-label={f.shareOf(nameOf(id))}
                             />
                             <small>{splitMode === "percent" ? "%" : "€"}</small>
                           </span>
                         )}
                         {on && (
-                          <b className="num">{formatMoney(shareOf.get(id) ?? 0)}</b>
+                          <b className="num">{formatMoney(shareOf.get(id) ?? 0, lang)}</b>
                         )}
                       </li>
                     );
                   })}
                 </ul>
                 {cents !== null && splitProblem && (
-                  <p className={styles.outside}>{SPLIT_PROBLEMS[splitProblem]}</p>
+                  <p className={styles.outside}>{f.splitProblems[splitProblem]}</p>
                 )}
               </div>
             )}
@@ -405,7 +402,7 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
         )}
 
         <fieldset className={styles.field}>
-          <legend>Kategorija</legend>
+          <legend>{f.category}</legend>
           <div className={styles.chips}>
             {categories.map((c) => {
               const allowed = canPlaceInCategory(c, people);
@@ -422,41 +419,43 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
                   />
                   <span className={c.kind === "built-in" ? undefined : styles.own}>
                     {c.name}
-                    {c.kind === "shared" && <small> · zajednička</small>}
+                    {c.kind === "shared" && <small>{f.sharedCategory}</small>}
                   </span>
                 </label>
               );
             })}
             {!trip && (
               <Link href="/kategorije" className={styles.newCategory}>
-                + nova
+                {f.newCategory}
               </Link>
             )}
           </div>
           {shared && categories.some((c) => !canPlaceInCategory(c, people)) && (
             <small className={styles.hint}>
-              Zajednički trošak može biti samo u kategoriji koju vide svi sudionici.
+              {f.sharedNeedsCategory}
             </small>
           )}
         </fieldset>
 
         <label className={styles.field}>
-          <span>Bilješka <small>(nije obavezno)</small></span>
+          <span>
+            {f.note} <small>{t.optional}</small>
+          </span>
           <textarea name="note" value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
         </label>
 
         <p className={styles.preview}>
           {cents === null ? (
-            "Upiši iznos da vidiš koliko je to za cijeli boravak."
+            f.previewEmpty
           ) : !line ? (
-            "Ne sudjeluješ u ovom trošku pa ne ulazi u tvoj plan."
+            f.previewNotMine
           ) : line.months.length === 0 ? (
-            <span className={styles.outside}>Ovaj trošak je izvan boravka i ne ulazi u zbroj.</span>
+            <span className={styles.outside}>{f.previewOutside}</span>
           ) : (
             <>
-              {trip ? "Za putovanje: " : shared ? "Tvoj dio za cijeli boravak: " : "Za cijeli boravak: "}
-              <b className="num">{formatMoney(line.total)}</b>
-              {!trip && recurrence === "monthly" && ` (${line.months.length} × ${formatMoney(line.myAmount)})`}
+              {trip ? f.forTrip : shared ? f.yourPartWholeStay : f.wholeStay}
+              <b className="num">{formatMoney(line.total, lang)}</b>
+              {!trip && recurrence === "monthly" && ` (${line.months.length} × ${formatMoney(line.myAmount, lang)})`}
             </>
           )}
         </p>
@@ -469,15 +468,15 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
 
         <div className={styles.actions}>
           <button type="submit" className={`btn ${styles.save}`} disabled={saving || deleting}>
-            {saving ? "Spremam…" : "Spremi"}
+            {saving ? t.saving : t.save}
           </button>
         </div>
       </form>
 
       {cost && (
         <Link href={`/trosak/novi?kopija=${cost.id}`} className={styles.copy}>
-          Kopiraj trošak
-          <small>novi trošak s istim podacima, npr. s drugim iznosom</small>
+          {f.copy}
+          <small>{f.copyHint}</small>
         </Link>
       )}
 
@@ -485,23 +484,23 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
         <form action={remove} className={styles.delete}>
           {confirmDelete ? (
             <>
-              <span>Premjestiti „{cost.name}” u Koš? Odande ga možeš vratiti.</span>
+              <span>{f.deleteAsk(cost.name)}</span>
               <button type="submit" className={styles.danger} disabled={deleting}>
-                {deleting ? "Premještam…" : "Da, u koš"}
+                {deleting ? f.deleting : f.deleteYes}
               </button>
               <button type="button" onClick={() => setConfirmDelete(false)}>
-                Odustani
+                {t.cancel}
               </button>
             </>
           ) : (
             <button type="button" className={styles.danger} onClick={() => setConfirmDelete(true)}>
-              Obriši trošak
+              {f.delete}
             </button>
           )}
         </form>
       )}
       {cost && !isCreator && (
-        <p className={styles.hint}>Obrisati ga može samo {nameOf(createdBy)}, jer ga je dodao/la.</p>
+        <p className={styles.hint}>{f.onlyCreatorDeletes(nameOf(createdBy))}</p>
       )}
     </>
   );

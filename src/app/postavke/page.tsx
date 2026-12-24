@@ -2,12 +2,11 @@ import { Suspense } from "react";
 import { getCurrentStudent } from "@/lib/auth";
 import { SettingsScreen } from "./screen";
 
-export const metadata = { title: "Postavke · Erasmus planer" };
 
 export default function SettingsPage({ searchParams }: PageProps<"/postavke">) {
   return (
     <main className="page">
-      <Suspense fallback={<p className="skeleton">Učitavam…</p>}>
+      <Suspense fallback={<p className="skeleton">…</p>}>
         <Settings searchParams={searchParams} />
       </Suspense>
     </main>

@@ -1,6 +1,7 @@
 import "server-only";
 import { studentName } from "@/components/names";
-import { visibleCategories, type Category } from "@/plan";
+import { builtInCategoryName } from "@/i18n/builtInCategories";
+import { visibleCategories, type Category, type Language } from "@/plan";
 import { createClient } from "./supabase/server";
 
 export type CategoryWithOwner = Category & { ownerName: string | null };
@@ -18,8 +19,8 @@ type CategoryRow = {
 };
 
 // Every Category of a scope this Student can see (Row Level Security
-// decides), those in the Bin included.
-async function fetchCategories(scope: "stay" | "trip"): Promise<CategoryWithOwner[]> {
+// decides), those in the Bin included. Built-in names are in the Student's language.
+async function fetchCategories(scope: "stay" | "trip", lang: Language): Promise<CategoryWithOwner[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("categories")
@@ -35,7 +36,7 @@ async function fetchCategories(scope: "stay" | "trip"): Promise<CategoryWithOwne
   return data.map(
     (row): CategoryWithOwner => ({
       id: row.id,
-      name: row.name,
+      name: row.kind === "built_in" ? builtInCategoryName(row.name, lang) : row.name,
       kind: row.kind === "built_in" ? "built-in" : row.kind,
       ownerId: row.owner_id,
       participantIds: row.category_participants.map((p) => p.student_id),
@@ -50,15 +51,15 @@ async function fetchCategories(scope: "stay" | "trip"): Promise<CategoryWithOwne
 // The Categories this Student can see and put Costs in, in the Plan module's
 // order: the Erasmus Stay ones, or the Built-in starting set for Trips.
 export async function listCategories(
-  viewerId: string,
+  viewer: { id: string; language: Language },
   scope: "stay" | "trip" = "stay",
 ): Promise<CategoryWithOwner[]> {
-  return visibleCategories(await fetchCategories(scope), viewerId) as CategoryWithOwner[];
+  return visibleCategories(await fetchCategories(scope, viewer.language), viewer.id) as CategoryWithOwner[];
 }
 
 // The Erasmus Stay Categories in the Bin that this Student can see.
-export async function listBinnedCategories(): Promise<CategoryWithOwner[]> {
-  return (await fetchCategories("stay")).filter((c) => c.deletedAt);
+export async function listBinnedCategories(lang: Language): Promise<CategoryWithOwner[]> {
+  return (await fetchCategories("stay", lang)).filter((c) => c.deletedAt);
 }
 
 export type BuiltInCategory = {

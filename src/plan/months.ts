@@ -1,3 +1,4 @@
+import type { Language } from "./language";
 import type { Recurrence } from "./overview";
 
 // A calendar date as stored in the database: "2026-09-02".
@@ -38,6 +39,11 @@ const MONTH_NAMES_GENITIVE = [
 
 const MONTH_SHORT_NAMES = ["sij", "velj", "ožu", "tra", "svi", "lip", "srp", "kol", "ruj", "lis", "stu", "pro"];
 
+const ENGLISH_MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
 function parse(date: IsoDate): [year: number, month: number, day: number] {
   const [year, month, day] = date.split("-").map(Number);
   return [year, month, day];
@@ -64,30 +70,37 @@ function monthIndex(month: MonthKey) {
   return Number(month.slice(5, 7)) - 1;
 }
 
-export function monthName(month: MonthKey): string {
-  return MONTH_NAMES[monthIndex(month)];
+export function monthName(month: MonthKey, lang: Language = "hr"): string {
+  return (lang === "en" ? ENGLISH_MONTHS : MONTH_NAMES)[monthIndex(month)];
 }
 
-export function monthShortName(month: MonthKey): string {
-  return MONTH_SHORT_NAMES[monthIndex(month)];
+export function monthShortName(month: MonthKey, lang: Language = "hr"): string {
+  return lang === "en" ? ENGLISH_MONTHS[monthIndex(month)].slice(0, 3) : MONTH_SHORT_NAMES[monthIndex(month)];
 }
 
-// When a Cost is paid, in words: "svaki mjesec, listopad – prosinac", "jednom, rujan".
-export function describeRecurrence(r: Recurrence): string {
-  if (r.kind === "one-off") return `jednom, ${monthName(r.month)}`;
-  if (r.startMonth && r.endMonth) {
-    return `svaki mjesec, ${monthName(r.startMonth)} – ${monthName(r.endMonth)}`;
+// When a Cost is paid, in words: "svaki mjesec, listopad – prosinac",
+// "jednom, rujan"; in English "every month, October – December", "once, September".
+export function describeRecurrence(r: Recurrence, lang: Language = "hr"): string {
+  const en = lang === "en";
+  const name = (m: MonthKey) => monthName(m, lang);
+  const every = en ? "every month" : "svaki mjesec";
+  if (r.kind === "one-off") return `${en ? "once" : "jednom"}, ${name(r.month)}`;
+  if (r.startMonth && r.endMonth) return `${every}, ${name(r.startMonth)} – ${name(r.endMonth)}`;
+  if (r.startMonth) {
+    return en ? `${every}, from ${name(r.startMonth)}` : `${every}, od ${MONTH_NAMES_GENITIVE[monthIndex(r.startMonth)]}`;
   }
-  if (r.startMonth) return `svaki mjesec, od ${MONTH_NAMES_GENITIVE[monthIndex(r.startMonth)]}`;
-  if (r.endMonth) return `svaki mjesec, do ${MONTH_NAMES_GENITIVE[monthIndex(r.endMonth)]}`;
-  return "svaki mjesec";
+  if (r.endMonth) {
+    return en ? `${every}, until ${name(r.endMonth)}` : `${every}, do ${MONTH_NAMES_GENITIVE[monthIndex(r.endMonth)]}`;
+  }
+  return every;
 }
 
-export function formatMonth(month: MonthKey): string {
-  return `${monthName(month)} ${month.slice(0, 4)}.`;
+export function formatMonth(month: MonthKey, lang: Language = "hr"): string {
+  return lang === "en" ? `${monthName(month, lang)} ${month.slice(0, 4)}` : `${monthName(month)} ${month.slice(0, 4)}.`;
 }
 
-export function formatDate(date: IsoDate): string {
+// "2. 9. 2026." in Croatian, "2 Sep 2026" in English.
+export function formatDate(date: IsoDate, lang: Language = "hr"): string {
   const [year, month, day] = parse(date);
-  return `${day}. ${month}. ${year}.`;
+  return lang === "en" ? `${day} ${ENGLISH_MONTHS[month - 1].slice(0, 3)} ${year}` : `${day}. ${month}. ${year}.`;
 }

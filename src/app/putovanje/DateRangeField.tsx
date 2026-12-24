@@ -10,9 +10,8 @@ import {
   type DateRange,
   type IsoDate,
 } from "@/plan";
+import { useI18n } from "@/i18n/I18n";
 import styles from "./date-range.module.css";
-
-const WEEKDAYS = ["Pon", "Uto", "Sri", "Čet", "Pet", "Sub", "Ned"];
 
 function nights(range: DateRange) {
   if (!range.end) return 0;
@@ -33,6 +32,8 @@ export function DateRangeField({
   defaultStart?: IsoDate;
   defaultEnd?: IsoDate;
 }) {
+  const { lang, t } = useI18n();
+  const d = t.dates;
   const [range, setRange] = useState<DateRange | null>(
     defaultStart ? { start: defaultStart, end: defaultEnd ?? null } : null,
   );
@@ -42,14 +43,14 @@ export function DateRangeField({
   const complete = !!range?.end;
 
   const label = !range
-    ? "Odaberi datume"
+    ? d.choose
     : range.end
-      ? `${formatDate(range.start)} – ${formatDate(range.end)}`
-      : `${formatDate(range.start)} – odaberi povratak`;
+      ? `${formatDate(range.start, lang)} – ${formatDate(range.end, lang)}`
+      : `${formatDate(range.start, lang)} – ${d.chooseReturn}`;
 
   return (
     <div className={styles.field}>
-      <span className={styles.label}>Datumi</span>
+      <span className={styles.label}>{d.label}</span>
       <button
         type="button"
         className={complete ? styles.trigger : `${styles.trigger} ${styles.empty}`}
@@ -61,7 +62,7 @@ export function DateRangeField({
           <path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
         <span>{label}</span>
-        {complete && <small>{nights(range!)} {nights(range!) === 1 ? "noć" : "noći"}</small>}
+        {complete && <small>{d.nights(nights(range!))}</small>}
       </button>
 
       {/* What the form sends; the server checks the dates again. */}
@@ -75,26 +76,27 @@ export function DateRangeField({
               type="button"
               onClick={() => setMonth(addMonths(month, -1))}
               disabled={month <= min.slice(0, 7)}
-              aria-label="Prethodni mjesec"
+              aria-label={t.trips.previousMonth}
             >
               ‹
             </button>
             <b>
-              {monthName(month)} {month.slice(0, 4)}.
+              {monthName(month, lang)} {month.slice(0, 4)}
+              {t.month.yearSuffix}
             </b>
             <button
               type="button"
               onClick={() => setMonth(addMonths(month, 1))}
               disabled={month >= max.slice(0, 7)}
-              aria-label="Sljedeći mjesec"
+              aria-label={t.trips.nextMonth}
             >
               ›
             </button>
           </div>
           <div className={styles.grid}>
-            {WEEKDAYS.map((d, i) => (
+            {d.weekdays.map((day, i) => (
               <span key={i} className={styles.weekday} aria-hidden>
-                {d}
+                {day}
               </span>
             ))}
             {weeks.flatMap((week) =>
@@ -110,7 +112,7 @@ export function DateRangeField({
                     type="button"
                     disabled={disabled}
                     aria-pressed={isStart || isEnd}
-                    aria-label={formatDate(day.date)}
+                    aria-label={formatDate(day.date, lang)}
                     className={[
                       styles.day,
                       between ? styles.between : "",
@@ -127,14 +129,10 @@ export function DateRangeField({
           </div>
           <div className={styles.footer}>
             <span>
-              {!range
-                ? "Dodirni dan polaska"
-                : complete
-                  ? `${nights(range)} ${nights(range) === 1 ? "noć" : "noći"} · dodirni za novi odabir`
-                  : "Sad dodirni dan povratka"}
+              {!range ? d.tapStart : complete ? d.nights(nights(range)) + d.again : d.tapEnd}
             </span>
             <button type="button" className="btn" disabled={!complete} onClick={() => setOpen(false)}>
-              Gotovo
+              {d.done}
             </button>
           </div>
         </div>

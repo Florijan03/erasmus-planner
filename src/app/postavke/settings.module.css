@@ -63,3 +63,25 @@
   border-left: 4px solid var(--tile);
   background: var(--card);
 }
+
+/* Hrvatski / English: the chosen one is outlined in tile blue. */
+.languages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.languages button {
+  width: 100%;
+  min-height: 52px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.languages button[aria-checked="true"] {
+  border: 2px solid var(--tile);
+  color: var(--tile);
+}

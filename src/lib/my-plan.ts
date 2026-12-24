@@ -1,6 +1,7 @@
 import "server-only";
 import type { StayPlan } from "@/plan";
 import type { Student } from "./auth";
+import { dictionary } from "@/i18n/dictionary";
 import { listBinnedCategories, listCategories, type CategoryWithOwner } from "./categories";
 import { listCosts } from "./costs";
 import { getMyStay, type ErasmusStay } from "./stays";
@@ -18,8 +19,8 @@ export type MyPlan = {
 export async function loadMyPlan(student: Student): Promise<MyPlan | null> {
   const [stay, categories, binnedCategories] = await Promise.all([
     getMyStay(student.id),
-    listCategories(student.id),
-    listBinnedCategories(),
+    listCategories(student),
+    listBinnedCategories(student.language),
   ]);
   if (!stay) return null;
   const [costs, trips] = await Promise.all([listCosts(stay.id), listTrips(stay.id)]);
@@ -34,6 +35,6 @@ export async function loadMyPlan(student: Student): Promise<MyPlan | null> {
       costs,
     },
     categories,
-    categoryName: (id) => names.get(id) ?? "Ostalo",
+    categoryName: (id) => names.get(id) ?? dictionary(student.language).other,
   };
 }

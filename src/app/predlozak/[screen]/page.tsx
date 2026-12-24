@@ -18,7 +18,9 @@ import { CostsScreen } from "@/app/troskovi/screen";
 import { BACK_COSTS, BACK_HOME, BACK_TRIPS, Topbar } from "@/components/Topbar";
 import { buildReport, reportCsv } from "@/lib/report";
 import { stayMonths } from "@/plan";
-import { me, myPlan, stayCategories, tripCategories } from "../fixtures";
+import { dictionary } from "@/i18n/dictionary";
+import { I18nProvider } from "@/i18n/I18n";
+import { fixturesIn } from "../fixtures";
 
 const SCREENS = [
   "pregled",
@@ -39,20 +41,34 @@ const SCREENS = [
   "excel",
 ] as const;
 
-export default function PreviewPage({ params }: PageProps<"/predlozak/[screen]">) {
+// ?jezik=en shows the screen in English.
+export default function PreviewPage({ params, searchParams }: PageProps<"/predlozak/[screen]">) {
   if (process.env.NODE_ENV !== "development") notFound();
   return (
     <main className="page">
       <Suspense fallback={null}>
-        <Preview params={params} />
+        <Preview params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function Preview({ params }: Pick<PageProps<"/predlozak/[screen]">, "params">) {
+async function Preview({ params, searchParams }: PageProps<"/predlozak/[screen]">) {
   await connection(); // render per request, like the real (signed-in) screens
-  const { screen } = await params;
+  const [{ screen }, { jezik }] = await Promise.all([params, searchParams]);
+  const lang = jezik === "en" ? "en" : "hr";
+  const { me, myPlan, stayCategories, tripCategories } = fixturesIn(lang);
+  return <I18nProvider lang={lang}>{render(screen, me, myPlan, stayCategories, tripCategories)}</I18nProvider>;
+}
+
+function render(
+  screen: string,
+  me: ReturnType<typeof fixturesIn>["me"],
+  myPlan: ReturnType<typeof fixturesIn>["myPlan"],
+  stayCategories: ReturnType<typeof fixturesIn>["stayCategories"],
+  tripCategories: ReturnType<typeof fixturesIn>["tripCategories"],
+) {
+  const t = dictionary(me.language);
   const stayForForm = { ...myPlan.stay, months: stayMonths(myPlan.stay.arrivesOn, myPlan.stay.departsOn) };
   const sevilla = myPlan.plan.trips!.find((t) => t.id === "sevilla")!;
   const rent = myPlan.plan.costs[0];
@@ -74,7 +90,7 @@ async function Preview({ params }: Pick<PageProps<"/predlozak/[screen]">, "param
       return (
         <>
           <Topbar student={me} back={BACK_HOME} />
-          <h1 className="title page-title">Novi trošak</h1>
+          <h1 className="title page-title">{t.costForm.newTitle}</h1>
           <CostForm stay={stayForForm} categories={stayCategories} students={myPlan.stay.students} viewerId={me.id} />
         </>
       );
@@ -82,7 +98,7 @@ async function Preview({ params }: Pick<PageProps<"/predlozak/[screen]">, "param
       return (
         <>
           <Topbar student={me} back={BACK_COSTS} />
-          <h1 className="title page-title">Uredi trošak</h1>
+          <h1 className="title page-title">{t.costForm.editTitle}</h1>
           <CostForm stay={stayForForm} categories={stayCategories} students={myPlan.stay.students} viewerId={me.id} cost={rent} />
         </>
       );
@@ -90,7 +106,7 @@ async function Preview({ params }: Pick<PageProps<"/predlozak/[screen]">, "param
       return (
         <>
           <Topbar student={me} back={{ href: "/putovanje/sevilla", label: sevilla.name }} />
-          <h1 className="title page-title">Trošak: Sevilla</h1>
+          <h1 className="title page-title">{t.costForm.tripTitle(sevilla.name)}</h1>
           <CostForm stay={stayForForm} categories={tripCategories} students={myPlan.stay.students} viewerId={me.id} trip={sevilla} />
         </>
       );
@@ -108,7 +124,7 @@ async function Preview({ params }: Pick<PageProps<"/predlozak/[screen]">, "param
       return (
         <>
           <Topbar student={me} back={BACK_HOME} />
-          <h1 className="title page-title">Kopija troška</h1>
+          <h1 className="title page-title">{t.costForm.copyTitle}</h1>
           <CostForm stay={stayForForm} categories={stayCategories} students={myPlan.stay.students} viewerId={me.id} copyOf={rent} />
         </>
       );
@@ -116,8 +132,8 @@ async function Preview({ params }: Pick<PageProps<"/predlozak/[screen]">, "param
       return (
         <>
           <Topbar student={me} back={BACK_TRIPS} />
-          <h1 className="title page-title">Novo putovanje</h1>
-          <TripForm action={createTrip} stay={myPlan.stay} viewerId={me.id} submitLabel="Napravi putovanje" />
+          <h1 className="title page-title">{t.trip.newTitle}</h1>
+          <TripForm action={createTrip} stay={myPlan.stay} viewerId={me.id} lang={me.language} submitLabel={t.trip.create} />
         </>
       );
     default:

@@ -173,7 +173,7 @@
 }
 
 .categoryEdit summary::after {
-  content: "Uredi";
+  content: attr(data-edit);
   float: right;
   color: var(--tile);
   font-weight: 600;

@@ -4,12 +4,11 @@ import { listCategories } from "@/lib/categories";
 import { getMyStay } from "@/lib/stays";
 import { CategoriesScreen } from "./screen";
 
-export const metadata = { title: "Kategorije · Erasmus planer" };
 
 export default function CategoriesPage({ searchParams }: PageProps<"/kategorije">) {
   return (
     <main className="page">
-      <Suspense fallback={<p className="skeleton">Učitavam kategorije…</p>}>
+      <Suspense fallback={<p className="skeleton">…</p>}>
         <Categories searchParams={searchParams} />
       </Suspense>
     </main>
@@ -20,7 +19,7 @@ async function Categories({ searchParams }: Pick<PageProps<"/kategorije">, "sear
   const student = await getCurrentStudent();
   const [{ greska, obavijest }, categories, stay] = await Promise.all([
     searchParams,
-    listCategories(student.id),
+    listCategories(student),
     getMyStay(student.id),
   ]);
   return (

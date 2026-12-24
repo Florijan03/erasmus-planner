@@ -1,16 +1,19 @@
 import { studentName } from "@/components/names";
 import { BACK_HOME, Topbar } from "@/components/Topbar";
 import { ThemeChoice } from "@/components/ThemeChoice";
+import { dictionary } from "@/i18n/dictionary";
+import { I18nProvider } from "@/i18n/I18n";
 import type { Student } from "@/lib/auth";
-import { saveName } from "./actions";
+import { saveLanguage, saveName } from "./actions";
 import styles from "./settings.module.css";
 
-const ERRORS: Record<string, string> = {
-  predugo: "Ime može imati najviše 40 znakova.",
-  spremanje: "Spremanje nije uspjelo. Pokušaj ponovno.",
-};
+// The languages by their own names, so each is recognisable in either.
+const LANGUAGE_NAMES = [
+  ["hr", "Hrvatski"],
+  ["en", "English"],
+] as const;
 
-// Settings: the Student's profile and the look of the app.
+// Settings: the Student's profile, language and the look of the app.
 export function SettingsScreen({
   student,
   greska,
@@ -20,18 +23,20 @@ export function SettingsScreen({
   greska?: string;
   spremljeno?: string;
 }) {
-  const error = greska ? ERRORS[greska] : undefined;
+  const t = dictionary(student.language);
+  const s = t.settings;
+  const error = greska ? s.errors[greska] : undefined;
 
   return (
-    <>
+    <I18nProvider lang={student.language}>
       <Topbar student={student} back={BACK_HOME} />
-      <h1 className="title page-title">Postavke</h1>
+      <h1 className="title page-title">{s.title}</h1>
 
       <section className={styles.section}>
-        <h2>Profil</h2>
+        <h2>{s.profile}</h2>
         <form action={saveName} className={styles.profile}>
           <label className={styles.field}>
-            <span>Ime</span>
+            <span>{s.name}</span>
             <input
               name="name"
               defaultValue={student.chosenName ?? ""}
@@ -39,12 +44,12 @@ export function SettingsScreen({
               maxLength={40}
               autoComplete="nickname"
             />
-            <small>Ovako te vide drugi studenti. Ako ostaviš prazno, piše „{studentName(student.email)}”.</small>
+            <small>{s.nameHint(studentName(student.email))}</small>
           </label>
           <div className={styles.field}>
-            <span>E-mail</span>
+            <span>{s.email}</span>
             <p className={styles.email}>{student.email}</p>
-            <small>Ovim e-mailom se prijavljuješ; ne može se promijeniti.</small>
+            <small>{s.emailHint}</small>
           </div>
           {error && (
             <p className={styles.error} role="alert">
@@ -53,20 +58,35 @@ export function SettingsScreen({
           )}
           {spremljeno === "ime" && !error && (
             <p className={styles.saved} role="status">
-              Ime je spremljeno.
+              {s.nameSaved}
             </p>
           )}
           <button type="submit" className="btn">
-            Spremi
+            {t.save}
           </button>
         </form>
       </section>
 
       <section className={styles.section}>
-        <h2>Tema</h2>
-        <p className={styles.hint}>Vrijedi samo na ovom uređaju.</p>
+        <h2>{s.language}</h2>
+        <p className={styles.hint}>{s.languageHint}</p>
+        <div className={styles.languages} role="radiogroup" aria-label={s.language}>
+          {LANGUAGE_NAMES.map(([value, name]) => (
+            <form key={value} action={saveLanguage}>
+              <input type="hidden" name="language" value={value} />
+              <button type="submit" role="radio" aria-checked={student.language === value} lang={value}>
+                {name}
+              </button>
+            </form>
+          ))}
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <h2>{t.theme.label}</h2>
+        <p className={styles.hint}>{s.themeHint}</p>
         <ThemeChoice />
       </section>
-    </>
+    </I18nProvider>
   );
 }

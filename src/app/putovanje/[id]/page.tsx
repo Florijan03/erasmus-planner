@@ -6,12 +6,11 @@ import { loadMyPlan } from "@/lib/my-plan";
 import { liveTrips } from "@/plan";
 import { TripScreen } from "./screen";
 
-export const metadata = { title: "Putovanje · Erasmus planer" };
 
 export default function TripPage({ params, searchParams }: PageProps<"/putovanje/[id]">) {
   return (
     <main className="page">
-      <Suspense fallback={<p className="skeleton">Učitavam putovanje…</p>}>
+      <Suspense fallback={<p className="skeleton">…</p>}>
         <Trip params={params} searchParams={searchParams} />
       </Suspense>
     </main>
@@ -23,7 +22,7 @@ async function Trip({ params, searchParams }: PageProps<"/putovanje/[id]">) {
   const student = await getCurrentStudent();
   const [mine, tripCategories] = await Promise.all([
     loadMyPlan(student),
-    listCategories(student.id, "trip"),
+    listCategories(student, "trip"),
   ]);
   if (!mine) redirect("/");
   if (!liveTrips(mine.plan).some((t) => t.id === id)) notFound();

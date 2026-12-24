@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { dictionary } from "@/i18n/dictionary";
+import { isLanguage } from "@/plan";
 
 // Registers the service worker (public/sw.js) that keeps the last loaded
 // screens for opening the app without internet, and says so when offline.
@@ -15,9 +17,11 @@ export function OfflineSupport() {
   }, []);
 
   if (online) return null;
+  // Only shown in the browser; the screen sets <html lang> to the Student's language.
+  const lang = document.documentElement.lang;
   return (
     <p className="offline-notice" role="status">
-      Bez interneta: vidiš zadnje učitano stanje. Promjene se ne mogu spremiti dok se ne spojiš.
+      {dictionary(isLanguage(lang) ? lang : "hr").offline}
     </p>
   );
 }

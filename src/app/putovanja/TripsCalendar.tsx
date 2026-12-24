@@ -11,11 +11,10 @@ import {
   type IsoDate,
   type MonthKey,
 } from "@/plan";
+import { useI18n } from "@/i18n/I18n";
 import styles from "./calendar.module.css";
 
 export type CalendarTrip = { id: string; name: string; startsOn: IsoDate; endsOn: IsoDate; myTotal: number };
-
-const WEEKDAYS = ["Pon", "Uto", "Sri", "Čet", "Pet", "Sub", "Ned"];
 
 // The Trips page: the list, or a month calendar with every Trip drawn across
 // its days. The list is rendered on the server and passed in.
@@ -32,15 +31,16 @@ export function TripsView({
   lastMonth: MonthKey;
   initialMonth: MonthKey;
 }) {
+  const { t } = useI18n();
   const [view, setView] = useState<"list" | "calendar">("list");
 
   return (
     <>
-      <div className={styles.switch} role="tablist" aria-label="Prikaz">
+      <div className={styles.switch} role="tablist" aria-label={t.trips.view}>
         {(
           [
-            ["list", "Popis"],
-            ["calendar", "Kalendar"],
+            ["list", t.trips.list],
+            ["calendar", t.trips.calendar],
           ] as const
         ).map(([value, label]) => (
           <button
@@ -74,37 +74,38 @@ function TripsCalendar({
   lastMonth: MonthKey;
   initialMonth: MonthKey;
 }) {
+  const { lang, t } = useI18n();
   const [month, setMonth] = useState(initialMonth);
   const weeks = calendarMonth(month, trips);
-  const byId = new Map(trips.map((t) => [t.id, t]));
-  const thisMonth = trips.filter((t) => t.startsOn.slice(0, 7) <= month && t.endsOn.slice(0, 7) >= month);
+  const byId = new Map(trips.map((trip) => [trip.id, trip]));
+  const thisMonth = trips.filter((trip) => trip.startsOn.slice(0, 7) <= month && trip.endsOn.slice(0, 7) >= month);
 
   return (
-    <section className={styles.calendar} aria-label="Kalendar putovanja">
+    <section className={styles.calendar} aria-label={t.trips.calendarLabel}>
       <div className={styles.nav}>
         <button
           type="button"
           onClick={() => setMonth(addMonths(month, -1))}
           disabled={month <= firstMonth}
-          aria-label="Prethodni mjesec"
+          aria-label={t.trips.previousMonth}
         >
           ‹
         </button>
         <h2>
-          {monthName(month)} <small>{month.slice(0, 4)}.</small>
+          {monthName(month, lang)} <small>{month.slice(0, 4)}{t.month.yearSuffix}</small>
         </h2>
         <button
           type="button"
           onClick={() => setMonth(addMonths(month, 1))}
           disabled={month >= lastMonth}
-          aria-label="Sljedeći mjesec"
+          aria-label={t.trips.nextMonth}
         >
           ›
         </button>
       </div>
 
       <div className={styles.weekdays} aria-hidden>
-        {WEEKDAYS.map((d) => (
+        {t.trips.weekdays.map((d) => (
           <span key={d}>{d}</span>
         ))}
       </div>
@@ -142,19 +143,19 @@ function TripsCalendar({
       ))}
 
       {thisMonth.length === 0 ? (
-        <p className={styles.none}>U ovom mjesecu nema putovanja.</p>
+        <p className={styles.none}>{t.trips.noneThisMonth}</p>
       ) : (
         <ul className={styles.list}>
-          {thisMonth.map((t) => (
-            <li key={t.id}>
-              <Link href={`/putovanje/${t.id}`}>
+          {thisMonth.map((trip) => (
+            <li key={trip.id}>
+              <Link href={`/putovanje/${trip.id}`}>
                 <span>
-                  <b>{t.name}</b>
+                  <b>{trip.name}</b>
                   <small>
-                    {formatDate(t.startsOn)} – {formatDate(t.endsOn)}
+                    {formatDate(trip.startsOn, lang)} – {formatDate(trip.endsOn, lang)}
                   </small>
                 </span>
-                <span className="num">{formatMoney(t.myTotal)}</span>
+                <span className="num">{formatMoney(trip.myTotal, lang)}</span>
               </Link>
             </li>
           ))}

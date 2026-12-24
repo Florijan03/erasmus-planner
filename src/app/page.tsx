@@ -6,7 +6,7 @@ import { OverviewScreen } from "./screen";
 export default function OverviewPage() {
   return (
     <main className="page">
-      <Suspense fallback={<p className="skeleton">Učitavam tvoj plan…</p>}>
+      <Suspense fallback={<p className="skeleton">…</p>}>
         <Overview />
       </Suspense>
     </main>

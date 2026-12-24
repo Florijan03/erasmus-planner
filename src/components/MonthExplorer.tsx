@@ -13,6 +13,7 @@ import {
   type MonthKey,
   type StayPlan,
 } from "@/plan";
+import { useI18n } from "@/i18n/I18n";
 import { Orange } from "./Orange";
 import styles from "./MonthExplorer.module.css";
 
@@ -27,12 +28,13 @@ type Props = {
 // under it. No month is chosen at first; tapping one makes it the big orange
 // and shows its Costs by Category right below, and tapping it again closes it.
 export function MonthExplorer({ plan, viewerId, months, categoryNames }: Props) {
+  const { lang, t } = useI18n();
   const [selected, setSelected] = useState<MonthKey | null>(null);
   const view = selected ? monthView(plan, viewerId, selected) : null;
 
   return (
     <>
-      <div className={styles.grove} role="group" aria-label="Mjeseci">
+      <div className={styles.grove} role="group" aria-label={t.month.group}>
         {months.map(({ month, total }) => {
           const on = month === selected;
           // Only the chosen month is big; the others are all the same size.
@@ -46,33 +48,33 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames }: Props) 
               onClick={() => setSelected(on ? null : month)}
             >
               <Orange size={size} leaf={on} dim={!!selected && !on} />
-              <b>{monthShortName(month)}</b>
-              <small className="num">{formatWholeEuros(total)}</small>
+              <b>{monthShortName(month, lang)}</b>
+              <small className="num">{formatWholeEuros(total, lang)}</small>
             </button>
           );
         })}
       </div>
 
       {!view || !selected ? (
-        <p className={styles.pick}>Dodirni naranču da vidiš troškove tog mjeseca.</p>
+        <p className={styles.pick}>{t.month.pick}</p>
       ) : (
         <section aria-live="polite">
           <div className={styles.heading}>
             <h2>
-              {monthName(selected)} <small>{selected.slice(0, 4)}.</small>
+              {monthName(selected, lang)} <small>{selected.slice(0, 4)}{t.month.yearSuffix}</small>
             </h2>
-            <b className="num">{formatMoney(view.total)}</b>
+            <b className="num">{formatMoney(view.total, lang)}</b>
           </div>
 
           {view.categories.length === 0 && view.trips.length === 0 ? (
-            <p className={styles.hint}>Ovaj mjesec još nema troškova.</p>
+            <p className={styles.hint}>{t.month.empty}</p>
           ) : (
             view.categories.map((category) => (
               <details key={category.categoryId} className={styles.category}>
                 <summary>
                   <span className={styles.row}>
-                    <span>{categoryNames[category.categoryId] ?? "Ostalo"}</span>
-                    <b className="num">{formatMoney(category.total)}</b>
+                    <span>{categoryNames[category.categoryId] ?? t.other}</span>
+                    <b className="num">{formatMoney(category.total, lang)}</b>
                   </span>
                   <span className={styles.bar}>
                     <i style={{ width: `${(category.total / view.total) * 100}%` }} />
@@ -85,11 +87,11 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames }: Props) 
                         <span>
                           {line.cost.name}
                           <small>
-                            {describeRecurrence(line.cost.recurrence)}
-                            {line.cost.sharing === "shared" && " · tvoj udio"}
+                            {describeRecurrence(line.cost.recurrence, lang)}
+                            {line.cost.sharing === "shared" && t.month.yourShare}
                           </small>
                         </span>
-                        <span className="num">{formatMoney(line.myAmount)}</span>
+                        <span className="num">{formatMoney(line.myAmount, lang)}</span>
                       </Link>
                     </li>
                   ))}
@@ -100,13 +102,13 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames }: Props) 
 
           {view.trips.length > 0 && (
             <>
-              <h3 className={styles.tripsTitle}>Putovanja</h3>
+              <h3 className={styles.tripsTitle}>{t.month.trips}</h3>
               {view.trips.map(({ trip, total }) => (
                 <Link key={trip.id} href={`/putovanje/${trip.id}`} className="trip-card">
                   <span>
                     <b>{trip.name}</b>
                   </span>
-                  <span className="num">{formatMoney(total)}</span>
+                  <span className="num">{formatMoney(total, lang)}</span>
                 </Link>
               ))}
             </>

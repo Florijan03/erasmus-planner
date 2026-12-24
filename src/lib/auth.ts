@@ -2,6 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { studentName } from "@/components/names";
+import { isLanguage, type Language } from "@/plan";
 import { createClient } from "./supabase/server";
 
 export type Student = {
@@ -9,6 +10,7 @@ export type Student = {
   email: string;
   name: string; // as shown to others
   chosenName: string | null; // the name set in Postavke, if any
+  language: Language; // the app's language for this Student
   isAdmin: boolean;
 };
 
@@ -22,7 +24,7 @@ export const getCurrentStudent = cache(async (): Promise<Student> => {
 
   const { data: student } = await supabase
     .from("students")
-    .select("id, email, display_name, is_admin")
+    .select("id, email, display_name, language, is_admin")
     .eq("id", userId)
     .maybeSingle();
   if (!student) redirect("/prijava?greska=nije-pozvan");
@@ -32,6 +34,7 @@ export const getCurrentStudent = cache(async (): Promise<Student> => {
     email: student.email,
     name: studentName(student.email, student.display_name),
     chosenName: student.display_name,
+    language: isLanguage(student.language) ? student.language : "hr",
     isAdmin: student.is_admin,
   };
 });

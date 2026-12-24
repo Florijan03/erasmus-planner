@@ -17,7 +17,7 @@ const dmSerifDisplay = DM_Serif_Display({
 
 export const metadata: Metadata = {
   title: "Erasmus planer",
-  description: "Planiraj troškove svog Erasmus boravka.",
+  description: "Planiraj troškove svog Erasmus boravka · Plan the costs of your Erasmus stay.",
   appleWebApp: {
     capable: true,
     title: "Erasmus",

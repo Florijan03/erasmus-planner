@@ -3,15 +3,10 @@ import type { Student } from "@/lib/auth";
 import type { CategoryWithOwner } from "@/lib/categories";
 import type { ErasmusStay } from "@/lib/stays";
 import { canDeleteCategory, canRenameCategory } from "@/plan";
+import { dictionary } from "@/i18n/dictionary";
+import { I18nProvider } from "@/i18n/I18n";
 import { createCategory, deleteCategory, renameCategory, updateSharing } from "./actions";
 import styles from "./categories.module.css";
-
-const ERRORS: Record<string, string> = {
-  naziv: "Upiši naziv kategorije.",
-  dijeljenje: "Dijeljenje nije uspjelo. Možeš dijeliti samo sa studentima iz svog boravka.",
-  spremanje: "Spremanje nije uspjelo. Pokušaj ponovno.",
-  brisanje: "Brisanje nije uspjelo. Pokušaj ponovno.",
-};
 
 type Fellow = { id: string; name: string };
 
@@ -29,17 +24,19 @@ export function CategoriesScreen({
   greska?: string;
   obavijest?: string;
 }) {
-  const error = greska ? ERRORS[greska] : undefined;
+  const t = dictionary(student.language);
+  const c = t.categories;
+  const error = greska ? c.errors[greska] : undefined;
   const fellows = (stay?.students ?? []).filter((s) => s.id !== student.id);
 
-  const builtIn = categories.filter((c) => c.kind === "built-in");
-  const mine = categories.filter((c) => c.kind !== "built-in" && c.ownerId === student.id);
-  const sharedWithMe = categories.filter((c) => c.kind === "shared" && c.ownerId !== student.id);
+  const builtIn = categories.filter((cat) => cat.kind === "built-in");
+  const mine = categories.filter((cat) => cat.kind !== "built-in" && cat.ownerId === student.id);
+  const sharedWithMe = categories.filter((cat) => cat.kind === "shared" && cat.ownerId !== student.id);
 
   return (
-    <>
+    <I18nProvider lang={student.language}>
       <Topbar student={student} back={BACK_HOME} />
-      <h1 className="title page-title">Kategorije</h1>
+      <h1 className="title page-title">{c.title}</h1>
       {error && (
         <p className={styles.error} role="alert">
           {error}
@@ -47,16 +44,16 @@ export function CategoriesScreen({
       )}
       {obavijest === "u-kosu" && (
         <p className={styles.notice} role="status">
-          Kategorija i njezini troškovi su u Košu. Odande ih možeš vratiti.
+          {c.inBin}
         </p>
       )}
 
       <section className={styles.section}>
-        <h2>Moje kategorije</h2>
+        <h2>{c.mine}</h2>
         <p className={styles.hint}>
-          Osobnu kategoriju vidiš samo ti. Zajedničku vide i studenti s kojima je podijeliš.
+          {c.mineHint}
         </p>
-        {mine.length === 0 && <p className={styles.hint}>Još nemaš svojih kategorija.</p>}
+        {mine.length === 0 && <p className={styles.hint}>{c.noneMine}</p>}
         <ul className={styles.list}>
           {mine.map((category) => (
             <MyCategory key={category.id} category={category} student={student} fellows={fellows} />
@@ -64,12 +61,12 @@ export function CategoriesScreen({
         </ul>
 
         <details className={styles.new}>
-          <summary>+ Nova kategorija</summary>
+          <summary>{c.new}</summary>
           <form action={createCategory} className={styles.form}>
-            <input name="name" placeholder="npr. Teretana" aria-label="Naziv" required autoComplete="off" />
+            <input name="name" placeholder={c.namePlaceholder} aria-label={c.name} required autoComplete="off" />
             {fellows.length > 0 && (
               <fieldset className={styles.share}>
-                <legend>Podijeli s (nije obavezno)</legend>
+                <legend>{c.shareWithOptional}</legend>
                 {fellows.map((f) => (
                   <label key={f.id}>
                     <input type="checkbox" name="participantIds" value={f.id} />
@@ -79,7 +76,7 @@ export function CategoriesScreen({
               </fieldset>
             )}
             <button type="submit" className="btn">
-              Napravi kategoriju
+              {c.create}
             </button>
           </form>
         </details>
@@ -87,13 +84,13 @@ export function CategoriesScreen({
 
       {sharedWithMe.length > 0 && (
         <section className={styles.section}>
-          <h2>Podijeljene sa mnom</h2>
+          <h2>{c.sharedWithMe}</h2>
           <ul className={styles.list}>
-            {sharedWithMe.map((c) => (
-              <li key={c.id} className={styles.item}>
+            {sharedWithMe.map((cat) => (
+              <li key={cat.id} className={styles.item}>
                 <span className={styles.name}>
-                  {c.name}
-                  <small>od {c.ownerName ?? "drugog studenta"}</small>
+                  {cat.name}
+                  <small>{t.categories.from(cat.ownerName ?? t.categories.otherStudent)}</small>
                 </span>
               </li>
             ))}
@@ -102,14 +99,13 @@ export function CategoriesScreen({
       )}
 
       <section className={styles.section}>
-        <h2>Ugrađene</h2>
+        <h2>{c.builtIn}</h2>
         <p className={styles.hint}>
-          Vide ih svi studenti
-          {student.isAdmin ? "; mijenjaš ih na admin stranici." : ", a uređuje ih administrator."}
+          {student.isAdmin ? c.builtInHintAdmin : c.builtInHint}
         </p>
-        <p className={styles.builtIn}>{builtIn.map((c) => c.name).join(" · ")}</p>
+        <p className={styles.builtIn}>{builtIn.map((cat) => cat.name).join(" · ")}</p>
       </section>
-    </>
+    </I18nProvider>
   );
 }
 
@@ -122,11 +118,10 @@ function MyCategory({
   student: Student;
   fellows: Fellow[];
 }) {
+  const c = dictionary(student.language).categories;
   const sharedWith = fellows.filter((f) => category.participantIds.includes(f.id));
   const label =
-    category.kind === "shared"
-      ? `zajednička · s ${sharedWith.map((f) => f.name).join(", ") || "nikim iz boravka"}`
-      : "osobna";
+    category.kind === "shared" ? c.shared(sharedWith.map((f) => f.name).join(", ") || c.nobody) : c.personal;
 
   return (
     <li className={styles.item}>
@@ -136,14 +131,14 @@ function MyCategory({
             {category.name}
             <small>{label}</small>
           </span>
-          <span className={styles.edit}>Uredi</span>
+          <span className={styles.edit}>{c.edit}</span>
         </summary>
         {canRenameCategory(category, student) && (
           <form action={renameCategory} className={styles.inline}>
             <input type="hidden" name="categoryId" value={category.id} />
-            <input name="name" defaultValue={category.name} aria-label="Novi naziv" required />
+            <input name="name" defaultValue={category.name} aria-label={c.newName} required />
             <button type="submit" className="btn">
-              Preimenuj
+              {c.rename}
             </button>
           </form>
         )}
@@ -151,7 +146,7 @@ function MyCategory({
           <form action={updateSharing} className={styles.form}>
             <input type="hidden" name="categoryId" value={category.id} />
             <fieldset className={styles.share}>
-              <legend>Podijeli s (bez kvačice ostaje osobna)</legend>
+              <legend>{c.shareWith}</legend>
               {fellows.map((f) => (
                 <label key={f.id}>
                   <input
@@ -165,16 +160,16 @@ function MyCategory({
               ))}
             </fieldset>
             <button type="submit" className="btn">
-              Spremi dijeljenje
+              {c.saveSharing}
             </button>
           </form>
         )}
         {canDeleteCategory(category, student) && (
           <form action={deleteCategory} className={styles.deleteForm}>
             <input type="hidden" name="categoryId" value={category.id} />
-            <span>Kategorija i svi troškovi u njoj idu u Koš{category.kind === "shared" ? ", i troškovi drugih sudionika" : ""}.</span>
+            <span>{c.deleteHint(category.kind === "shared")}</span>
             <button type="submit" className={styles.danger}>
-              Obriši kategoriju
+              {c.delete}
             </button>
           </form>
         )}

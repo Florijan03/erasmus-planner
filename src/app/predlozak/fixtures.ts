@@ -3,13 +3,15 @@
 import type { Student } from "@/lib/auth";
 import type { CategoryWithOwner } from "@/lib/categories";
 import type { MyPlan } from "@/lib/my-plan";
-import type { Cost, Trip } from "@/plan";
+import { builtInCategoryName } from "@/i18n/builtInCategories";
+import type { Cost, Language, Trip } from "@/plan";
 
 export const me: Student = {
   id: "u-ana",
   email: "ana.horvat@gmail.com",
   name: "Ana",
   chosenName: "Ana",
+  language: "hr",
   isAdmin: true,
 };
 const friend = { id: "u-marko", email: "marko.kovac@gmail.com", name: "marko.kovac" };
@@ -103,3 +105,24 @@ export const myPlan: MyPlan = {
   categories: stayCategories,
   categoryName: (id) => names.get(id) ?? "Ostalo",
 };
+
+// The same made-up data for a Student using the app in `lang`, with the
+// Built-in Category names as the app would show them.
+export function fixturesIn(lang: Language) {
+  const translate = (list: CategoryWithOwner[]) =>
+    list.map((c) => (c.kind === "built-in" ? { ...c, name: builtInCategoryName(c.name, lang) } : c));
+  const stay = translate(stayCategories);
+  const trip = translate(tripCategories);
+  const translatedNames = new Map([...stay, ...trip].map((c) => [c.id, c.name]));
+  return {
+    me: { ...me, language: lang },
+    myPlan: {
+      ...myPlan,
+      plan: { ...myPlan.plan, categories: stay },
+      categories: stay,
+      categoryName: (id: string) => translatedNames.get(id) ?? (lang === "en" ? "Other" : "Ostalo"),
+    } satisfies MyPlan,
+    stayCategories: stay,
+    tripCategories: trip,
+  };
+}

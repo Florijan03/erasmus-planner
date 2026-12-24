@@ -5,12 +5,22 @@ import { MonthExplorer } from "@/components/MonthExplorer";
 import type { Student } from "@/lib/auth";
 import type { MyPlan } from "@/lib/my-plan";
 import type { ErasmusStay } from "@/lib/stays";
+import { I18nProvider } from "@/i18n/I18n";
+import { dictionary } from "@/i18n/dictionary";
 import { formatDate, formatWholeEuros, overview } from "@/plan";
 
 // The overview: the stay's total in a big orange, the months as a row of
 // oranges, and the chosen month's Costs below.
 export function OverviewScreen({ student, mine }: { student: Student; mine: MyPlan | null }) {
-  if (!mine) return <NoStay student={student} />;
+  const lang = student.language;
+  const t = dictionary(lang);
+  if (!mine) {
+    return (
+      <I18nProvider lang={lang}>
+        <NoStay student={student} />
+      </I18nProvider>
+    );
+  }
 
   const { stay, categories } = mine;
   const plan = overview(mine.plan, student.id);
@@ -20,37 +30,34 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
   );
 
   return (
-    <>
-      <Topbar student={student} label={`Erasmus boravak · ${academicYear(stay)}`} />
+    <I18nProvider lang={lang}>
+      <Topbar student={student} label={t.overview.stayYear(academicYear(stay))} />
 
       <div className="hero">
         <div className="hero-text">
           <h1 className="title">{stay.city}</h1>
           <p>
-            {formatDate(stay.arrivesOn)} – {formatDate(stay.departsOn)}
+            {formatDate(stay.arrivesOn, lang)} – {formatDate(stay.departsOn, lang)}
             <br />
-            {plan.months.length} {plural(plan.months.length, "mjesec", "mjeseca", "mjeseci")}
+            {t.overview.months(plan.months.length)}
           </p>
           <p className="average">
-            na mjesec prosječno
-            <b className="num">{formatWholeEuros(plan.averagePerMonth)}</b>
+            {t.overview.average}
+            <b className="num">{formatWholeEuros(plan.averagePerMonth, lang)}</b>
           </p>
         </div>
         <div className="fruit">
           <Orange size={150} leaf />
           <div className="fruit-label">
-            <small>trebaš</small>
-            <b className="num">{formatWholeEuros(plan.total)}</b>
+            <small>{t.overview.youNeed}</small>
+            <b className="num">{formatWholeEuros(plan.total, lang)}</b>
           </div>
         </div>
       </div>
 
       {plan.outsideStay.length > 0 && (
         <Link href={outsideOnTripsOnly ? "/putovanja" : "/troskovi"} className="outside-notice">
-          {plan.outsideStay.length === 1
-            ? "Jedan trošak je izvan boravka i ne ulazi"
-            : `${plan.outsideStay.length} ${plural(plan.outsideStay.length, "trošak", "troška", "troškova")} izvan boravka ne ulaze`}{" "}
-          u zbroj. Uredi ili obriši →
+          {t.overview.outside(plan.outsideStay.length)}
         </Link>
       )}
 
@@ -61,38 +68,43 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
         categoryNames={Object.fromEntries(categories.map((c) => [c.id, c.name]))}
       />
 
-      <Link href="/trosak/novi" className="add-cost" aria-label="Dodaj trošak">
+      <Link href="/trosak/novi" className="add-cost" aria-label={t.overview.addCost}>
         +
       </Link>
-    </>
+    </I18nProvider>
   );
 }
 
 function NoStay({ student }: { student: Student }) {
+  const lang = student.language;
+  const t = dictionary(lang);
+  const [before, link, after] = t.overview.noStayAdmin;
   return (
     <>
       <Topbar student={student} />
       <div className="hero">
         <div className="hero-text">
-          <h1 className="title">Tvoj plan</h1>
+          <h1 className="title">{t.overview.yourPlan}</h1>
         </div>
         <div className="fruit">
           <Orange size={150} leaf />
           <div className="fruit-label">
-            <small>trebaš</small>
-            <b className="num">{formatWholeEuros(0)}</b>
+            <small>{t.overview.youNeed}</small>
+            <b className="num">{formatWholeEuros(0, lang)}</b>
           </div>
         </div>
       </div>
       <section className="empty">
-        <h2>Nema Erasmus boravka</h2>
+        <h2>{t.overview.noStay}</h2>
         <p>
           {student.isAdmin ? (
             <>
-              Napravi Erasmus boravak i dodaj studente na <Link href="/admin">admin stranici</Link>.
+              {before}
+              <Link href="/admin">{link}</Link>
+              {after}
             </>
           ) : (
-            "Administrator te još nije dodao u Erasmus boravak."
+            t.overview.noStayStudent
           )}
         </p>
       </section>
@@ -104,10 +116,4 @@ function academicYear(stay: ErasmusStay) {
   const from = stay.arrivesOn.slice(0, 4);
   const to = stay.departsOn.slice(0, 4);
   return from === to ? from : `${from}/${to.slice(2)}`;
-}
-
-function plural(n: number, one: string, few: string, many: string) {
-  if (n % 10 === 1 && n % 100 !== 11) return one;
-  if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) return few;
-  return many;
 }

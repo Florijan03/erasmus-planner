@@ -1,15 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { useI18n } from "@/i18n/I18n";
 import styles from "./bin.module.css";
 
 // Deleting for good can't be undone, so it asks once more.
 export function ConfirmPurge({ action, kind, id }: { action: (form: FormData) => Promise<void>; kind: "cost" | "trip" | "category"; id: string }) {
+  const { t } = useI18n();
   const [asking, setAsking] = useState(false);
   if (!asking) {
     return (
       <button type="button" className={styles.purge} onClick={() => setAsking(true)}>
-        Obriši zauvijek
+        {t.bin.purge}
       </button>
     );
   }
@@ -17,12 +19,12 @@ export function ConfirmPurge({ action, kind, id }: { action: (form: FormData) =>
     <form action={action} className={styles.confirm}>
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="id" value={id} />
-      <span>Ovo se ne može vratiti.</span>
+      <span>{t.bin.cannotUndo}</span>
       <button type="submit" className={styles.purge}>
-        Da, obriši
+        {t.bin.purgeYes}
       </button>
       <button type="button" onClick={() => setAsking(false)}>
-        Odustani
+        {t.cancel}
       </button>
     </form>
   );

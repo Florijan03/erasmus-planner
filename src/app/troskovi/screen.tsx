@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { BACK_HOME, Topbar } from "@/components/Topbar";
+import { dictionary } from "@/i18n/dictionary";
+import { I18nProvider } from "@/i18n/I18n";
 import type { Student } from "@/lib/auth";
 import type { MyPlan } from "@/lib/my-plan";
 import { formatMoney, overview } from "@/plan";
@@ -8,16 +10,18 @@ import styles from "./costs.module.css";
 
 // My Costs of the Erasmus Stay, grouped by Category, with search and filters.
 export function CostsScreen({ student, mine }: { student: Student; mine: MyPlan }) {
+  const lang = student.language;
+  const t = dictionary(lang);
   // Trip Costs are listed on their Trip, not here.
   const plan = overview({ ...mine.plan, costs: mine.plan.costs.filter((c) => !c.tripId) }, student.id);
 
   return (
-    <>
+    <I18nProvider lang={lang}>
       <Topbar student={student} back={BACK_HOME} />
-      <h1 className="title page-title">Moji troškovi</h1>
+      <h1 className="title page-title">{t.costs.title}</h1>
       <p className={styles.summary}>
-        {plan.costs.length} {plural(plan.costs.length)} · za cijeli boravak{" "}
-        <b className="num">{formatMoney(plan.total)}</b>
+        {t.costs.summary(plan.costs.length)}
+        <b className="num">{formatMoney(plan.total, lang)}</b>
       </p>
 
       <CostsList
@@ -26,15 +30,9 @@ export function CostsScreen({ student, mine }: { student: Student; mine: MyPlan 
         outsideStay={plan.outsideStay}
       />
 
-      <Link href="/trosak/novi" className="add-cost" aria-label="Dodaj trošak">
+      <Link href="/trosak/novi" className="add-cost" aria-label={t.overview.addCost}>
         +
       </Link>
-    </>
+    </I18nProvider>
   );
-}
-
-function plural(n: number) {
-  if (n % 10 === 1 && n % 100 !== 11) return "trošak";
-  if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) return "troška";
-  return "troškova";
 }

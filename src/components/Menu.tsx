@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { signOut } from "@/app/auth/actions";
+import { useI18n } from "@/i18n/I18n";
 import { forgetOfflineCopies } from "./OfflineSupport";
 import styles from "./Menu.module.css";
 
@@ -50,6 +51,7 @@ function Icon({ children }: { children: React.ReactNode }) {
 // The secondary ≡ menu. Closes on a tap outside, on Escape, on choosing an item,
 // and when Next.js hides the page, so it is never found open on returning.
 export function Menu({ name, email, isAdmin }: { name: string; email: string; isAdmin: boolean }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -63,14 +65,14 @@ export function Menu({ name, email, isAdmin }: { name: string; email: string; is
   }, [open]);
 
   const items: Item[] = [
-    { href: "/", label: "Moj plan", icon: ICONS.plan },
-    { href: "/troskovi", label: "Moji troškovi", icon: ICONS.costs },
-    { href: "/putovanja", label: "Putovanja", icon: ICONS.trips },
-    { href: "/kategorije", label: "Kategorije", icon: ICONS.categories },
-    { href: "/izvoz", label: "Izvoz plana", icon: ICONS.export },
-    { href: "/kos", label: "Koš", icon: ICONS.bin },
-    { href: "/postavke", label: "Postavke", icon: ICONS.settings },
-    ...(isAdmin ? [{ href: "/admin", label: "Admin", icon: ICONS.admin }] : []),
+    { href: "/", label: t.menu.plan, icon: ICONS.plan },
+    { href: "/troskovi", label: t.menu.costs, icon: ICONS.costs },
+    { href: "/putovanja", label: t.menu.trips, icon: ICONS.trips },
+    { href: "/kategorije", label: t.menu.categories, icon: ICONS.categories },
+    { href: "/izvoz", label: t.menu.export, icon: ICONS.export },
+    { href: "/kos", label: t.menu.bin, icon: ICONS.bin },
+    { href: "/postavke", label: t.menu.settings, icon: ICONS.settings },
+    ...(isAdmin ? [{ href: "/admin", label: t.menu.admin, icon: ICONS.admin }] : []),
   ];
 
   return (
@@ -78,7 +80,7 @@ export function Menu({ name, email, isAdmin }: { name: string; email: string; is
       <button
         type="button"
         className={styles.trigger}
-        aria-label={open ? "Zatvori izbornik" : "Izbornik"}
+        aria-label={open ? t.menu.close : t.menu.open}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
@@ -90,7 +92,7 @@ export function Menu({ name, email, isAdmin }: { name: string; email: string; is
           <button
             type="button"
             className={styles.backdrop}
-            aria-label="Zatvori izbornik"
+            aria-label={t.menu.close}
             tabIndex={-1}
             onClick={() => setOpen(false)}
           />
@@ -118,7 +120,7 @@ export function Menu({ name, email, isAdmin }: { name: string; email: string; is
             <form action={signOut} onSubmit={forgetOfflineCopies} className={styles.signOut}>
               <button type="submit" className={styles.item}>
                 <Icon>{ICONS.signOut}</Icon>
-                Odjava
+                {t.menu.signOut}
               </button>
             </form>
           </nav>

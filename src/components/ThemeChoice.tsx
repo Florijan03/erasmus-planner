@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import styles from "./ThemeChoice.module.css";
+import { useI18n } from "@/i18n/I18n";
 import { THEME_KEY as KEY } from "./theme";
 
 // Light, dark, or following the phone; see ./theme.
@@ -33,14 +34,15 @@ function apply(theme: Theme) {
   else root.dataset.theme = theme;
 }
 
-const CHOICES: [Theme, string, string][] = [
-  ["system", "Kao mobitel", "Prati postavku mobitela"],
-  ["light", "Svijetla", "Uvijek svijetla"],
-  ["dark", "Tamna", "Uvijek tamna"],
-];
 
 export function ThemeChoice() {
+  const { t } = useI18n();
   const theme = useSyncExternalStore(subscribe, read, () => "system" as Theme);
+  const choices: [Theme, string, string][] = [
+    ["system", ...t.theme.system] as [Theme, string, string],
+    ["light", ...t.theme.light] as [Theme, string, string],
+    ["dark", ...t.theme.dark] as [Theme, string, string],
+  ];
 
   function choose(next: Theme) {
     try {
@@ -54,8 +56,8 @@ export function ThemeChoice() {
   }
 
   return (
-    <div className={styles.choices} role="radiogroup" aria-label="Tema">
-      {CHOICES.map(([value, label, hint]) => (
+    <div className={styles.choices} role="radiogroup" aria-label={t.theme.label}>
+      {choices.map(([value, label, hint]) => (
         <button
           key={value}
           type="button"

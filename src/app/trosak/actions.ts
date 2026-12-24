@@ -17,15 +17,13 @@ import {
   type SplitMode,
 } from "@/plan";
 
-export type CostFormState = { error?: string };
+import type { Dictionary } from "@/i18n/dictionary";
+
+// What went wrong, as a code the form shows in the Student's language.
+export type CostError = keyof Dictionary["costForm"]["errors"];
+export type CostFormState = { error?: CostError };
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
-
-const SPLIT_PROBLEMS = {
-  "too-few": "Zajednički trošak treba barem dva sudionika.",
-  "percent-sum": "Postoci udjela moraju zajedno biti 100 %.",
-  "amount-sum": "Iznosi udjela moraju zajedno biti jednaki ukupnom iznosu.",
-};
 
 function text(form: FormData, name: string) {
   return String(form.get(name) ?? "").trim();
@@ -54,40 +52,40 @@ function readSplit(form: FormData, participantIds: string[]): Split | null {
 export async function saveCost(_: CostFormState, form: FormData): Promise<CostFormState> {
   const student = await getCurrentStudent();
   const stay = await getMyStay(student.id);
-  if (!stay) return { error: "Nisi u Erasmus boravku." };
+  if (!stay) return { error: "no-stay" };
 
   const id = text(form, "id");
   const existing = id ? await getCost(id) : null;
-  if (id && (!existing || existing.deletedAt)) return { error: "Ovaj trošak ne možeš uređivati." };
+  if (id && (!existing || existing.deletedAt)) return { error: "not-editable" };
   const createdBy = existing?.createdBy ?? student.id;
 
   // A Trip's Cost stays on its Trip, is one-off and uses the Trip Categories.
   const tripId = existing ? (existing.tripId ?? null) : text(form, "tripId") || null;
   const [trip, categories] = await Promise.all([
     tripId ? getTrip(tripId) : null,
-    listCategories(student.id, tripId ? "trip" : "stay"),
+    listCategories(student, tripId ? "trip" : "stay"),
   ]);
-  if (tripId && !trip) return { error: "To putovanje ne postoji ili ga ne vidiš." };
+  if (tripId && !trip) return { error: "no-trip" };
   if (existing && !canEditCost(existing, student.id, trip ? [trip] : [])) {
-    return { error: "Ovaj trošak ne možeš uređivati." };
+    return { error: "not-editable" };
   }
   const sharedTrip = !!trip && trip.participantIds.length > 1;
 
   const name = text(form, "name");
-  if (!name) return { error: "Upiši naziv troška." };
+  if (!name) return { error: "name" };
   const amount = parseAmount(text(form, "amount"));
-  if (amount === null) return { error: "Iznos upiši kao broj, npr. 350 ili 12,50." };
+  if (amount === null) return { error: "amount" };
 
   const recurrence = trip || text(form, "recurrence") === "one_off" ? "one_off" : "monthly";
   const startMonth = recurrence === "monthly" ? optionalMonth(form, "startMonth") : null;
   const endMonth = recurrence === "monthly" ? optionalMonth(form, "endMonth") : null;
   const month = recurrence === "one_off" && !trip ? optionalMonth(form, "month") : null;
   if (startMonth === undefined || endMonth === undefined || month === undefined) {
-    return { error: "Odaberi mjesec." };
+    return { error: "month" };
   }
-  if (recurrence === "one_off" && !trip && !month) return { error: "Odaberi mjesec." };
+  if (recurrence === "one_off" && !trip && !month) return { error: "month" };
   if (startMonth && endMonth && startMonth > endMonth) {
-    return { error: "Zadnji mjesec ne može biti prije prvog." };
+    return { error: "month-order" };
   }
 
   // Only a Cost's creator chooses how it is shared. On a shared Trip a Cost is
@@ -116,15 +114,15 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
         );
   const split = shared ? readSplit(form, participantIds) : null;
   if (shared) {
-    if (!split) return { error: "Upiši svaki udio kao broj." };
+    if (!split) return { error: "shares" };
     const problem = checkSplit(amount, split);
-    if (problem) return { error: SPLIT_PROBLEMS[problem] };
+    if (problem) return { error: problem };
   }
 
   const category = categories.find((c) => c.id === text(form, "categoryId"));
-  if (!category) return { error: "Odaberi kategoriju." };
+  if (!category) return { error: "category" };
   if (!canPlaceInCategory(category, participantIds)) {
-    return { error: "Tu kategoriju ne vide svi sudionici. Odaberi ugrađenu ili zajedničku kategoriju." };
+    return { error: "category-hidden" };
   }
 
   const fields = {
@@ -153,7 +151,7 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
         .from("costs")
         .insert({ ...fields, stay_id: stay.id, trip_id: tripId })
         .select("id");
-  if (error || data.length === 0) return { error: "Spremanje nije uspjelo. Pokušaj ponovno." };
+  if (error || data.length === 0) return { error: "save" };
   const costId = data[0].id;
 
   // Write the wanted Shares first and remove the rest afterwards, so a
@@ -162,13 +160,13 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
     const { error: shareError } = await supabase.from("cost_shares").upsert(
       split.shares.map((s) => ({ cost_id: costId, student_id: s.studentId, value: s.value })),
     );
-    if (shareError) return { error: "Spremanje udjela nije uspjelo. Pokušaj ponovno." };
+    if (shareError) return { error: "save-shares" };
   }
   const stale = supabase.from("cost_shares").delete().eq("cost_id", costId);
   const { error: removeError } = split
     ? await stale.not("student_id", "in", `(${participantIds.join(",")})`)
     : await stale;
-  if (removeError) return { error: "Spremanje udjela nije uspjelo. Pokušaj ponovno." };
+  if (removeError) return { error: "save-shares" };
 
   // Back to the Trip; otherwise a new Cost shows up on the overview and an
   // edited one back where it was opened (the overview or the list).
@@ -181,10 +179,10 @@ export async function deleteCost(id: string): Promise<CostFormState> {
   const student = await getCurrentStudent();
   const cost = await getCost(id);
   if (!cost || !canBinCost(cost, student.id)) {
-    return { error: "Samo onaj tko je dodao trošak može ga obrisati." };
+    return { error: "only-creator" };
   }
   const supabase = await createClient();
   const { error } = await supabase.rpc("bin_cost", { cost: id });
-  if (error) return { error: "Brisanje nije uspjelo. Pokušaj ponovno." };
+  if (error) return { error: "delete" };
   redirect(cost.tripId ? `/putovanje/${cost.tripId}` : "/troskovi");
 }

@@ -10,15 +10,11 @@ import {
   restoreCheck,
   type Cost,
 } from "@/plan";
+import { dictionary } from "@/i18n/dictionary";
+import { I18nProvider } from "@/i18n/I18n";
 import { purge, restore } from "./actions";
 import { ConfirmPurge } from "./ConfirmPurge";
 import styles from "./bin.module.css";
-
-const ERRORS: Record<string, string> = {
-  "putovanje-u-kosu": "Taj trošak je dio putovanja koje je u košu. Vrati cijelo putovanje.",
-  "kategorija-u-kosu": "Kategorija tog troška je u košu. Vrati cijelu kategoriju.",
-  "nije-uspjelo": "Nije uspjelo. Možda to ne smiješ, ili je već vraćeno. Pokušaj ponovno.",
-};
 
 // The Bin: what I (or someone I share with) deleted, to restore or delete for good.
 export function BinScreen({
@@ -32,45 +28,47 @@ export function BinScreen({
   tripCategories: CategoryWithOwner[];
   greska?: string;
 }) {
+  const lang = student.language;
+  const t = dictionary(lang);
+  const b = t.bin;
   const bin = binContents(mine.plan, student);
-  const error = greska ? ERRORS[greska] : undefined;
+  const error = greska ? b.errors[greska] : undefined;
   const categoryName = (id: string) =>
     tripCategories.find((c) => c.id === id)?.name ?? mine.categoryName(id);
   const nameOf = (id: string | null | undefined) => {
-    if (id === student.id) return "ti";
-    return mine.stay.students.find((s) => s.id === id)?.name ?? "drugi student";
+    if (id === student.id) return t.you;
+    return mine.stay.students.find((s) => s.id === id)?.name ?? t.otherStudent;
   };
   const deleted = (item: { deletedAt?: string | null; deletedBy?: string | null }) =>
-    `obrisao/la ${nameOf(item.deletedBy)}, ${formatDate((item.deletedAt ?? "").slice(0, 10))}`;
+    b.deleted(nameOf(item.deletedBy), formatDate((item.deletedAt ?? "").slice(0, 10), lang));
   const tripName = (cost: Cost) => mine.plan.trips?.find((t) => t.id === cost.tripId)?.name;
   const empty = bin.trips.length === 0 && bin.categories.length === 0 && bin.costs.length === 0;
 
   return (
-    <>
+    <I18nProvider lang={lang}>
       <Topbar student={student} back={BACK_HOME} />
-      <h1 className="title page-title">Koš</h1>
+      <h1 className="title page-title">{b.title}</h1>
       <p className="page-summary">
-        Obrisano čeka ovdje dok ga ne vratiš ili obrišeš zauvijek.
-        {student.isAdmin && " Kao administrator vidiš koš svih studenata."}
+        {b.intro}
+        {student.isAdmin && b.introAdmin}
       </p>
       {error && (
         <p className={styles.error} role="alert">
           {error}
         </p>
       )}
-      {empty && <p className={styles.empty}>Koš je prazan.</p>}
+      {empty && <p className={styles.empty}>{b.empty}</p>}
 
       {bin.trips.length > 0 && (
         <section className={styles.section}>
-          <h2>Putovanja</h2>
+          <h2>{b.trips}</h2>
           <ul className={styles.list}>
             {bin.trips.map(({ trip, costs }) => (
               <li key={trip.id} className={styles.item}>
                 <div className={styles.what}>
                   <b>{trip.name}</b>
                   <small>
-                    {formatDate(trip.startsOn)} – {formatDate(trip.endsOn)} · {costs.length}{" "}
-                    {costs.length === 1 ? "trošak" : "troškova"}
+                    {formatDate(trip.startsOn, lang)} – {formatDate(trip.endsOn, lang)} · {b.costCount(costs.length)}
                   </small>
                   <small>{deleted(trip)}</small>
                 </div>
@@ -79,7 +77,7 @@ export function BinScreen({
                     <input type="hidden" name="kind" value="trip" />
                     <input type="hidden" name="id" value={trip.id} />
                     <button type="submit" className={styles.restore}>
-                      Vrati
+                      {b.restore}
                     </button>
                   </form>
                   {canPurge({ trip }, student.id) && <ConfirmPurge action={purge} kind="trip" id={trip.id} />}
@@ -92,15 +90,14 @@ export function BinScreen({
 
       {bin.categories.length > 0 && (
         <section className={styles.section}>
-          <h2>Kategorije</h2>
+          <h2>{b.categories}</h2>
           <ul className={styles.list}>
             {bin.categories.map(({ category, costs }) => (
               <li key={category.id} className={styles.item}>
                 <div className={styles.what}>
                   <b>{category.name}</b>
                   <small>
-                    {category.kind === "shared" ? "zajednička" : "osobna"} · {costs.length}{" "}
-                    {costs.length === 1 ? "trošak" : "troškova"}
+                    {category.kind === "shared" ? b.shared : b.personal} · {b.costCount(costs.length)}
                   </small>
                   <small>{deleted(category)}</small>
                 </div>
@@ -109,7 +106,7 @@ export function BinScreen({
                     <input type="hidden" name="kind" value="category" />
                     <input type="hidden" name="id" value={category.id} />
                     <button type="submit" className={styles.restore}>
-                      Vrati
+                      {b.restore}
                     </button>
                   </form>
                   {canPurge({ category }, student.id) && (
@@ -120,14 +117,14 @@ export function BinScreen({
             ))}
           </ul>
           <p className={styles.note}>
-            Ako kategoriju obrišeš zauvijek, njezini troškovi ostaju u košu i vraćaju se u „Ostalo”.
+            {b.purgeCategoryNote}
           </p>
         </section>
       )}
 
       {bin.costs.length > 0 && (
         <section className={styles.section}>
-          <h2>Troškovi</h2>
+          <h2>{b.costs}</h2>
           <ul className={styles.list}>
             {bin.costs.map((cost) => {
               const check = restoreCheck(mine.plan, student, { cost });
@@ -135,12 +132,12 @@ export function BinScreen({
                 <li key={cost.id} className={styles.item}>
                   <div className={styles.what}>
                     <b>
-                      {cost.name} <span className="num">{formatMoney(cost.amount)}</span>
+                      {cost.name} <span className="num">{formatMoney(cost.amount, lang)}</span>
                     </b>
                     <small>
                       {categoryName(cost.categoryId)}
-                      {cost.tripId && ` · putovanje ${tripName(cost) ?? ""}`}
-                      {cost.sharing === "shared" && " · zajednički"}
+                      {cost.tripId && b.onTrip(tripName(cost) ?? "")}
+                      {cost.sharing === "shared" && b.sharedCost}
                     </small>
                     <small>{deleted(cost)}</small>
                   </div>
@@ -150,25 +147,25 @@ export function BinScreen({
                         <input type="hidden" name="kind" value="cost" />
                         <input type="hidden" name="id" value={cost.id} />
                         <button type="submit" className={styles.restore}>
-                          Vrati
+                          {b.restore}
                         </button>
                       </form>
                     ) : check.reason === "trip-in-bin" ? (
                       <form action={restore} className={styles.tripFirst}>
-                        <span>Putovanje je u košu.</span>
+                        <span>{b.tripInBin}</span>
                         <input type="hidden" name="kind" value="trip" />
                         <input type="hidden" name="id" value={check.tripId} />
                         <button type="submit" className={styles.restore}>
-                          Vrati cijelo putovanje
+                          {b.restoreTrip}
                         </button>
                       </form>
                     ) : check.reason === "category-in-bin" ? (
                       <form action={restore} className={styles.tripFirst}>
-                        <span>Kategorija je u košu.</span>
+                        <span>{b.categoryInBin}</span>
                         <input type="hidden" name="kind" value="category" />
                         <input type="hidden" name="id" value={check.categoryId} />
                         <button type="submit" className={styles.restore}>
-                          Vrati cijelu kategoriju
+                          {b.restoreCategory}
                         </button>
                       </form>
                     ) : null}
@@ -180,6 +177,6 @@ export function BinScreen({
           </ul>
         </section>
       )}
-    </>
+    </I18nProvider>
   );
 }

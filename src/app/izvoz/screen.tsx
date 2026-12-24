@@ -1,8 +1,9 @@
 import { BACK_HOME, Topbar } from "@/components/Topbar";
+import { dictionary } from "@/i18n/dictionary";
+import { I18nProvider } from "@/i18n/I18n";
 import type { Student } from "@/lib/auth";
 import type { MyPlan } from "@/lib/my-plan";
 import type { Report } from "@/lib/report";
-import { sharingLabel } from "@/lib/report";
 import { formatDate, formatMoney, formatMonth } from "@/plan";
 import { PrintButton } from "./PrintButton";
 import styles from "./export.module.css";
@@ -11,60 +12,58 @@ import styles from "./export.module.css";
 // parents, a bank or a scholarship office.
 export function ExportScreen({ student, mine, report }: { student: Student; mine: MyPlan; report: Report }) {
   const { stay } = mine;
+  const lang = student.language;
+  const t = dictionary(lang).exportPlan;
   const months = report.months.map((m) => ({
     ...m,
     rows: report.rows.filter((r) => r.month === m.month),
   }));
 
   return (
-    <>
+    <I18nProvider lang={lang}>
       <div className={styles.screenOnly}>
         <Topbar student={student} back={BACK_HOME} />
-        <h1 className="title page-title">Izvoz plana</h1>
-        <p className={styles.intro}>Pošalji plan roditeljima, banci ili uredu za stipendije.</p>
+        <h1 className="title page-title">{t.title}</h1>
+        <p className={styles.intro}>{t.intro}</p>
         <div className={styles.actions}>
           <PrintButton />
           <a href="/izvoz/excel" className={styles.excel} download>
-            Preuzmi za Excel
+            {t.excel}
           </a>
         </div>
-        <p className={styles.hint}>
-          PDF: u prozoru za ispis odaberi „Spremi kao PDF” (na iPhoneu: Podijeli → Spremi u Datoteke).
-        </p>
-        <h2 className={styles.previewTitle}>Pregled</h2>
+        <p className={styles.hint}>{t.pdfHint}</p>
+        <h2 className={styles.previewTitle}>{t.preview}</h2>
       </div>
 
-      <article className={styles.report}>
+      <article className={styles.report} lang={lang}>
         <header>
-          <h1>Plan troškova · {stay.city}</h1>
-          <p>
-            {student.name} · Erasmus boravak {formatDate(stay.arrivesOn)} – {formatDate(stay.departsOn)}
-          </p>
+          <h1>{t.heading(stay.city)}</h1>
+          <p>{t.byline(student.name, formatDate(stay.arrivesOn, lang), formatDate(stay.departsOn, lang))}</p>
         </header>
 
         <dl className={styles.totals}>
           <div>
-            <dt>Ukupno za boravak</dt>
-            <dd className="num">{formatMoney(report.total)}</dd>
+            <dt>{t.total}</dt>
+            <dd className="num">{formatMoney(report.total, lang)}</dd>
           </div>
           <div>
-            <dt>Prosječno na mjesec</dt>
-            <dd className="num">{formatMoney(report.averagePerMonth)}</dd>
+            <dt>{t.average}</dt>
+            <dd className="num">{formatMoney(report.averagePerMonth, lang)}</dd>
           </div>
           <div>
-            <dt>Broj mjeseci</dt>
+            <dt>{t.months}</dt>
             <dd className="num">{report.months.length}</dd>
           </div>
         </dl>
 
         <section>
-          <h2>Po mjesecima</h2>
+          <h2>{t.byMonth}</h2>
           <table>
             <tbody>
               {report.months.map((m) => (
                 <tr key={m.month}>
                   <th scope="row">{m.label}</th>
-                  <td className="num">{formatMoney(m.total)}</td>
+                  <td className="num">{formatMoney(m.total, lang)}</td>
                 </tr>
               ))}
             </tbody>
@@ -72,13 +71,13 @@ export function ExportScreen({ student, mine, report }: { student: Student; mine
         </section>
 
         <section>
-          <h2>Po kategorijama</h2>
+          <h2>{t.byCategory}</h2>
           <table>
             <tbody>
               {report.byCategory.map((c) => (
                 <tr key={c.name}>
                   <th scope="row">{c.name}</th>
-                  <td className="num">{formatMoney(c.total)}</td>
+                  <td className="num">{formatMoney(c.total, lang)}</td>
                 </tr>
               ))}
             </tbody>
@@ -86,11 +85,11 @@ export function ExportScreen({ student, mine, report }: { student: Student; mine
         </section>
 
         <section>
-          <h2>Svi troškovi</h2>
+          <h2>{t.allCosts}</h2>
           {months.map((m) => (
             <table key={m.month} className={styles.detail}>
               <caption>
-                {formatMonth(m.month)} <span className="num">{formatMoney(m.total)}</span>
+                {formatMonth(m.month, lang)} <span className="num">{formatMoney(m.total, lang)}</span>
               </caption>
               <tbody>
                 {m.rows.map((r, i) => (
@@ -99,10 +98,10 @@ export function ExportScreen({ student, mine, report }: { student: Student; mine
                       {r.name}
                       <small>
                         {r.tripName ? `${r.tripName} · ` : ""}
-                        {r.categoryName} · {sharingLabel(r.sharing)}
+                        {r.categoryName} · {t.sharing[r.sharing]}
                       </small>
                     </th>
-                    <td className="num">{formatMoney(r.amount)}</td>
+                    <td className="num">{formatMoney(r.amount, lang)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -110,8 +109,8 @@ export function ExportScreen({ student, mine, report }: { student: Student; mine
           ))}
         </section>
 
-        <footer>Izrađeno u aplikaciji Erasmus planer · iznosi su moj dio, u eurima</footer>
+        <footer>{t.footer}</footer>
       </article>
-    </>
+    </I18nProvider>
   );
 }

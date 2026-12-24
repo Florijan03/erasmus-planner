@@ -3,7 +3,7 @@ import { BACK_HOME, Topbar } from "@/components/Topbar";
 import { requireAdmin } from "@/lib/auth";
 import { listBuiltInCategories, type BuiltInCategory } from "@/lib/categories";
 import { listInvitations, listStays, type ErasmusStay } from "@/lib/stays";
-import { formatDate, monthName, stayMonths } from "@/plan";
+import { formatDate, monthName, stayMonths, type Language } from "@/plan";
 import {
   addBuiltInCategory,
   addStudentToStay,
@@ -16,27 +16,16 @@ import {
   renameBuiltInCategory,
   updateStay,
 } from "./actions";
+import { dictionary, type Dictionary } from "@/i18n/dictionary";
+import { I18nProvider } from "@/i18n/I18n";
 import styles from "./admin.module.css";
 
 export const metadata = { title: "Admin · Erasmus planer" };
 
-const ERRORS: Record<string, string> = {
-  email: "To ne izgleda kao e-mail adresa.",
-  "vec-pozvan": "Taj e-mail je već pozvan.",
-  sebe: "Ne možeš ukloniti vlastiti e-mail.",
-  boravak: "Upiši grad, datum dolaska i datum odlaska.",
-  datumi: "Datum odlaska ne može biti prije datuma dolaska.",
-  potvrda: "Označi potvrdu da želiš obrisati boravak.",
-  kategorija: "Upiši naziv kategorije.",
-  "kategorija-u-upotrebi":
-    "Ta kategorija još ima troškova pa se ne može obrisati. Brisanje s Košem stiže uskoro.",
-  spremanje: "Spremanje nije uspjelo. Pokušaj ponovno.",
-};
-
 export default function AdminPage({ searchParams }: PageProps<"/admin">) {
   return (
     <main className="page">
-      <Suspense fallback={<p className="skeleton">Učitavam…</p>}>
+      <Suspense fallback={<p className="skeleton">…</p>}>
         <Admin searchParams={searchParams} />
       </Suspense>
     </main>
@@ -51,34 +40,34 @@ async function Admin({ searchParams }: Pick<PageProps<"/admin">, "searchParams">
     listStays(),
     listBuiltInCategories(),
   ]);
-  const error = typeof greska === "string" ? ERRORS[greska] : undefined;
+  const t = dictionary(admin.language);
+  const a = t.admin;
+  const error = typeof greska === "string" ? a.errors[greska] : undefined;
 
   return (
-    <>
+    <I18nProvider lang={admin.language}>
       <Topbar student={admin} back={BACK_HOME} />
-      <h1 className={`title ${styles.heading}`}>Admin</h1>
+      <h1 className={`title ${styles.heading}`}>{a.title}</h1>
       {error && <p className={styles.error} role="alert">{error}</p>}
 
       <section className={styles.section}>
-        <h2>Pozvani studenti</h2>
-        <p className={styles.hint}>
-          Samo ovi e-mailovi mogu ući u aplikaciju. Ako ukloniš e-mail, ta osoba odmah gubi pristup.
-        </p>
+        <h2>{a.invited}</h2>
+        <p className={styles.hint}>{a.invitedHint}</p>
         <ul className={styles.list}>
           {invitations.map((i) => (
             <li key={i.email}>
               <span className={styles.email}>
                 {i.email}
                 <small>
-                  {i.isAdmin ? "admin · " : ""}
-                  {i.signedIn ? "prijavljen/a" : "još se nije prijavio/la"}
+                  {i.isAdmin ? a.adminTag : ""}
+                  {i.signedIn ? a.signedIn : a.notSignedIn}
                 </small>
               </span>
               {i.email !== admin.email && (
                 <form action={removeInvitation}>
                   <input type="hidden" name="email" value={i.email} />
-                  <button type="submit" className={styles.remove} aria-label={`Ukloni ${i.email}`}>
-                    Ukloni
+                  <button type="submit" className={styles.remove} aria-label={a.removeWho(i.email)}>
+                    {a.remove}
                   </button>
                 </form>
               )}
@@ -86,42 +75,43 @@ async function Admin({ searchParams }: Pick<PageProps<"/admin">, "searchParams">
           ))}
         </ul>
         <form action={inviteEmail} className={styles.inline}>
-          <input type="email" name="email" placeholder="ime@gmail.com" required aria-label="E-mail" />
-          <button type="submit" className="btn">Pozovi</button>
+          <input type="email" name="email" placeholder={a.emailPlaceholder} required aria-label={a.email} />
+          <button type="submit" className="btn">{a.invite}</button>
         </form>
       </section>
 
       <section className={styles.section}>
-        <h2>Erasmus boravci</h2>
+        <h2>{a.stays}</h2>
         {stays.map((stay) => (
-          <StayCard key={stay.id} stay={stay} students={students} />
+          <StayCard key={stay.id} stay={stay} students={students} lang={admin.language} />
         ))}
 
         <details className={styles.card}>
-          <summary className={styles.newStay}>+ Novi Erasmus boravak</summary>
-          <StayForm action={createStay} submitLabel="Napravi boravak" />
+          <summary className={styles.newStay}>{a.newStay}</summary>
+          <StayForm action={createStay} submitLabel={a.createStay} t={t} />
         </details>
       </section>
 
       <section className={styles.section}>
-        <h2>Ugrađene kategorije</h2>
-        <p className={styles.hint}>Vide ih svi studenti. „Ostalo” se ne može obrisati ni preimenovati.</p>
-        <BuiltInList title="Za boravak" categories={builtIn.filter((c) => c.scope === "stay")} />
-        <BuiltInList title="Za putovanja" categories={builtIn.filter((c) => c.scope === "trip")} />
+        <h2>{a.builtIn}</h2>
+        <p className={styles.hint}>{a.builtInHint}</p>
+        <BuiltInList title={a.forStay} categories={builtIn.filter((c) => c.scope === "stay")} t={t} />
+        <BuiltInList title={a.forTrips} categories={builtIn.filter((c) => c.scope === "trip")} t={t} />
         <form action={addBuiltInCategory} className={styles.inline}>
-          <input name="name" placeholder="Nova kategorija" aria-label="Naziv" required />
-          <select name="scope" aria-label="Za" className={styles.scope}>
-            <option value="stay">boravak</option>
-            <option value="trip">putovanja</option>
+          <input name="name" placeholder={a.newCategory} aria-label={a.name} required />
+          <select name="scope" aria-label={a.scope} className={styles.scope}>
+            <option value="stay">{a.scopeStay}</option>
+            <option value="trip">{a.scopeTrips}</option>
           </select>
-          <button type="submit" className="btn">Dodaj</button>
+          <button type="submit" className="btn">{a.add}</button>
         </form>
       </section>
-    </>
+    </I18nProvider>
   );
 }
 
-function BuiltInList({ title, categories }: { title: string; categories: BuiltInCategory[] }) {
+function BuiltInList({ title, categories, t }: { title: string; categories: BuiltInCategory[]; t: Dictionary }) {
+  const a = t.admin;
   return (
     <>
       <h3 className={styles.listTitle}>{title}</h3>
@@ -131,20 +121,20 @@ function BuiltInList({ title, categories }: { title: string; categories: BuiltIn
             {c.isProtected ? (
               <span className={styles.email}>
                 {c.name}
-                <small>zaštićena</small>
+                <small>{a.protected}</small>
               </span>
             ) : (
               <details className={styles.categoryEdit}>
-                <summary>{c.name}</summary>
+                <summary data-edit={a.edit}>{c.name}</summary>
                 <div className={styles.categoryForms}>
                   <form action={renameBuiltInCategory} className={styles.inline}>
                     <input type="hidden" name="categoryId" value={c.id} />
-                    <input name="name" defaultValue={c.name} aria-label="Novi naziv" required />
-                    <button type="submit" className="btn">Preimenuj</button>
+                    <input name="name" defaultValue={c.name} aria-label={a.newName} required />
+                    <button type="submit" className="btn">{a.rename}</button>
                   </form>
                   <form action={deleteBuiltInCategory}>
                     <input type="hidden" name="categoryId" value={c.id} />
-                    <button type="submit" className={styles.remove}>Obriši kategoriju</button>
+                    <button type="submit" className={styles.remove}>{a.deleteCategory}</button>
                   </form>
                 </div>
               </details>
@@ -156,7 +146,17 @@ function BuiltInList({ title, categories }: { title: string; categories: BuiltIn
   );
 }
 
-function StayCard({ stay, students }: { stay: ErasmusStay; students: { id: string; email: string }[] }) {
+function StayCard({
+  stay,
+  students,
+  lang,
+}: {
+  stay: ErasmusStay;
+  students: { id: string; email: string }[];
+  lang: Language;
+}) {
+  const t = dictionary(lang);
+  const a = t.admin;
   const months = stayMonths(stay.arrivesOn, stay.departsOn);
   const notInStay = students.filter((s) => !stay.students.some((m) => m.id === s.id));
 
@@ -164,30 +164,27 @@ function StayCard({ stay, students }: { stay: ErasmusStay; students: { id: strin
     <article className={styles.card}>
       <h3>{stay.city}</h3>
       <p className={styles.hint}>
-        {formatDate(stay.arrivesOn)} – {formatDate(stay.departsOn)} · {months.length}{" "}
-        {months.length === 1 ? "mjesec" : months.length < 5 ? "mjeseca" : "mjeseci"} (
-        {months.map(monthName).join(", ")})
+        {formatDate(stay.arrivesOn, lang)} – {formatDate(stay.departsOn, lang)} · {t.overview.months(months.length)} (
+        {months.map((m) => monthName(m, lang)).join(", ")})
       </p>
 
       <details>
-        <summary className={styles.edit}>Uredi</summary>
-        <StayForm action={updateStay} stay={stay} submitLabel="Spremi" />
+        <summary className={styles.edit}>{a.edit}</summary>
+        <StayForm action={updateStay} stay={stay} submitLabel={t.save} t={t} />
         <form action={deleteStay} className={styles.deleteStay}>
           <input type="hidden" name="stayId" value={stay.id} />
           <label>
             <input type="checkbox" name="confirm" required />
-            <span>
-              Obriši ovaj boravak zajedno sa svim troškovima u njemu. Ovo se ne može vratiti.
-            </span>
+            <span>{a.deleteStayConfirm}</span>
           </label>
           <button type="submit" className={styles.danger}>
-            Obriši boravak
+            {a.deleteStay}
           </button>
         </form>
       </details>
 
-      <h4>Studenti</h4>
-      {stay.students.length === 0 && <p className={styles.hint}>Još nema studenata.</p>}
+      <h4>{a.students}</h4>
+      {stay.students.length === 0 && <p className={styles.hint}>{a.noStudents}</p>}
       <ul className={styles.list}>
         {stay.students.map((s) => (
           <li key={s.id}>
@@ -195,8 +192,8 @@ function StayCard({ stay, students }: { stay: ErasmusStay; students: { id: strin
             <form action={removeStudentFromStay}>
               <input type="hidden" name="stayId" value={stay.id} />
               <input type="hidden" name="studentId" value={s.id} />
-              <button type="submit" className={styles.remove} aria-label={`Makni ${s.email}`}>
-                Makni
+              <button type="submit" className={styles.remove} aria-label={a.takeOutWho(s.email)}>
+                {a.takeOut}
               </button>
             </form>
           </li>
@@ -205,17 +202,15 @@ function StayCard({ stay, students }: { stay: ErasmusStay; students: { id: strin
       {notInStay.length > 0 ? (
         <form action={addStudentToStay} className={styles.inline}>
           <input type="hidden" name="stayId" value={stay.id} />
-          <select name="studentId" aria-label="Student" required>
+          <select name="studentId" aria-label={a.student} required>
             {notInStay.map((s) => (
               <option key={s.id} value={s.id}>{s.email}</option>
             ))}
           </select>
-          <button type="submit" className="btn">Dodaj</button>
+          <button type="submit" className="btn">{a.add}</button>
         </form>
       ) : (
-        <p className={styles.hint}>
-          Pozvani student se mora jednom prijaviti prije nego ga možeš dodati.
-        </p>
+        <p className={styles.hint}>{a.mustSignIn}</p>
       )}
     </article>
   );
@@ -225,25 +220,28 @@ function StayForm({
   action,
   stay,
   submitLabel,
+  t,
 }: {
   action: (form: FormData) => Promise<void>;
   stay?: ErasmusStay;
   submitLabel: string;
+  t: Dictionary;
 }) {
+  const a = t.admin;
   return (
     <form action={action} className={styles.stayForm}>
       {stay && <input type="hidden" name="stayId" value={stay.id} />}
       <label>
-        Grad
+        {a.city}
         <input name="city" defaultValue={stay?.city ?? "Valencia"} required />
       </label>
       <div className={styles.dates}>
         <label>
-          Dolazak
+          {a.arrives}
           <input type="date" name="arrivesOn" defaultValue={stay?.arrivesOn} required />
         </label>
         <label>
-          Odlazak
+          {a.departs}
           <input type="date" name="departsOn" defaultValue={stay?.departsOn} required />
         </label>
       </div>
