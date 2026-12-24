@@ -11,7 +11,6 @@ export const metadata = { title: "Kategorije · Erasmus planer" };
 
 const ERRORS: Record<string, string> = {
   naziv: "Upiši naziv kategorije.",
-  "barem-jedan": "Zajedničku kategoriju podijeli s barem jednim studentom.",
   dijeljenje: "Dijeljenje nije uspjelo. Možeš dijeliti samo sa studentima iz svog boravka.",
   spremanje: "Spremanje nije uspjelo. Pokušaj ponovno.",
 };
@@ -152,11 +151,11 @@ function MyCategory({
             </button>
           </form>
         )}
-        {category.kind === "shared" && fellows.length > 0 && (
+        {fellows.length > 0 && (
           <form action={updateSharing} className={styles.form}>
             <input type="hidden" name="categoryId" value={category.id} />
             <fieldset className={styles.share}>
-              <legend>Podijeljena s</legend>
+              <legend>Podijeli s (bez kvačice ostaje osobna)</legend>
               {fellows.map((f) => (
                 <label key={f.id}>
                   <input

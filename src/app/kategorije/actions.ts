@@ -56,12 +56,12 @@ export async function renameCategory(form: FormData) {
   redirect("/kategorije");
 }
 
-// Sets exactly which Students a Shared Category is shared with.
+// Sets exactly which Students a Category is shared with. Shared with nobody,
+// it becomes Personal; shared with someone, it becomes Shared.
 export async function updateSharing(form: FormData) {
   await getCurrentStudent();
   const categoryId = text(form, "categoryId");
   const wanted = participants(form);
-  if (wanted.length === 0) fail("barem-jedan");
 
   const supabase = await createClient();
   const { data: current, error } = await supabase
@@ -88,5 +88,12 @@ export async function updateSharing(form: FormData) {
       .in("student_id", removed);
     if (removeError) fail("dijeljenje");
   }
+
+  const { data: updated, error: kindError } = await supabase
+    .from("categories")
+    .update({ kind: wanted.length ? "shared" : "personal" })
+    .eq("id", categoryId)
+    .select("id");
+  if (kindError || updated.length === 0) fail("spremanje");
   redirect("/kategorije");
 }

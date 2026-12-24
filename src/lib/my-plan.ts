@@ -15,9 +15,9 @@ export type MyPlan = {
 // Everything the plan screens need for the signed-in Student's Erasmus Stay,
 // or null when they don't belong to one yet.
 export async function loadMyPlan(student: Student): Promise<MyPlan | null> {
-  const stay = await getMyStay(student.id);
+  const [stay, categories] = await Promise.all([getMyStay(student.id), listCategories(student.id)]);
   if (!stay) return null;
-  const [costs, categories] = await Promise.all([listCosts(stay.id), listCategories(student.id)]);
+  const costs = await listCosts(stay.id);
   const names = new Map(categories.map((c) => [c.id, c.name]));
   return {
     stay,

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { IsoDate } from "@/plan";
 import { createClient } from "./supabase/server";
 
@@ -33,9 +34,9 @@ function toStay(row: StayRow): ErasmusStay {
   };
 }
 
-// The Erasmus Stay the Student is planning. When they belong to several,
-// the most recent one.
-export async function getMyStay(studentId: string): Promise<ErasmusStay | null> {
+// The Erasmus Stay the Student is planning, looked up once per request. When
+// they belong to several, the most recent one.
+export const getMyStay = cache(async (studentId: string): Promise<ErasmusStay | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("erasmus_stays")
@@ -46,7 +47,7 @@ export async function getMyStay(studentId: string): Promise<ErasmusStay | null> 
     .returns<StayRow[]>();
   if (error) throw error;
   return data[0] ? toStay(data[0]) : null;
-}
+});
 
 // Admin only: every Erasmus Stay.
 export async function listStays(): Promise<ErasmusStay[]> {
