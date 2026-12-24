@@ -58,5 +58,5 @@ export async function deleteTrip(form: FormData) {
   const supabase = await createClient();
   const { data, error } = await supabase.from("trips").delete().eq("id", id).select("id");
   if (error || data.length === 0) redirect(`/putovanje/${id}?greska=spremanje`);
-  redirect("/");
+  redirect("/putovanja");
 }

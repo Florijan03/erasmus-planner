@@ -226,19 +226,24 @@ select:focus {
   padding-bottom: calc(110px + env(safe-area-inset-bottom));
 }
 
-/* The overview's way into the full list of my Costs. */
+/* The overview's way into the full lists of my Costs and Trips. */
 .costs-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 26px;
   padding: 14px 16px;
   background: var(--card);
   border: 1px solid var(--rule);
   border-left: 5px solid var(--orange);
   border-radius: 12px;
   text-decoration: none;
+}
+
+.overview-links {
+  display: grid;
+  gap: 12px;
+  margin-top: 26px;
 }
 
 .costs-card b {
@@ -264,11 +269,14 @@ select:focus {
   margin-top: 26px;
 }
 
-.trips h2 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 26px;
-  margin: 0 0 8px;
+/* "3 putovanja · ukupno …" under an inner screen's title. */
+.page-summary {
+  margin: 6px 0 0;
+  color: var(--soft);
+}
+
+.page-summary b {
+  color: var(--ink);
 }
 
 .trip-card {

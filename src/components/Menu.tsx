@@ -11,6 +11,7 @@ type Item = { href: string; label: string; icon: React.ReactNode };
 const ICONS = {
   plan: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
   costs: <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />,
+  trips: <path d="M3 12l18-8-8 18-2-8-8-2z" />,
   admin: (
     <>
       <circle cx="9" cy="8" r="3.5" />
@@ -56,6 +57,7 @@ export function Menu({ email, isAdmin }: { email: string; isAdmin: boolean }) {
   const items: Item[] = [
     { href: "/", label: "Moj plan", icon: ICONS.plan },
     { href: "/troskovi", label: "Moji troškovi", icon: ICONS.costs },
+    { href: "/putovanja", label: "Putovanja", icon: ICONS.trips },
     { href: "/kategorije", label: "Kategorije", icon: ICONS.categories },
     ...(isAdmin ? [{ href: "/admin", label: "Admin", icon: ICONS.admin }] : []),
   ];
