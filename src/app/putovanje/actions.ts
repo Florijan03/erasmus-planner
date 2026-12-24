@@ -5,7 +5,8 @@ import { getCurrentStudent } from "@/lib/auth";
 import { getMyStay } from "@/lib/stays";
 import { getTrip } from "@/lib/trips";
 import { createClient } from "@/lib/supabase/server";
-import { checkTripDates } from "@/plan";
+import { listCosts } from "@/lib/costs";
+import { checkTripDates, tripCostsToCopy } from "@/plan";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -96,4 +97,58 @@ export async function changeParticipants(form: FormData) {
   if (error) redirect(`/putovanje/${id}?greska=sudionici`);
   if (change === "leave") redirect("/putovanja");
   redirect(reset ? `/putovanje/${id}?obavijest=${reset}` : `/putovanje/${id}`);
+}
+
+// Copies a Trip as a starting point for a new one (Sevilla → Granada): the
+// same dates and people, with its Shared and Per-person Costs and the
+// Student's own. The copy opens ready to be renamed and given new dates.
+export async function copyTrip(form: FormData) {
+  const student = await getCurrentStudent();
+  const id = text(form, "tripId");
+  const [trip, stay] = await Promise.all([getTrip(id), getMyStay(student.id)]);
+  if (!trip || !stay) redirect(`/putovanje/${id}?greska=spremanje`);
+
+  const supabase = await createClient();
+  const { data: copy, error } = await supabase
+    .from("trips")
+    .insert({ stay_id: stay.id, name: `${trip.name} (kopija)`, starts_on: trip.startsOn, ends_on: trip.endsOn })
+    .select("id")
+    .single();
+  if (error) redirect(`/putovanje/${id}?greska=spremanje`);
+
+  const people = [student.id, ...trip.participantIds.filter((p) => p !== student.id)];
+  const { error: peopleError } = await supabase
+    .from("trip_participants")
+    .insert(people.map((student_id) => ({ trip_id: copy.id, student_id })));
+  if (peopleError) redirect(`/putovanje/${copy.id}?greska=sudionici`);
+
+  const costs = tripCostsToCopy({ ...stay, trips: [trip], costs: await listCosts(stay.id) }, trip.id, student.id);
+  const copies = costs.map((cost) => ({ cost, id: crypto.randomUUID() }));
+  if (copies.length) {
+    const { error: costsError } = await supabase.from("costs").insert(
+      copies.map(({ cost, id: newId }) => ({
+        id: newId,
+        stay_id: stay.id,
+        trip_id: copy.id,
+        name: cost.name,
+        amount_cents: cost.amount,
+        category_id: cost.categoryId,
+        note: cost.note ?? null,
+        recurrence: "one_off",
+        sharing: cost.sharing === "per-person" ? "per_person" : cost.sharing,
+        split_mode: cost.split?.mode ?? null,
+        is_private: cost.isPrivate ?? false,
+      })),
+    );
+    if (costsError) redirect(`/putovanje/${copy.id}?greska=kopiranje`);
+
+    const shares = copies.flatMap(({ cost, id: newId }) =>
+      (cost.split?.shares ?? []).map((s) => ({ cost_id: newId, student_id: s.studentId, value: s.value })),
+    );
+    if (shares.length) {
+      const { error: sharesError } = await supabase.from("cost_shares").insert(shares);
+      if (sharesError) redirect(`/putovanje/${copy.id}?greska=kopiranje`);
+    }
+  }
+  redirect(`/putovanje/${copy.id}?obavijest=kopija`);
 }

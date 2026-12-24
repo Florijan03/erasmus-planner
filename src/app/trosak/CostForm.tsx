@@ -28,6 +28,7 @@ type Props = {
   students: { id: string; name: string }[]; // everyone in the Erasmus Stay
   viewerId: string;
   cost?: Cost;
+  copyOf?: Cost; // a new Cost starting from another one's values
   trip?: Trip; // a Trip's Cost: one-off, in the Trip's start month
   returnTo?: "/"; // where to go after saving, when not the usual list
 };
@@ -59,8 +60,10 @@ const SPLIT_PROBLEMS = {
   "amount-sum": "Iznosi moraju zajedno biti jednaki ukupnom iznosu.",
 };
 
-export function CostForm({ stay, categories, students, viewerId, cost, trip, returnTo }: Props) {
-  const r = cost?.recurrence;
+export function CostForm({ stay, categories, students, viewerId, cost, copyOf, trip, returnTo }: Props) {
+  // A copy fills the form from another Cost but is saved as a new one of mine.
+  const from = cost ?? copyOf;
+  const r = from?.recurrence;
   const createdBy = cost?.createdBy ?? viewerId;
   const isCreator = createdBy === viewerId;
   const nameOf = (id: string) => {
@@ -68,31 +71,31 @@ export function CostForm({ stay, categories, students, viewerId, cost, trip, ret
     return students.find((s) => s.id === id)?.name ?? "drugi student";
   };
 
-  const [name, setName] = useState(cost?.name ?? "");
-  const [amount, setAmount] = useState(cost ? hundredthsText(cost.amount) : "");
-  const [categoryId, setCategoryId] = useState(cost?.categoryId ?? "");
+  const [name, setName] = useState(from?.name ?? "");
+  const [amount, setAmount] = useState(from ? hundredthsText(from.amount) : "");
+  const [categoryId, setCategoryId] = useState(from?.categoryId ?? "");
   const [recurrence, setRecurrence] = useState<"monthly" | "one_off">(
     r?.kind === "one-off" ? "one_off" : "monthly",
   );
   const [startMonth, setStartMonth] = useState(r?.kind === "monthly" ? (r.startMonth ?? "") : "");
   const [endMonth, setEndMonth] = useState(r?.kind === "monthly" ? (r.endMonth ?? "") : "");
   const [month, setMonth] = useState(r?.kind === "one-off" ? r.month : (stay.months[0] ?? ""));
-  const [note, setNote] = useState(cost?.note ?? "");
+  const [note, setNote] = useState(from?.note ?? "");
 
   // On a shared Trip a Cost is Shared by default; elsewhere it is Personal.
   const sharedTrip = !!trip && trip.participantIds.length > 1;
   const [sharing, setSharing] = useState<Cost["sharing"]>(
-    cost?.sharing ?? (sharedTrip ? "shared" : "personal"),
+    from?.sharing ?? (sharedTrip ? "shared" : "personal"),
   );
-  const [isPrivate, setIsPrivate] = useState(cost?.isPrivate ?? false);
+  const [isPrivate, setIsPrivate] = useState(from?.isPrivate ?? false);
   const shared = sharing === "shared";
   const [participantIds, setParticipantIds] = useState<string[]>(
-    cost?.split?.shares.map((s) => s.studentId) ?? students.map((s) => s.id),
+    from?.split?.shares.map((s) => s.studentId) ?? students.map((s) => s.id),
   );
-  const [splitMode, setSplitMode] = useState<SplitMode>(cost?.split?.mode ?? "equal");
+  const [splitMode, setSplitMode] = useState<SplitMode>(from?.split?.mode ?? "equal");
   const [shareInputs, setShareInputs] = useState<Record<string, string>>(() =>
     Object.fromEntries(
-      (cost?.split?.shares ?? []).map((s) => [s.studentId, s.value === null ? "" : hundredthsText(s.value)]),
+      (from?.split?.shares ?? []).map((s) => [s.studentId, s.value === null ? "" : hundredthsText(s.value)]),
     ),
   );
   // Whose Shares the Student typed, oldest first; everyone else gets the rest.
@@ -470,6 +473,13 @@ export function CostForm({ stay, categories, students, viewerId, cost, trip, ret
           </button>
         </div>
       </form>
+
+      {cost && (
+        <Link href={`/trosak/novi?kopija=${cost.id}`} className={styles.copy}>
+          Kopiraj trošak
+          <small>novi trošak s istim podacima, npr. s drugim iznosom</small>
+        </Link>
+      )}
 
       {cost && isCreator && (
         <form action={remove} className={styles.delete}>

@@ -15,7 +15,7 @@ import {
   tripView,
   type CostLine,
 } from "@/plan";
-import { changeParticipants, deleteTrip, updateTrip } from "../actions";
+import { changeParticipants, copyTrip, deleteTrip, updateTrip } from "../actions";
 import { TRIP_ERRORS, TripForm } from "../TripForm";
 import styles from "../trip.module.css";
 
@@ -43,6 +43,7 @@ export function TripScreen({
   const isCreator = trip.createdBy === student.id;
   const notOnTrip = mine.stay.students.filter((s) => !trip.participantIds.includes(s.id));
   const resetCount = Number(obavijest) || 0;
+  const justCopied = obavijest === "kopija";
   const nameOf = (id: string) => {
     if (id === student.id) return "ti";
     return mine.stay.students.find((s) => s.id === id)?.name ?? "drugi student";
@@ -92,6 +93,12 @@ export function TripScreen({
       {error && (
         <p className={styles.error} role="alert">
           {error}
+        </p>
+      )}
+
+      {justCopied && (
+        <p className={styles.notice} role="status">
+          Ovo je kopija putovanja. Promijeni naziv i datume ispod, u „Uredi putovanje”.
         </p>
       )}
 
@@ -197,9 +204,14 @@ export function TripScreen({
         )}
       </section>
 
-      <details className={styles.edit}>
+      <details className={styles.edit} open={justCopied}>
         <summary>Uredi putovanje</summary>
         <TripForm action={updateTrip} stay={mine.stay} trip={trip} viewerId={student.id} submitLabel="Spremi" />
+        <form action={copyTrip} className={styles.copyTrip}>
+          <input type="hidden" name="tripId" value={trip.id} />
+          <button type="submit">Kopiraj putovanje</button>
+          <span>Novo putovanje s istim ljudima i troškovima, npr. za sljedeći grad.</span>
+        </form>
         {canDeleteTrip(trip, student.id) ? (
           <form action={deleteTrip} className={styles.delete}>
             <input type="hidden" name="tripId" value={trip.id} />

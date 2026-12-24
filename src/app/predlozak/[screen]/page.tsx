@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { BinScreen } from "@/app/kos/screen";
 import { CategoriesScreen } from "@/app/kategorije/screen";
+import { ExportScreen } from "@/app/izvoz/screen";
 import { SettingsScreen } from "@/app/postavke/screen";
 import { createTrip } from "@/app/putovanje/actions";
 import { TripForm } from "@/app/putovanje/TripForm";
@@ -15,6 +16,7 @@ import { OverviewScreen } from "@/app/screen";
 import { CostForm } from "@/app/trosak/CostForm";
 import { CostsScreen } from "@/app/troskovi/screen";
 import { BACK_COSTS, BACK_HOME, BACK_TRIPS, Topbar } from "@/components/Topbar";
+import { buildReport, reportCsv } from "@/lib/report";
 import { stayMonths } from "@/plan";
 import { me, myPlan, stayCategories, tripCategories } from "../fixtures";
 
@@ -32,6 +34,9 @@ const SCREENS = [
   "kos",
   "postavke",
   "novo-putovanje",
+  "izvoz",
+  "kopija-troska",
+  "excel",
 ] as const;
 
 export default function PreviewPage({ params }: PageProps<"/predlozak/[screen]">) {
@@ -95,6 +100,18 @@ async function Preview({ params }: Pick<PageProps<"/predlozak/[screen]">, "param
       return <BinScreen student={me} mine={myPlan} tripCategories={tripCategories} />;
     case "postavke":
       return <SettingsScreen student={me} />;
+    case "izvoz":
+      return <ExportScreen student={me} mine={myPlan} report={buildReport(me, myPlan, tripCategories)} />;
+    case "excel":
+      return <pre style={{ whiteSpace: "pre-wrap", fontSize: 11 }}>{reportCsv(buildReport(me, myPlan, tripCategories))}</pre>;
+    case "kopija-troska":
+      return (
+        <>
+          <Topbar student={me} back={BACK_HOME} />
+          <h1 className="title page-title">Kopija troška</h1>
+          <CostForm stay={stayForForm} categories={stayCategories} students={myPlan.stay.students} viewerId={me.id} copyOf={rent} />
+        </>
+      );
     case "novo-putovanje":
       return (
         <>

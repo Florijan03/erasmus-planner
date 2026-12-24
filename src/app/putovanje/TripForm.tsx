@@ -9,6 +9,7 @@ export const TRIP_ERRORS: Record<string, string> = {
   "outside-stay": "Putovanje mora biti unutar Erasmus boravka.",
   potvrda: "Označi potvrdu da želiš obrisati putovanje.",
   sudionici: "Promjena sudionika nije uspjela. Pokušaj ponovno.",
+  kopiranje: "Putovanje je kopirano, ali neki troškovi nisu. Dodaj ih ponovno.",
   spremanje: "Spremanje nije uspjelo. Pokušaj ponovno.",
 };
 

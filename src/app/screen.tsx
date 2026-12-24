@@ -31,6 +31,10 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
             <br />
             {plan.months.length} {plural(plan.months.length, "mjesec", "mjeseca", "mjeseci")}
           </p>
+          <p className="average">
+            na mjesec prosječno
+            <b className="num">{formatWholeEuros(plan.averagePerMonth)}</b>
+          </p>
         </div>
         <div className="fruit">
           <Orange size={150} leaf />

@@ -44,6 +44,7 @@ export type CostLine = {
 
 export type Overview = {
   total: Cents;
+  averagePerMonth: Cents; // the total spread over the stay's months
   months: { month: MonthKey; total: Cents }[];
   costs: CostLine[];
   outsideStay: string[]; // ids of Costs that fall in no month of the stay
@@ -137,8 +138,10 @@ export function overview(plan: StayPlan, viewerId: string): Overview {
     costs.push({ cost, myAmount: amount, months: counted, total: amount * counted.length });
   }
 
+  const total = costs.reduce((sum, line) => sum + line.total, 0);
   return {
-    total: costs.reduce((sum, line) => sum + line.total, 0),
+    total,
+    averagePerMonth: months.length ? Math.round(total / months.length) : 0,
     months: months.map((month) => ({ month, total: perMonth.get(month)! })),
     costs,
     outsideStay,
@@ -227,4 +230,67 @@ export function tripView(plan: StayPlan, viewerId: string, tripId: string): Trip
     total: lines.reduce((sum, line) => sum + wholeAmount(line.cost), 0),
     myTotal: lines.reduce((sum, line) => sum + line.myAmount, 0),
   };
+}
+
+// Letters folded for searching: case, and Croatian letters (č, ć, đ, š, ž).
+function fold(text: string) {
+  return text.toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+export type CostFilter = {
+  query?: string;
+  categoryId?: string;
+  sharing?: "shared" | "mine"; // shared with others, or only mine
+};
+
+// The Costs that match a search in My Costs.
+export function filterCostLines(lines: CostLine[], filter: CostFilter): CostLine[] {
+  const query = fold(filter.query?.trim() ?? "");
+  return lines.filter(
+    ({ cost }) =>
+      (!query || fold(cost.name).includes(query)) &&
+      (!filter.categoryId || cost.categoryId === filter.categoryId) &&
+      (!filter.sharing || (filter.sharing === "shared") === (cost.sharing !== "personal")),
+  );
+}
+
+// The Costs that go along when a Student copies a Trip: the shared and
+// Per-person ones and the Student's own, never other people's own Costs
+// or anything in the Bin.
+export function tripCostsToCopy(plan: StayPlan, tripId: string, viewerId: string): Cost[] {
+  return plan.costs.filter(
+    (c) => c.tripId === tripId && !c.deletedAt && (c.sharing !== "personal" || c.createdBy === viewerId),
+  );
+}
+
+export type ExportRow = {
+  month: MonthKey;
+  categoryId: string;
+  name: string;
+  sharing: Cost["sharing"];
+  tripName: string | null;
+  amount: Cents; // my part
+};
+
+// The plan as rows for a spreadsheet: every Cost in every month it counts in,
+// with the viewing Student's amount. They add up to the overview's total.
+export function exportRows(plan: StayPlan, viewerId: string): ExportRow[] {
+  const { months, costs } = overview(plan, viewerId);
+  const tripName = new Map(liveTrips(plan).map((t) => [t.id, t.name]));
+  const row = (month: MonthKey, line: CostLine): ExportRow => ({
+    month,
+    categoryId: line.cost.categoryId,
+    name: line.cost.name,
+    sharing: line.cost.sharing,
+    tripName: line.cost.tripId ? (tripName.get(line.cost.tripId) ?? null) : null,
+    amount: line.myAmount,
+  });
+  return months.flatMap(({ month }) => {
+    const view = monthView(plan, viewerId, month);
+    const stayRows = view.categories.flatMap((c) => c.costs.map((line) => row(month, line)));
+    const tripRows = costs
+      .filter((line) => line.cost.tripId && line.months.includes(month))
+      .map((line) => row(month, line));
+    return [...stayRows, ...tripRows];
+  });
 }

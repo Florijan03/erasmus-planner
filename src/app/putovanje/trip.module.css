@@ -246,3 +246,25 @@ section.who {
   border: 1px solid var(--rule);
   border-left: 5px solid var(--orange);
 }
+
+.copyTrip {
+  display: grid;
+  gap: 2px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+}
+
+.copyTrip button {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  color: var(--tile);
+  font-weight: 600;
+}
+
+.copyTrip span {
+  font-size: 13px;
+  color: var(--soft);
+}

@@ -72,3 +72,64 @@
 .costName .outside {
   color: var(--danger);
 }
+
+/* Search and filters above the list. */
+.filters {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.filterRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.sharing {
+  display: flex;
+  padding: 3px;
+  background: var(--rule);
+  border-radius: 10px;
+}
+
+.sharing button {
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.sharing button[aria-checked="true"] {
+  background: var(--card);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+@media (max-width: 400px) {
+  .filterRow {
+    grid-template-columns: 1fr;
+  }
+
+  .sharing button {
+    flex: 1;
+  }
+}
+
+.found {
+  margin: 0;
+  font-size: 14px;
+  color: var(--soft);
+}
+
+.found b {
+  color: var(--ink);
+}
+
+.found button {
+  margin-left: 6px;
+  color: var(--tile);
+  font-weight: 600;
+}

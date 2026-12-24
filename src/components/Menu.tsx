@@ -32,6 +32,7 @@ const ICONS = {
       <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" />
     </>
   ),
+  export: <path d="M12 3v12M7 10l5 5 5-5M4 19h16" />,
   bin: <path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5M14 11v5" />,
   signOut: <path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />,
 };
@@ -65,6 +66,7 @@ export function Menu({ name, email, isAdmin }: { name: string; email: string; is
     { href: "/troskovi", label: "Moji troškovi", icon: ICONS.costs },
     { href: "/putovanja", label: "Putovanja", icon: ICONS.trips },
     { href: "/kategorije", label: "Kategorije", icon: ICONS.categories },
+    { href: "/izvoz", label: "Izvoz plana", icon: ICONS.export },
     { href: "/kos", label: "Koš", icon: ICONS.bin },
     { href: "/postavke", label: "Postavke", icon: ICONS.settings },
     ...(isAdmin ? [{ href: "/admin", label: "Admin", icon: ICONS.admin }] : []),

@@ -153,6 +153,22 @@ button {
   font-size: 13px;
 }
 
+/* "na mjesec prosječno 1.145 €" under the dates: the number to plan around. */
+.hero-text .average {
+  margin-top: 12px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.average b {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.1;
+  color: var(--tile);
+}
+
 .fruit {
   flex: none;
   position: relative;
@@ -359,4 +375,21 @@ select:focus {
 
 .outside-tag {
   color: var(--danger);
+}
+
+/* Printing (Izvoz plana): plain paper, no tile band or app chrome. */
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .page::before,
+  .topbar {
+    display: none;
+  }
 }
