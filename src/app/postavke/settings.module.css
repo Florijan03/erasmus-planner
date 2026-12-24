@@ -1,70 +1,129 @@
-.section {
-  margin-top: 24px;
+/* Who is signed in: initial, name and email. */
+.me {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
 }
 
-.section h2 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 24px;
-  margin: 0;
-}
-
-.hint {
-  margin: 2px 0 12px;
-  color: var(--soft);
-  font-size: 14px;
-}
-
-.profile {
+.avatar {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
   display: grid;
-  gap: 16px;
-  margin-top: 10px;
+  place-items: center;
+  background: var(--orange);
+  color: var(--on-orange);
+  font-family: var(--font-display);
+  font-size: 26px;
 }
 
-.profile :global(.btn) {
+.me b {
+  display: block;
+  font-size: 17px;
+}
+
+.me small {
+  color: var(--soft);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.group {
+  margin: 22px 0 6px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+/* Grouped rows: each shows its value and opens in place. */
+.rows {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.row + .row {
+  border-top: 1px solid var(--rule);
+}
+
+.row summary,
+.fixed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 50px;
+  padding: 0 14px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.row summary::-webkit-details-marker {
+  display: none;
+}
+
+.fixed {
+  cursor: default;
+}
+
+.value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--soft);
+}
+
+.value::after {
+  content: "›";
+  margin-left: 8px;
+  color: var(--tile);
+  font-size: 20px;
+  vertical-align: -1px;
+}
+
+.row[open] .value::after {
+  display: inline-block;
+  transform: rotate(90deg);
+}
+
+.plain {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--soft);
+}
+
+.editor {
+  display: grid;
+  gap: 10px;
+  padding: 2px 14px 16px;
+}
+
+.editor small,
+.note {
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.note {
+  margin: 6px 4px 0;
+}
+
+.editor :global(.btn) {
   justify-self: start;
   min-height: 44px;
   padding: 0 22px;
 }
 
-.field {
-  display: grid;
-  gap: 6px;
-}
-
-.field > span {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.field small {
-  color: var(--soft);
-  font-size: 13px;
-}
-
-.email {
-  margin: 0;
-  padding: 10px 12px;
-  border: 1px dashed var(--rule);
-  border-radius: 10px;
-  color: var(--soft);
-  overflow-wrap: anywhere;
-}
-
-.error {
-  margin: 0;
-  color: var(--danger);
-}
-
-.saved {
-  margin: 0;
-  padding: 8px 12px;
-  border-radius: 10px;
-  border-left: 4px solid var(--tile);
-  background: var(--card);
-}
-
-/* Hrvatski / English: the chosen one is outlined in tile blue. */
 .languages {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -73,15 +132,40 @@
 
 .languages button {
   width: 100%;
-  min-height: 52px;
-  background: var(--card);
+  min-height: 48px;
+  background: var(--bg);
   border: 1px solid var(--rule);
-  border-radius: 14px;
-  font-size: 16px;
+  border-radius: 12px;
   font-weight: 600;
 }
 
 .languages button[aria-checked="true"] {
   border: 2px solid var(--tile);
   color: var(--tile);
+}
+
+.signOut {
+  margin-top: 22px;
+}
+
+.signOut button {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  text-align: left;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.error {
+  margin: 12px 0 0;
+  color: var(--danger);
+}
+
+.saved {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border-left: 4px solid var(--tile);
+  background: var(--card);
 }

@@ -13,10 +13,21 @@ export const BACK_COSTS: Back = { href: "/troskovi", menu: "costs" };
 
 // The top line of every screen, with the secondary ≡ menu. Inner screens
 // start with a link to the screen above them, as on an iPhone.
-export function Topbar({ student, back, label }: { student: Student; back?: Back; label?: string }) {
+// `compact` is for the overview: only the menu, so the stay's name sits at the top.
+export function Topbar({
+  student,
+  back,
+  label,
+  compact = false,
+}: {
+  student: Student;
+  back?: Back;
+  label?: string;
+  compact?: boolean;
+}) {
   const t = dictionary(student.language);
   return (
-    <div className="topbar">
+    <div className={compact ? "topbar compact" : "topbar"}>
       {back ? (
         <Link href={back.href} className="back">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden>
@@ -25,7 +36,7 @@ export function Topbar({ student, back, label }: { student: Student; back?: Back
           {"menu" in back ? t.menu[back.menu] : back.label}
         </Link>
       ) : (
-        <span>{label ?? t.appName}</span>
+        <span>{compact ? null : (label ?? t.appName)}</span>
       )}
       <Menu name={student.name} email={student.email} isAdmin={student.isAdmin} />
     </div>

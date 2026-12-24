@@ -50,38 +50,39 @@ export function CostsList({
             placeholder={c.search}
             aria-label={c.searchLabel}
           />
-          <div className={styles.filterRow}>
-            <select
-              value={filter.categoryId ?? ""}
-              onChange={(e) => setFilter({ ...filter, categoryId: e.target.value || undefined })}
-              aria-label={t.costForm.category}
-            >
-              <option value="">{c.allCategories}</option>
-              {used.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-            <div className={styles.sharing} role="radiogroup" aria-label={t.costForm.whoPays}>
-              {(
-                [
-                  [undefined, c.all],
-                  ["shared", c.shared],
-                  ["mine", c.mine],
-                ] as const
-              ).map(([value, label]) => (
-                <button
-                  key={label}
-                  type="button"
-                  role="radio"
-                  aria-checked={filter.sharing === value}
-                  onClick={() => setFilter({ ...filter, sharing: value })}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+          {/* One row of chips: who pays, then the Categories in use. */}
+          <div className={styles.chips}>
+            {(
+              [
+                [undefined, c.all],
+                ["shared", c.shared],
+                ["mine", c.mine],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={value === undefined ? !filter.sharing && !filter.categoryId : filter.sharing === value}
+                onClick={() =>
+                  setFilter(value === undefined ? { query: filter.query } : { ...filter, sharing: value })
+                }
+              >
+                {label}
+              </button>
+            ))}
+            <span className={styles.chipGap} aria-hidden />
+            {used.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                aria-pressed={filter.categoryId === cat.id}
+                onClick={() =>
+                  setFilter({ ...filter, categoryId: filter.categoryId === cat.id ? undefined : cat.id })
+                }
+              >
+                {cat.name}
+              </button>
+            ))}
           </div>
           {filtering && (
             <p className={styles.found} role="status">
@@ -122,7 +123,7 @@ export function CostsList({
                     </span>
                     <b className="num">
                       {formatMoney(line.myAmount, lang)}
-                      {line.cost.recurrence.kind === "monthly" && <small>{c.perMonth}</small>}
+                      {line.cost.recurrence.kind === "monthly" && <span className={styles.perMonth}>{c.perMonth}</span>}
                     </b>
                   </Link>
                 </li>

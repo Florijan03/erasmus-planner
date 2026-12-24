@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Orange } from "@/components/Orange";
 import { BACK_TRIPS, Topbar } from "@/components/Topbar";
 import type { Student } from "@/lib/auth";
 import type { CategoryWithOwner } from "@/lib/categories";
@@ -9,7 +8,6 @@ import {
   canEditCost,
   formatDate,
   formatMoney,
-  formatWholeEuros,
   monthName,
   stayMonths,
   tripView,
@@ -53,47 +51,68 @@ export function TripScreen({
     return mine.stay.students.find((s) => s.id === id)?.name ?? t.otherStudent;
   };
 
-  // How a Cost on this Trip is paid, in a few words.
-  const label = ({ cost }: CostLine) => {
-    if (cost.sharing === "shared") return t.trip.labelShared;
-    if (cost.sharing === "per-person") return t.trip.labelPerPerson(formatMoney(cost.amount, lang));
-    if (cost.createdBy !== student.id) return t.trip.labelTheirs(nameOf(cost.createdBy));
-    return cost.isPrivate ? t.trip.labelPrivate : shared ? t.trip.labelMine : null;
+  const inStay = stayMonths(mine.stay.arrivesOn, mine.stay.departsOn).includes(view.month);
+  const nights = Math.round((Date.parse(trip.endsOn) - Date.parse(trip.startsOn)) / 86_400_000);
+  const myShare = view.total > 0 ? Math.round((view.myTotal / view.total) * 100) : 0;
+  const others = trip.participantIds.filter((id) => id !== student.id);
+  const othersName = others.length === 1 ? nameOf(others[0]) : t.trip.othersLabel;
+
+  // Who pays a Cost on this Trip, as a short tag.
+  const tag = ({ cost }: CostLine): { text: string; kind: "shared" | "perPerson" | "mine" | "theirs" } => {
+    if (cost.sharing === "shared") return { text: t.trip.tagShared, kind: "shared" };
+    if (cost.sharing === "per-person") return { text: t.trip.tagPerPerson, kind: "perPerson" };
+    if (cost.createdBy !== student.id) return { text: nameOf(cost.createdBy), kind: "theirs" };
+    return { text: cost.isPrivate ? t.trip.tagPrivate : t.trip.tagMine, kind: "mine" };
   };
+
 
   return (
     <I18nProvider lang={lang}>
       <Topbar student={student} back={BACK_TRIPS} />
 
-      <div className="hero">
-        <div className="hero-text">
-          <h1 className="title">{trip.name}</h1>
-          <p>
-            {formatDate(trip.startsOn, lang)} – {formatDate(trip.endsOn, lang)}
-            <br />
-            {stayMonths(mine.stay.arrivesOn, mine.stay.departsOn).includes(view.month) ? (
-              t.trips.countsIn(monthName(view.month, lang))
-            ) : (
-              <span className="outside-tag">{t.trip.outsideStay}</span>
-            )}
-          </p>
+      {/* The Trip, who goes, and my part against the whole Trip. */}
+      <div className={styles.head}>
+        <h1 className="title">{trip.name}</h1>
+        <span className={styles.avatars} aria-label={trip.participantIds.map(nameOf).join(", ")}>
+          {trip.participantIds.map((id) => (
+            <span key={id} className={id === student.id ? styles.me : undefined}>
+              {(id === student.id ? student.name : nameOf(id))[0]?.toUpperCase()}
+            </span>
+          ))}
+        </span>
+      </div>
+      <p className={styles.when}>
+        {inStay
+          ? t.trip.nightsLine(
+              `${formatDate(trip.startsOn, lang)} – ${formatDate(trip.endsOn, lang)}`,
+              t.dates.nights(nights),
+              monthName(view.month, lang),
+            )
+          : `${formatDate(trip.startsOn, lang)} – ${formatDate(trip.endsOn, lang)}`}
+        {!inStay && <span className="outside-tag"> · {t.trip.outsideStay}</span>}
+      </p>
+
+      <div className={styles.split}>
+        <div className={styles.two}>
+          <div>
+            <small>{shared ? t.trip.yourPartLabel : t.trip.tripTotalLabel}</small>
+            <b className="num">{formatMoney(view.myTotal, lang)}</b>
+          </div>
           {shared && (
-            <p className={styles.people}>
-              {t.trip.going}
-              {trip.participantIds.map(nameOf).join(", ")}
-              <br />
-              {t.trip.wholeTrip}
-              <b className="num">{formatMoney(view.total, lang)}</b>
-            </p>
+            <div>
+              <small>{t.trip.wholeTripLabel}</small>
+              <b className={`num ${styles.whole}`}>{formatMoney(view.total, lang)}</b>
+            </div>
           )}
         </div>
-        <div className="fruit">
-          <Orange size={120} leaf />
-          <div className="fruit-label">
-            <small>{shared ? t.trip.yourPart : t.trip.trip}</small>
-            <b className="num">{formatWholeEuros(view.myTotal, lang)}</b>
-          </div>
-        </div>
+        {shared && view.total > 0 && (
+          <>
+            <span className={styles.share} aria-hidden>
+              <i style={{ width: `${myShare}%` }} />
+            </span>
+            <small>{t.trip.shareSplit(myShare, othersName, 100 - myShare)}</small>
+          </>
+        )}
       </div>
 
       {error && (
@@ -114,43 +133,40 @@ export function TripScreen({
         </p>
       )}
 
+      {/* One flat list; a tag says who pays each Cost. */}
       <section className={styles.section}>
         {view.categories.length === 0 ? (
           <p className={styles.hint}>{t.trip.empty}</p>
         ) : (
-          view.categories.map((category) => (
-            <div key={category.categoryId} className={styles.category}>
-              <div className={styles.row}>
-                <span>{names.get(category.categoryId) ?? t.other}</span>
-                <b className="num">{formatMoney(category.total, lang)}</b>
-              </div>
-              <span className={styles.bar}>
-                <i style={{ width: `${(category.total / Math.max(1, view.myTotal)) * 100}%` }} />
-              </span>
-              <ul className={styles.costs}>
-                {category.costs.map((line) => {
-                  const body = (
-                    <>
-                      <span>
-                        {line.cost.name}
-                        {label(line) && <small className={styles.label}>{label(line)}</small>}
-                      </span>
-                      <span className="num">{formatMoney(line.myAmount, lang)}</span>
-                    </>
-                  );
-                  return (
-                    <li key={line.cost.id}>
-                      {canEditCost(line.cost, student.id, [trip]) ? (
-                        <Link href={`/trosak/${line.cost.id}`}>{body}</Link>
-                      ) : (
-                        <div className={styles.static}>{body}</div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))
+          <ul className={styles.list}>
+            {view.categories.flatMap((category) =>
+              category.costs.map((line) => {
+                const body = (
+                  <>
+                    <span>
+                      {line.cost.name}
+                      <small>
+                        <span className={`${styles.tag} ${styles[tag(line).kind]}`}>{tag(line).text}</span>
+                        {names.get(category.categoryId) ?? t.other}
+                      </small>
+                    </span>
+                    <span className={line.myAmount ? "num" : `num ${styles.notMine}`}>
+                      {formatMoney(line.myAmount, lang)}
+                    </span>
+                  </>
+                );
+                return (
+                  <li key={line.cost.id}>
+                    {canEditCost(line.cost, student.id, [trip]) ? (
+                      <Link href={`/trosak/${line.cost.id}`}>{body}</Link>
+                    ) : (
+                      <div className={styles.static}>{body}</div>
+                    )}
+                  </li>
+                );
+              }),
+            )}
+          </ul>
         )}
       </section>
 

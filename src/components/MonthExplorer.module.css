@@ -138,15 +138,22 @@
   color: var(--soft);
 }
 
-.tripsTitle {
-  margin: 18px 0 8px;
-  font-size: 14px;
-  color: var(--soft);
-  font-weight: 600;
-}
 
 .pick {
   margin: 14px 0 0;
   text-align: center;
   color: var(--soft);
+}
+
+/* A Trip in the month: a row like a Category, with a tile-blue bar. */
+.tripRow {
+  display: block;
+  padding: 11px 0 9px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.tripRow .bar i {
+  background: var(--tile);
 }

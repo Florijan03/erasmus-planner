@@ -268,3 +268,141 @@ section.who {
   font-size: 13px;
   color: var(--soft);
 }
+
+/* The Trip's name with round initials of who goes. */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.avatars {
+  display: flex;
+  flex: none;
+}
+
+.avatars span {
+  width: 32px;
+  height: 32px;
+  margin-left: -8px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  display: grid;
+  place-items: center;
+  background: var(--tile);
+  color: var(--on-tile);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.avatars .me {
+  background: var(--orange);
+  color: var(--on-orange);
+}
+
+.when {
+  margin: 4px 0 0;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+/* My part beside the whole Trip, with a bar of how much is mine. */
+.split {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.two small,
+.split > small {
+  display: block;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.two b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.05;
+}
+
+.two .whole {
+  color: var(--soft);
+}
+
+.share {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--tile) 16%, transparent);
+  overflow: hidden;
+}
+
+.share i {
+  display: block;
+  height: 100%;
+  background: var(--orange);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list a,
+.list .static {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.list small {
+  display: block;
+  margin-top: 2px;
+  color: var(--soft);
+  font-size: 12px;
+}
+
+.notMine {
+  color: var(--soft);
+}
+
+/* Who pays: a small tag before the Category. */
+.tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--rule);
+  color: var(--ink);
+}
+
+.tag.shared {
+  background: color-mix(in srgb, var(--tile) 16%, transparent);
+  color: var(--tile);
+}
+
+.tag.perPerson {
+  background: color-mix(in srgb, var(--orange) 22%, transparent);
+  color: var(--ink);
+}

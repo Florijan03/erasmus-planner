@@ -80,43 +80,55 @@
   margin-top: 16px;
 }
 
-.filterRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-}
-
-.sharing {
+/* Who pays and Categories as one row of chips to swipe. */
+.chips {
   display: flex;
-  padding: 3px;
-  background: var(--rule);
-  border-radius: 10px;
+  gap: 6px;
+  margin: 0 -16px;
+  padding: 2px 16px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.sharing button {
+.chips button {
+  flex: none;
   min-height: 38px;
-  padding: 0 10px;
-  border-radius: 8px;
-  font-size: 14px;
+  padding: 0 14px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--card);
   color: var(--ink);
+  font-size: 14px;
   white-space: nowrap;
 }
 
-.sharing button[aria-checked="true"] {
-  background: var(--card);
+.chips button[aria-pressed="true"] {
+  background: var(--tile);
+  border-color: var(--tile);
+  color: var(--on-tile);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
 }
 
-@media (max-width: 400px) {
-  .filterRow {
-    grid-template-columns: 1fr;
-  }
-
-  .sharing button {
-    flex: 1;
-  }
+.chipGap {
+  flex: none;
+  width: 1px;
+  margin: 6px 2px;
+  background: var(--rule);
 }
+
+/* "/MJ" beside a monthly amount, so it never reads as a one-off. */
+.perMonth {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--tile) 14%, transparent);
+  color: var(--tile);
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: 2px;
+}
+
 
 .found {
   margin: 0;

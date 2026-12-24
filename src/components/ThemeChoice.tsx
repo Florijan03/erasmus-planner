@@ -74,3 +74,10 @@ export function ThemeChoice() {
     </div>
   );
 }
+
+// The name of the theme in use, for a settings row.
+export function ThemeName() {
+  const { t } = useI18n();
+  const theme = useSyncExternalStore(subscribe, read, () => "system" as Theme);
+  return <>{t.theme[theme][0]}</>;
+}

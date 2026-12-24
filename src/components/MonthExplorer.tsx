@@ -38,7 +38,7 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames }: Props) 
         {months.map(({ month, total }) => {
           const on = month === selected;
           // Only the chosen month is big; the others are all the same size.
-          const size = on ? 68 : selected ? 42 : 50;
+          const size = on ? 58 : 42;
           return (
             <button
               key={month}
@@ -100,19 +100,18 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames }: Props) 
             ))
           )}
 
-          {view.trips.length > 0 && (
-            <>
-              <h3 className={styles.tripsTitle}>{t.month.trips}</h3>
-              {view.trips.map(({ trip, total }) => (
-                <Link key={trip.id} href={`/putovanje/${trip.id}`} className="trip-card">
-                  <span>
-                    <b>{trip.name}</b>
-                  </span>
-                  <span className="num">{formatMoney(total, lang)}</span>
-                </Link>
-              ))}
-            </>
-          )}
+          {/* A Trip is one row among the Categories, in tile blue, opening the Trip. */}
+          {view.trips.map(({ trip, total }) => (
+            <Link key={trip.id} href={`/putovanje/${trip.id}`} className={styles.tripRow}>
+              <span className={styles.row}>
+                <span>{t.month.tripLabel(trip.name)}</span>
+                <b className="num">{formatMoney(total, lang)}</b>
+              </span>
+              <span className={styles.bar}>
+                <i style={{ width: `${(total / view.total) * 100}%` }} />
+              </span>
+            </Link>
+          ))}
         </section>
       )}
     </>

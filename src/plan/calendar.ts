@@ -89,3 +89,21 @@ export function pickRange(current: DateRange | null, tapped: IsoDate): DateRange
   if (!current || current.end || tapped < current.start) return { start: tapped, end: null };
   return { start: current.start, end: tapped };
 }
+
+// Weekends of a month (counted by their Saturday) that lie within the stay
+// and that no Trip touches: room for another Trip.
+export function freeWeekends(
+  month: MonthKey,
+  stay: { arrivesOn: IsoDate; departsOn: IsoDate },
+  trips: { startsOn: IsoDate; endsOn: IsoDate }[],
+): number {
+  let free = 0;
+  for (let date = `${month}-01`; date.startsWith(month); date = plusDays(date, 1)) {
+    if (toDate(date).getUTCDay() !== 6) continue;
+    const sunday = plusDays(date, 1);
+    if (date < stay.arrivesOn || sunday > stay.departsOn) continue;
+    if (trips.some((t) => t.startsOn <= sunday && t.endsOn >= date)) continue;
+    free += 1;
+  }
+  return free;
+}

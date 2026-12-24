@@ -77,6 +77,7 @@ export { changeTripParticipants, type ParticipantChange } from "./trip-changes";
 export {
   addMonths,
   calendarMonth,
+  freeWeekends,
   pickRange,
   type CalendarDay,
   type CalendarWeek,

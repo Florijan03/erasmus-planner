@@ -19,6 +19,7 @@ import {
   type SplitMode,
   type Trip,
 } from "@/plan";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import { useI18n } from "@/i18n/I18n";
 import { deleteCost, saveCost, type CostFormState } from "./actions";
 import styles from "./CostForm.module.css";
@@ -198,20 +199,18 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
         {trip && <input type="hidden" name="tripId" value={trip.id} />}
         {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
 
-        <label className={styles.field}>
-          <span>{f.name}</span>
+        {/* The amount first, with what it does right under it. */}
+        <div className={styles.top}>
           <input
             name="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={f.namePlaceholder}
+            aria-label={f.name}
             autoComplete="off"
             required
+            className={styles.nameInput}
           />
-        </label>
-
-        <label className={styles.field}>
-          <span>{shared ? f.totalAmount : f.amount}</span>
           <span className={styles.amount}>
             <input
               name="amount"
@@ -219,12 +218,28 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
               onChange={(e) => changeAmount(e.target.value)}
               inputMode="decimal"
               placeholder="0"
+              aria-label={shared ? f.totalAmount : f.amount}
               autoComplete="off"
               required
             />
             <b>€</b>
           </span>
-        </label>
+          <div className={styles.effect} aria-live="polite">
+            {cents === null ? (
+              <span className={styles.muted}>{f.effectEmpty}</span>
+            ) : !line ? (
+              <span className={styles.muted}>{f.previewNotMine}</span>
+            ) : line.months.length === 0 ? (
+              <span className={styles.warn}>{f.previewOutside}</span>
+            ) : (
+              <>
+                {shared && <span>{f.effectYourPart(formatMoney(line.myAmount, lang))}</span>}
+                {!trip && recurrence === "monthly" && <span>{f.effectMonths(line.months.length)}</span>}
+                <span>{trip ? f.effectTrip(formatMoney(line.total, lang)) : f.effectWholeStay(formatMoney(line.total, lang))}</span>
+              </>
+            )}
+          </div>
+        </div>
 
         {!trip && (
           <>
@@ -403,7 +418,7 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
 
         <fieldset className={styles.field}>
           <legend>{f.category}</legend>
-          <div className={styles.chips}>
+          <div className={styles.categoryGrid}>
             {categories.map((c) => {
               const allowed = canPlaceInCategory(c, people);
               return (
@@ -418,15 +433,16 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
                     required
                   />
                   <span className={c.kind === "built-in" ? undefined : styles.own}>
-                    {c.name}
-                    {c.kind === "shared" && <small>{f.sharedCategory}</small>}
+                    <CategoryIcon name={c.name} builtIn={c.kind === "built-in"} />
+                    <small>{c.name}</small>
                   </span>
                 </label>
               );
             })}
             {!trip && (
               <Link href="/kategorije" className={styles.newCategory}>
-                {f.newCategory}
+                <b aria-hidden>+</b>
+                <small>{f.newCategory}</small>
               </Link>
             )}
           </div>
@@ -443,22 +459,6 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
           </span>
           <textarea name="note" value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
         </label>
-
-        <p className={styles.preview}>
-          {cents === null ? (
-            f.previewEmpty
-          ) : !line ? (
-            f.previewNotMine
-          ) : line.months.length === 0 ? (
-            <span className={styles.outside}>{f.previewOutside}</span>
-          ) : (
-            <>
-              {trip ? f.forTrip : shared ? f.yourPartWholeStay : f.wholeStay}
-              <b className="num">{formatMoney(line.total, lang)}</b>
-              {!trip && recurrence === "monthly" && ` (${line.months.length} × ${formatMoney(line.myAmount, lang)})`}
-            </>
-          )}
-        </p>
 
         {error && (
           <p className={styles.error} role="alert">

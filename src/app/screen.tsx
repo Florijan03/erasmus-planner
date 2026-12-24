@@ -4,10 +4,9 @@ import { Topbar } from "@/components/Topbar";
 import { MonthExplorer } from "@/components/MonthExplorer";
 import type { Student } from "@/lib/auth";
 import type { MyPlan } from "@/lib/my-plan";
-import type { ErasmusStay } from "@/lib/stays";
 import { I18nProvider } from "@/i18n/I18n";
 import { dictionary } from "@/i18n/dictionary";
-import { formatDate, formatWholeEuros, overview } from "@/plan";
+import { formatDate, formatWholeEuros, liveTrips, overview } from "@/plan";
 
 // The overview: the stay's total in a big orange, the months as a row of
 // oranges, and the chosen month's Costs below.
@@ -31,19 +30,15 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
 
   return (
     <I18nProvider lang={lang}>
-      <Topbar student={student} label={t.overview.stayYear(academicYear(stay))} />
+      <Topbar student={student} compact />
 
-      <div className="hero">
+      <div className="hero overview-hero">
         <div className="hero-text">
           <h1 className="title">{stay.city}</h1>
           <p>
             {formatDate(stay.arrivesOn, lang)} – {formatDate(stay.departsOn, lang)}
             <br />
             {t.overview.months(plan.months.length)}
-          </p>
-          <p className="average">
-            {t.overview.average}
-            <b className="num">{formatWholeEuros(plan.averagePerMonth, lang)}</b>
           </p>
         </div>
         <div className="fruit">
@@ -53,6 +48,17 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
             <b className="num">{formatWholeEuros(plan.total, lang)}</b>
           </div>
         </div>
+      </div>
+
+      <div className="stay-summary">
+        <div>
+          <small>{t.overview.averageLabel}</small>
+          <b className="num">{formatWholeEuros(plan.averagePerMonth, lang)}</b>
+        </div>
+        <Link href="/putovanja">
+          <small>{t.menu.trips}</small>
+          <b>{t.overview.tripsLink(liveTrips(mine.plan).length)} ›</b>
+        </Link>
       </div>
 
       {plan.outsideStay.length > 0 && (
@@ -110,10 +116,4 @@ function NoStay({ student }: { student: Student }) {
       </section>
     </>
   );
-}
-
-function academicYear(stay: ErasmusStay) {
-  const from = stay.arrivesOn.slice(0, 4);
-  const to = stay.departsOn.slice(0, 4);
-  return from === to ? from : `${from}/${to.slice(2)}`;
 }
