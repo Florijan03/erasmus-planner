@@ -363,6 +363,11 @@ section.who {
   padding: 0;
 }
 
+.list button {
+  width: 100%;
+  text-align: left;
+}
+
 .list a,
 .list button,
 .list .static {

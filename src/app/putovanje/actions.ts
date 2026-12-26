@@ -54,14 +54,16 @@ export async function createTrip(form: FormData) {
   redirect(`/putovanje/${data.id}`, RedirectType.replace);
 }
 
+// Edited on the Trip's edit screen; saved, back to the Trip (?gotovo steps
+// back over the edit screen, see ArrivedAfterSaving).
 export async function updateTrip(form: FormData) {
   const id = text(form, "tripId");
-  const page = `/putovanje/${id}`;
+  const page = `/putovanje/${id}/uredi`;
   const { fields } = await tripFields(form, page);
   const supabase = await createClient();
   const { data, error } = await supabase.from("trips").update(fields).eq("id", id).select("id");
   if (error || data.length === 0) redirect(`${page}?greska=spremanje`, RedirectType.replace);
-  redirect(page, RedirectType.replace);
+  redirect(`/putovanje/${id}?gotovo`, RedirectType.replace);
 }
 
 // Sends a Trip and its Costs to the Bin. Only its creator may.
@@ -70,8 +72,8 @@ export async function deleteTrip(form: FormData) {
   const id = text(form, "tripId");
   const supabase = await createClient();
   const { error } = await supabase.rpc("bin_trip", { trip: id });
-  if (error) redirect(`/putovanje/${id}?greska=spremanje`, RedirectType.replace);
-  redirect("/putovanja", RedirectType.replace);
+  if (error) redirect(`/putovanje/${id}/uredi?greska=spremanje`, RedirectType.replace);
+  redirect("/putovanja?gotovo", RedirectType.replace);
 }
 
 // Adds Students to a Trip, removes one, or takes the current Student off it.
@@ -94,9 +96,10 @@ export async function changeParticipants(form: FormData) {
     trip: id,
     participants: next,
   });
-  if (error) redirect(`/putovanje/${id}?greska=sudionici`, RedirectType.replace);
-  if (change === "leave") redirect("/putovanja", RedirectType.replace);
-  redirect(reset ? `/putovanje/${id}?obavijest=${reset}` : `/putovanje/${id}`, RedirectType.replace);
+  // Who goes is changed on the edit screen, which stays open.
+  if (error) redirect(`/putovanje/${id}/uredi?greska=sudionici`, RedirectType.replace);
+  if (change === "leave") redirect("/putovanja?gotovo", RedirectType.replace);
+  redirect(reset ? `/putovanje/${id}/uredi?obavijest=${reset}` : `/putovanje/${id}/uredi`, RedirectType.replace);
 }
 
 // Copies a Trip as a starting point for a new one (Sevilla → Granada): the
@@ -106,7 +109,7 @@ export async function copyTrip(form: FormData) {
   const student = await getCurrentStudent();
   const id = text(form, "tripId");
   const [trip, stay] = await Promise.all([getTrip(id), getMyStay(student.id)]);
-  if (!trip || !stay) redirect(`/putovanje/${id}?greska=spremanje`, RedirectType.replace);
+  if (!trip || !stay) redirect(`/putovanje/${id}/uredi?greska=spremanje`, RedirectType.replace);
 
   const supabase = await createClient();
   const { data: copy, error } = await supabase
@@ -114,7 +117,7 @@ export async function copyTrip(form: FormData) {
     .insert({ stay_id: stay.id, name: `${trip.name} (kopija)`, starts_on: trip.startsOn, ends_on: trip.endsOn })
     .select("id")
     .single();
-  if (error) redirect(`/putovanje/${id}?greska=spremanje`, RedirectType.replace);
+  if (error) redirect(`/putovanje/${id}/uredi?greska=spremanje`, RedirectType.replace);
 
   const people = [student.id, ...trip.participantIds.filter((p) => p !== student.id)];
   const { error: peopleError } = await supabase

@@ -68,7 +68,7 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
         </Link>
       )}
 
-      <CostSheetProvider plan={mine.plan} viewerId={student.id} students={mine.stay.students} editQuery="?od=pregled">
+      <CostSheetProvider plan={mine.plan} viewerId={student.id} students={mine.stay.students} query="?od=pregled">
         <MonthExplorer
           plan={mine.plan}
           viewerId={student.id}

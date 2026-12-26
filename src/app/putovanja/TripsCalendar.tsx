@@ -13,6 +13,7 @@ import {
 } from "@/plan";
 import { useI18n } from "@/i18n/I18n";
 import styles from "./calendar.module.css";
+import { tripColours } from "@/components/tripColor";
 
 export type CalendarTrip = { id: string; name: string; startsOn: IsoDate; endsOn: IsoDate; myTotal: number };
 
@@ -78,6 +79,7 @@ function TripsCalendar({
   const [month, setMonth] = useState(initialMonth);
   const weeks = calendarMonth(month, trips);
   const byId = new Map(trips.map((trip) => [trip.id, trip]));
+  const colours = tripColours(trips);
   const thisMonth = trips.filter((trip) => trip.startsOn.slice(0, 7) <= month && trip.endsOn.slice(0, 7) >= month);
 
   return (
@@ -131,9 +133,8 @@ function TripsCalendar({
                   styles.bar,
                   bar.startsHere ? styles.starts : "",
                   bar.endsHere ? styles.ends : "",
-                  styles[`lane${bar.lane % 3}`],
                 ].join(" ")}
-                style={{ gridColumn: `${bar.startCol + 1} / ${bar.endCol + 2}`, gridRow: bar.lane + 2 }}
+                style={{ ...colours.get(bar.tripId), gridColumn: `${bar.startCol + 1} / ${bar.endCol + 2}`, gridRow: bar.lane + 2 }}
               >
                 {trip.name}
               </Link>
@@ -148,7 +149,7 @@ function TripsCalendar({
         <ul className={styles.list}>
           {thisMonth.map((trip) => (
             <li key={trip.id}>
-              <Link href={`/putovanje/${trip.id}`}>
+              <Link href={`/putovanje/${trip.id}`} style={colours.get(trip.id)}>
                 <span>
                   <b>{trip.name}</b>
                   <small>

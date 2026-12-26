@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import {
   describeRecurrence,
+  liveTrips,
   formatMoney,
   formatWholeEuros,
   monthName,
@@ -16,7 +16,8 @@ import {
 import { useI18n } from "@/i18n/I18n";
 import { Orange } from "./Orange";
 import styles from "./MonthExplorer.module.css";
-import { CostButton, NoteMark } from "./CostSheet";
+import { CostButton, NoteMark, TripButton } from "./CostSheet";
+import { tripColours } from "./tripColor";
 
 type Props = {
   plan: StayPlan;
@@ -32,6 +33,7 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames }: Props) 
   const { lang, t } = useI18n();
   const [selected, setSelected] = useState<MonthKey | null>(null);
   const view = selected ? monthView(plan, viewerId, selected) : null;
+  const colours = tripColours(liveTrips(plan));
 
   return (
     <>
@@ -102,9 +104,10 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames }: Props) 
             ))
           )}
 
-          {/* A Trip is one row among the Categories, in tile blue, opening the Trip. */}
+          {/* A Trip is one row among the Categories, in its own colour; it
+              opens the Trip in a sheet. */}
           {view.trips.map(({ trip, total }) => (
-            <Link key={trip.id} href={`/putovanje/${trip.id}`} className={styles.tripRow}>
+            <TripButton key={trip.id} tripId={trip.id} className={styles.tripRow} style={colours.get(trip.id)}>
               <span className={styles.row}>
                 <span>{t.month.tripLabel(trip.name)}</span>
                 <b className="num">{formatMoney(total, lang)}</b>
@@ -112,7 +115,7 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames }: Props) 
               <span className={styles.bar}>
                 <i style={{ width: `${(total / view.total) * 100}%` }} />
               </span>
-            </Link>
+            </TripButton>
           ))}
         </section>
       )}

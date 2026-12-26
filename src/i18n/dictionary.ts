@@ -184,6 +184,14 @@ const hr = {
     bin: "U koš",
     binning: "Premještam…",
     each: (amount: string) => `${amount} svatko`,
+    pullUp: "povuci gore za sve detalje",
+    monthsTitle: "U kojim mjesecima",
+    monthsSum: (n: number, amount: string, total: string) => `${n} × ${amount} = ${total} za boravak`,
+    pullUpTrip: "povuci gore za putovanje",
+    openTrip: "Otvori putovanje",
+    addTripCost: "+ Dodaj trošak",
+    moreCosts: (n: number) => `+ još ${n} ${plural("hr", n, ["trošak", "troška", "troškova"])}`,
+    noTripCosts: "Još nema troškova.",
   },
 
   costs: {
@@ -683,6 +691,14 @@ const en: Dictionary = {
     bin: "To the bin",
     binning: "Moving…",
     each: (amount: string) => `${amount} each`,
+    pullUp: "pull up for all the details",
+    monthsTitle: "Which months",
+    monthsSum: (n: number, amount: string, total: string) => `${n} × ${amount} = ${total} for the stay`,
+    pullUpTrip: "pull up for the trip",
+    openTrip: "Open trip",
+    addTripCost: "+ Add a cost",
+    moreCosts: (n: number) => `+ ${n} more ${plural("en", n, ["cost", "costs"])}`,
+    noTripCosts: "No costs yet.",
   },
 
   costs: {

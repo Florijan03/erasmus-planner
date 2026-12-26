@@ -24,6 +24,15 @@
   animation: rise 0.18s ease-out;
 }
 
+/* A tall strip around the handle, easy to catch with a thumb. */
+.handle {
+  display: grid;
+  margin: -10px -16px 0;
+  padding: 10px 0 8px;
+  touch-action: none;
+  cursor: grab;
+}
+
 .grab {
   justify-self: center;
   width: 40px;

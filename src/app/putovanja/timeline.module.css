@@ -49,7 +49,7 @@
   color: var(--soft);
 }
 
-/* A Trip: a stop on the line, marked with an orange. */
+/* A Trip: a stop on the line, marked in its own colour. */
 .stop {
   position: relative;
   display: grid;
@@ -71,7 +71,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--orange);
+  background: var(--trip, var(--orange));
   border: 3px solid var(--bg);
 }
 

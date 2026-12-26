@@ -15,6 +15,7 @@ import {
   type TripView,
 } from "@/plan";
 import { AddSheet } from "@/components/AddSheet";
+import { tripColours } from "@/components/tripColor";
 import { TripsView } from "./TripsCalendar";
 import styles from "./timeline.module.css";
 
@@ -46,7 +47,7 @@ export function TripsScreen({ student, mine }: { student: Student; mine: MyPlan 
     return others.length ? t.trips.withPeople(others.join(", ")) : t.trips.onlyYou;
   };
   const stop = (v: TripView) => (
-    <Link key={v.trip.id} href={`/putovanje/${v.trip.id}`} className={styles.stop}>
+    <Link key={v.trip.id} href={`/putovanje/${v.trip.id}`} className={styles.stop} style={colours.get(v.trip.id)}>
       <span className={styles.stopHead}>
         <b>{v.trip.name}</b>
         <span className="num">{formatMoney(v.myTotal, lang)}</span>
@@ -57,6 +58,7 @@ export function TripsScreen({ student, mine }: { student: Student; mine: MyPlan 
       </small>
     </Link>
   );
+  const colours = tripColours(trips.map((v) => v.trip));
   const outside = trips.filter((v) => !months.includes(v.month));
 
   const timeline = (

@@ -5,7 +5,6 @@ import type { Student } from "@/lib/auth";
 import type { CategoryWithOwner } from "@/lib/categories";
 import type { MyPlan } from "@/lib/my-plan";
 import {
-  canDeleteTrip,
   formatDate,
   formatMoney,
   monthName,
@@ -15,24 +14,21 @@ import {
 } from "@/plan";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
-import { changeParticipants, copyTrip, deleteTrip, updateTrip } from "../actions";
-import { TripForm } from "../TripForm";
 import styles from "../trip.module.css";
 
-// One Trip: who goes, my part and the whole Trip, its Costs by Category.
+// One Trip: who goes, my part and the whole Trip, its Costs. Editing it is
+// behind "Uredi" top right (see uredi/).
 export function TripScreen({
   student,
   mine,
   tripCategories,
   tripId,
-  greska,
   obavijest,
 }: {
   student: Student;
   mine: MyPlan;
   tripCategories: CategoryWithOwner[];
   tripId: string;
-  greska?: string;
   obavijest?: string;
 }) {
   const lang = student.language;
@@ -40,11 +36,7 @@ export function TripScreen({
   const view = tripView(mine.plan, student.id, tripId);
   const { trip } = view;
   const names = new Map(tripCategories.map((c) => [c.id, c.name]));
-  const error = greska ? t.trip.errors[greska] : undefined;
   const shared = trip.participantIds.length > 1;
-  const isCreator = trip.createdBy === student.id;
-  const notOnTrip = mine.stay.students.filter((s) => !trip.participantIds.includes(s.id));
-  const resetCount = Number(obavijest) || 0;
   const justCopied = obavijest === "kopija";
   const nameOf = (id: string) => {
     if (id === student.id) return t.you;
@@ -69,7 +61,7 @@ export function TripScreen({
   return (
     <I18nProvider lang={lang}>
       <CostSheetProvider plan={mine.plan} viewerId={student.id} students={mine.stay.students} categories={tripCategories}>
-      <Topbar student={student} back={BACK_TRIPS} />
+      <Topbar student={student} back={BACK_TRIPS} action={{ href: `/putovanje/${trip.id}/uredi`, label: t.costView.edit }} />
 
       {/* The Trip, who goes, and my part against the whole Trip. */}
       <div className={styles.head}>
@@ -116,21 +108,9 @@ export function TripScreen({
         )}
       </div>
 
-      {error && (
-        <p className={styles.error} role="alert">
-          {error}
-        </p>
-      )}
-
       {justCopied && (
         <p className={styles.notice} role="status">
           {t.trip.copied}
-        </p>
-      )}
-
-      {resetCount > 0 && (
-        <p className={styles.notice} role="status">
-          {t.trip.reset(resetCount)}
         </p>
       )}
 
@@ -177,72 +157,10 @@ export function TripScreen({
                 {nameOf(id)}
                 {id === trip.createdBy && <small>{t.trip.createdIt}</small>}
               </span>
-              {isCreator && id !== trip.createdBy && (
-                <form action={changeParticipants}>
-                  <input type="hidden" name="tripId" value={trip.id} />
-                  <input type="hidden" name="change" value="remove" />
-                  <input type="hidden" name="studentId" value={id} />
-                  <button type="submit" className={styles.danger}>
-                    {t.trip.remove}
-                  </button>
-                </form>
-              )}
-              {!isCreator && id === student.id && (
-                <form action={changeParticipants}>
-                  <input type="hidden" name="tripId" value={trip.id} />
-                  <input type="hidden" name="change" value="leave" />
-                  <button type="submit" className={styles.danger}>
-                    {t.trip.leave}
-                  </button>
-                </form>
-              )}
             </li>
           ))}
         </ul>
-        {isCreator && notOnTrip.length > 0 && (
-          <form action={changeParticipants} className={styles.addPeople}>
-            <input type="hidden" name="tripId" value={trip.id} />
-            <input type="hidden" name="change" value="add" />
-            {notOnTrip.map((s) => (
-              <label key={s.id}>
-                <input type="checkbox" name="studentId" value={s.id} />
-                <span>{s.name}</span>
-              </label>
-            ))}
-            <button type="submit" className="btn">
-              {t.trip.addPeople}
-            </button>
-          </form>
-        )}
-        {(isCreator ? trip.participantIds.length > 1 || notOnTrip.length > 0 : true) && (
-          <p className={styles.hint}>
-            {t.trip.peopleHint}
-          </p>
-        )}
       </section>
-
-      <details className={styles.edit} open={justCopied}>
-        <summary>{t.trip.edit}</summary>
-        <TripForm action={updateTrip} stay={mine.stay} trip={trip} viewerId={student.id} lang={lang} submitLabel={t.save} />
-        <form action={copyTrip} className={styles.copyTrip}>
-          <input type="hidden" name="tripId" value={trip.id} />
-          <button type="submit">{t.trip.copy}</button>
-          <span>{t.trip.copyHint}</span>
-        </form>
-        {canDeleteTrip(trip, student.id) ? (
-          <form action={deleteTrip} className={styles.delete}>
-            <input type="hidden" name="tripId" value={trip.id} />
-            <span className={styles.hint}>
-              {t.trip.deleteHint}
-            </span>
-            <button type="submit" className={styles.danger}>
-              {t.trip.delete}
-            </button>
-          </form>
-        ) : (
-          <p className={styles.hint}>{t.trip.onlyCreatorDeletes(nameOf(trip.createdBy))}</p>
-        )}
-      </details>
 
       <Link href={`/trosak/novi?putovanje=${trip.id}`} className="add-cost" aria-label={t.trip.addCost}>
         +

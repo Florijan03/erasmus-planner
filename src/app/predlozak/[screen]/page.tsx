@@ -8,6 +8,8 @@ import { BinScreen } from "@/app/kos/screen";
 import { CategoriesScreen } from "@/app/kategorije/screen";
 import { ExportScreen } from "@/app/izvoz/screen";
 import { SettingsScreen } from "@/app/postavke/screen";
+import { TripEditScreen } from "@/app/putovanje/[id]/uredi/screen";
+import { CostScreen } from "@/app/trosak/[id]/CostScreen";
 import { MoreScreen } from "@/app/vise/screen";
 import { createTrip } from "@/app/putovanje/actions";
 import { TripForm } from "@/app/putovanje/TripForm";
@@ -18,7 +20,7 @@ import { CostForm } from "@/app/trosak/CostForm";
 import { CostsScreen } from "@/app/troskovi/screen";
 import { BACK_COSTS, BACK_TRIPS, Topbar } from "@/components/Topbar";
 import { buildReport, reportCsv } from "@/lib/report";
-import { categoryUsage, stayMonths } from "@/plan";
+import { categoryUsage, costDetails, stayMonths } from "@/plan";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
 import { fixturesIn } from "../fixtures";
@@ -30,6 +32,8 @@ const SCREENS = [
   "putovanja",
   "putovanje",
   "putovanje-solo",
+  "uredi-putovanje",
+  "trosak",
   "novi-trosak",
   "zajednicki-trosak",
   "trosak-putovanja",
@@ -86,6 +90,25 @@ function render(
       return <TripsScreen student={me} mine={myPlan} />;
     case "putovanje":
       return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="sevilla" />;
+    case "uredi-putovanje":
+      return <TripEditScreen student={me} mine={myPlan} tripId="sevilla" />;
+    case "trosak": {
+      const details = costDetails(myPlan.plan, me.id, "c1")!;
+      return (
+        <>
+          <Topbar student={me} back={BACK_COSTS} action={{ href: "/trosak/c1/uredi", label: t.costView.edit }} />
+          <h1 className="title page-title">{details.cost.name}</h1>
+          <CostScreen
+            details={details}
+            students={myPlan.stay.students}
+            categories={[...stayCategories, ...tripCategories]}
+            viewerId={me.id}
+            stayMonths={stayMonths(myPlan.stay.arrivesOn, myPlan.stay.departsOn)}
+            back="/troskovi"
+          />
+        </>
+      );
+    }
     case "putovanje-solo":
       return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="madrid" />;
     case "novi-trosak":

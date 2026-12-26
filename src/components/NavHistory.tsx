@@ -74,26 +74,54 @@ function pathOf(url: string) {
   return url.split("?")[0];
 }
 
-// Goes to `href`, the screen above: a step back in the history when that is
-// where the Student came from, else in place of this screen. With `fresh` the
-// screen is loaded again, after something on it changed. With `previous` any
-// screen the Student came from will do (a form returns where it was opened),
-// except another Cost's form.
+// A form's screen, never a place to come back to after saving.
+function isForm(url: string) {
+  const path = pathOf(url);
+  return path === "/trosak/novi" || path === "/putovanje/novo" || path.endsWith("/uredi");
+}
+
+// Goes to `href`, the screen above: back through the history to where the
+// Student last was on it, else in place of this screen. Going back always
+// loads that screen again, since something on it may have changed. With
+// `previous` any screen the Student came from will do (a form returns where
+// it was opened), unless that was another form.
 export function useLeave() {
   const router = useRouter();
-  return (href: string, { fresh = false, previous: anyPrevious = false } = {}) => {
+  return (href: string, { previous: anyPrevious = false } = {}) => {
     const list = read();
-    const previous = list.at(-2);
-    const goBack =
-      !!previous && (anyPrevious ? !previous.startsWith("/trosak") : pathOf(previous) === pathOf(href));
-    if (goBack) {
-      if (fresh) window.addEventListener("popstate", () => setTimeout(() => router.refresh(), 0), { once: true });
-      window.history.back();
+    let at = -1;
+    if (anyPrevious && list.length > 1 && !isForm(list[list.length - 2])) at = list.length - 2;
+    else for (let i = list.length - 2; i >= 0 && at < 0; i--) if (pathOf(list[i]) === pathOf(href)) at = i;
+    if (at >= 0) {
+      window.addEventListener("popstate", () => setTimeout(() => router.refresh(), 0), { once: true });
+      window.history.go(at - (list.length - 1));
     } else {
       replacing = Date.now();
       router.replace(href);
     }
   };
+}
+
+// After a form on another screen saved and came here with ?gotovo, steps
+// back to this screen's earlier place in the history, so the form drops out
+// of it (else going back would return to the form).
+function Arrived() {
+  const leave = useLeave();
+  const pathname = usePathname();
+  const done = useSearchParams().has("gotovo");
+  useEffect(() => {
+    if (done) leave(pathname);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per arrival
+  }, [done, pathname]);
+  return null;
+}
+
+export function ArrivedAfterSaving() {
+  return (
+    <Suspense>
+      <Arrived />
+    </Suspense>
+  );
 }
 
 export function BackLink({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {

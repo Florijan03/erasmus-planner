@@ -151,6 +151,8 @@
 /* A Trip in the month: a row like a Category, with a tile-blue bar. */
 .tripRow {
   display: block;
+  width: 100%;
+  text-align: left;
   padding: 11px 0 9px;
   border-bottom: 1px solid var(--rule);
   color: var(--ink);
@@ -158,5 +160,5 @@
 }
 
 .tripRow .bar i {
-  background: var(--tile);
+  background: var(--trip, var(--tile));
 }

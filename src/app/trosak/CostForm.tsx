@@ -110,7 +110,7 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
   const leave = useLeave();
   const done = state.done ?? deleteState.done;
   useEffect(() => {
-    if (done) leave(done, { fresh: true, previous: true });
+    if (done) leave(done, { previous: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per result
   }, [state, deleteState]);
   const categoryName = categories.find((c) => c.id === categoryId)?.name;

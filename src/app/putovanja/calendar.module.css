@@ -103,8 +103,8 @@
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
-  background: var(--tile);
-  color: var(--on-tile);
+  background: var(--trip, var(--tile));
+  color: var(--on-trip, var(--on-tile));
 }
 
 .starts {
@@ -117,17 +117,6 @@
   border-top-right-radius: 7px;
   border-bottom-right-radius: 7px;
   margin-right: 3px;
-}
-
-/* Overlapping Trips take turns in orange so they tell apart. */
-.lane1 {
-  background: var(--orange);
-  color: var(--on-orange);
-}
-
-.lane2 {
-  background: var(--tile-b);
-  color: #fff;
 }
 
 .none {
@@ -153,8 +142,24 @@
 }
 
 .list b {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-weight: 600;
+}
+
+/* The Trip's colour, as on its bar. */
+.list b::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--trip, var(--tile));
+}
+
+.list small {
+  padding-left: 18px;
 }
 
 .list small {

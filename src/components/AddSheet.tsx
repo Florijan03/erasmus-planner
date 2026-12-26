@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useI18n } from "@/i18n/I18n";
+import { useDragToClose } from "./useDragToClose";
 import styles from "./AddSheet.module.css";
 
 type TripLink = { id: string; name: string };
@@ -44,6 +45,7 @@ export function AddSheet({ trips }: { trips: TripLink[] }) {
     setOpen(false);
     setPickTrip(false);
   }
+  const dragHandle = useDragToClose(close);
 
   return (
     <>
@@ -54,7 +56,10 @@ export function AddSheet({ trips }: { trips: TripLink[] }) {
         <>
           <button type="button" className={styles.backdrop} aria-label={a.close} tabIndex={-1} onClick={close} />
           <div className={styles.sheet} role="dialog" aria-modal="true" aria-label={a.title}>
-            <span className={styles.grab} aria-hidden />
+            {/* Pulled down by the handle, the sheet closes. */}
+            <span className={styles.handle} {...dragHandle}>
+              <span className={styles.grab} aria-hidden />
+            </span>
             {!pickTrip ? (
               <>
                 <h2>{a.title}</h2>

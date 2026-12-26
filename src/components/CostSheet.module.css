@@ -242,3 +242,139 @@
     animation: none;
   }
 }
+
+/* Under the handle: the sheet can be pulled up into the full screen. */
+.pullHint {
+  justify-self: center;
+  margin: -4px 0 4px;
+  color: var(--tile);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* A Trip's name in its own colour, as in the calendar. */
+.tripHead {
+  display: grid;
+  gap: 2px;
+}
+
+.tripHead h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.tripHead h2::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--trip, var(--tile));
+}
+
+.tripHead small {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.avatars {
+  display: flex;
+  margin-top: 6px;
+}
+
+.avatars span {
+  width: 30px;
+  height: 30px;
+  margin-right: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  display: grid;
+  place-items: center;
+  background: var(--tile);
+  color: var(--on-tile);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.avatars .me {
+  background: var(--orange);
+  color: var(--on-orange);
+}
+
+.split {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+}
+
+.split div {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+}
+
+.split div + div {
+  border-left: 1px solid var(--rule);
+}
+
+.split small {
+  color: var(--soft);
+  font-size: 12px;
+}
+
+.split b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+}
+
+.tripCosts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.tripCosts li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+
+.tripCosts li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.tripCosts small {
+  display: block;
+  color: var(--soft);
+  font-size: 12px;
+}
+
+.tripCosts .more {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.empty {
+  margin: 0;
+  color: var(--soft);
+}
+
+.actions .wide {
+  grid-column: 1 / -1;
+}

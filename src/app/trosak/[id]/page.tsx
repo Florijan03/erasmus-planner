@@ -1,58 +1,53 @@
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { BACK_COSTS, BACK_HOME, Topbar } from "@/components/Topbar";
-import { getCurrentStudent } from "@/lib/auth";
-import { listCategories } from "@/lib/categories";
-import { getCost } from "@/lib/costs";
-import { getMyStay } from "@/lib/stays";
-import { getTrip } from "@/lib/trips";
-import { canEditCost, stayMonths } from "@/plan";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
-import { CostForm } from "../CostForm";
+import { getCurrentStudent } from "@/lib/auth";
+import { listCategories } from "@/lib/categories";
+import { loadMyPlan } from "@/lib/my-plan";
+import { costDetails, stayMonths } from "@/plan";
+import { CostScreen } from "./CostScreen";
 
-
-export default function EditCostPage({ params, searchParams }: PageProps<"/trosak/[id]">) {
+export default function CostPage({ params, searchParams }: PageProps<"/trosak/[id]">) {
   return (
     <main className="page">
       <Suspense fallback={<p className="skeleton">…</p>}>
-        <EditCost params={params} searchParams={searchParams} />
+        <Cost params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-// ?od=pregled: opened from the overview's month, so going back returns there.
-async function EditCost({ params, searchParams }: PageProps<"/trosak/[id]">) {
+// One Cost with everything about it, reached by pulling its sheet up; "Uredi"
+// top right edits it. ?od=pregled: opened from the overview's month.
+async function Cost({ params, searchParams }: PageProps<"/trosak/[id]">) {
   const [{ id }, { od }] = await Promise.all([params, searchParams]);
   const fromOverview = od === "pregled";
   const student = await getCurrentStudent();
-  const [stay, cost] = await Promise.all([getMyStay(student.id), getCost(id)]);
-  if (!stay) redirect("/");
-  if (!cost || cost.deletedAt) notFound();
-  const [categories, trip] = await Promise.all([
-    listCategories(student, cost.tripId ? "trip" : "stay"),
-    cost.tripId ? getTrip(cost.tripId) : null,
-  ]);
-  if (!canEditCost(cost, student.id, trip ? [trip] : [])) notFound();
+  const [mine, tripCategories] = await Promise.all([loadMyPlan(student), listCategories(student, "trip")]);
+  if (!mine) redirect("/");
+  const details = costDetails(mine.plan, student.id, id);
+  if (!details) notFound();
+  const { cost, trip } = details;
+  const t = dictionary(student.language);
+  const query = fromOverview ? "?od=pregled" : "";
 
   return (
     <I18nProvider lang={student.language}>
       <Topbar
         student={student}
-        back={
-          trip ? { href: `/putovanje/${trip.id}`, label: trip.name } : fromOverview ? BACK_HOME : BACK_COSTS
-        }
+        back={trip ? { href: `/putovanje/${trip.id}`, label: trip.name } : fromOverview ? BACK_HOME : BACK_COSTS}
+        action={details.canEdit ? { href: `/trosak/${cost.id}/uredi${query}`, label: t.costView.edit } : undefined}
       />
-      <h1 className="title page-title">{dictionary(student.language).costForm.editTitle}</h1>
-      <CostForm
-        stay={{ ...stay, months: stayMonths(stay.arrivesOn, stay.departsOn) }}
-        categories={categories}
-        students={stay.students}
+      <h1 className="title page-title">{cost.name}</h1>
+      <CostScreen
+        details={details}
+        students={mine.stay.students}
+        categories={[...mine.categories, ...tripCategories]}
         viewerId={student.id}
-        cost={cost}
-        returnTo={fromOverview ? "/" : undefined}
-        trip={trip ?? undefined}
+        stayMonths={stayMonths(mine.stay.arrivesOn, mine.stay.departsOn)}
+        back={trip ? `/putovanje/${trip.id}` : fromOverview ? "/" : "/troskovi"}
       />
     </I18nProvider>
   );

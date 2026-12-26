@@ -21,6 +21,20 @@
      dark in both colour schemes, because the orange stays bright. */
   --on-orange: #1f2a1c;
 
+  /* A colour for each Trip (see tripColours), with the text printed on it. */
+  --trip-1: #1f4e8c;
+  --trip-2: #e57f0e;
+  --trip-3: #2f6b3a;
+  --trip-4: #b4472f;
+  --trip-5: #0e7480;
+  --trip-6: #7a4b94;
+  --on-trip-1: #ffffff;
+  --on-trip-2: #1f2a1c;
+  --on-trip-3: #ffffff;
+  --on-trip-4: #ffffff;
+  --on-trip-5: #ffffff;
+  --on-trip-6: #ffffff;
+
   --font-display: var(--font-dm-serif-display), Georgia, serif;
   --font-text: var(--font-dm-sans), system-ui, sans-serif;
 }
@@ -43,6 +57,18 @@
     --tile-a: #2b4f86;
     --tile-b: #3c67a8;
     --tile-dot: #0f141c;
+    --trip-1: #7aa8e8;
+    --trip-2: #ff9d33;
+    --trip-3: #6fbf7d;
+    --trip-4: #e88b74;
+    --trip-5: #4fc3cc;
+    --trip-6: #c09ae0;
+    --on-trip-1: #0f141c;
+    --on-trip-2: #0f141c;
+    --on-trip-3: #0f141c;
+    --on-trip-4: #0f141c;
+    --on-trip-5: #0f141c;
+    --on-trip-6: #0f141c;
     color-scheme: dark;
   }
 }
@@ -62,6 +88,18 @@
   --tile-a: #2b4f86;
   --tile-b: #3c67a8;
   --tile-dot: #0f141c;
+  --trip-1: #7aa8e8;
+  --trip-2: #ff9d33;
+  --trip-3: #6fbf7d;
+  --trip-4: #e88b74;
+  --trip-5: #4fc3cc;
+  --trip-6: #c09ae0;
+  --on-trip-1: #0f141c;
+  --on-trip-2: #0f141c;
+  --on-trip-3: #0f141c;
+  --on-trip-4: #0f141c;
+  --on-trip-5: #0f141c;
+  --on-trip-6: #0f141c;
   color-scheme: dark;
 }
 
@@ -222,6 +260,18 @@ a {
 }
 
 /* "‹ Putovanja": back to the screen above, iPhone style. */
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.topbar .topbar-action {
+  color: var(--tile);
+  font-size: 16px;
+  font-weight: 600;
+}
+
 .topbar .back {
   gap: 2px;
   margin-left: -6px;

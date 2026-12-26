@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Student } from "@/lib/auth";
 import { dictionary, type Dictionary } from "@/i18n/dictionary";
 import { Menu } from "./Menu";
@@ -17,9 +18,18 @@ export const BACK_COSTS: Back = { href: "/troskovi", menu: "costs" };
 export const BACK_MORE: Back = { href: "/vise", menu: "more", web: BACK_HOME };
 
 // The top line of every screen: a back link top left to the screen above, as
-// on an iPhone. In a browser it also holds the ≡ menu; opened from the home
-// screen the app has the tab bar at the bottom instead (see THEME_SCRIPT).
-export function Topbar({ student, back }: { student: Student; back?: Back }) {
+// on an iPhone, and on a Cost or Trip "Uredi" top right. In a browser it also
+// holds the ≡ menu; opened from the home screen the app has the tab bar at
+// the bottom instead (see THEME_SCRIPT).
+export function Topbar({
+  student,
+  back,
+  action,
+}: {
+  student: Student;
+  back?: Back;
+  action?: { href: string; label: string };
+}) {
   const t = dictionary(student.language);
   const link = (to: Back, className: string) => (
     <BackLink href={to.href} className={className}>
@@ -44,7 +54,14 @@ export function Topbar({ student, back }: { student: Student; back?: Back }) {
         ) : (
           <span />
         )}
-        <Menu name={student.name} email={student.email} isAdmin={student.isAdmin} />
+        <span className="topbar-end">
+          {action && (
+            <Link href={action.href} className="topbar-action">
+              {action.label}
+            </Link>
+          )}
+          <Menu name={student.name} email={student.email} isAdmin={student.isAdmin} />
+        </span>
       </div>
       <TabBar />
     </>
