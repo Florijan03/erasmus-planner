@@ -12,6 +12,7 @@ export type PlanItem = {
   note: string | null;
   url: string | null;
   status: PlanStatus;
+  costId?: string | null; // the Trip Cost it was turned into
 };
 
 export const PLAN_KINDS: PlanKind[] = ["visit", "eat", "try", "other"];

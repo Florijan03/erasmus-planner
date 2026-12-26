@@ -11,9 +11,10 @@ type PlanRow = {
   note: string | null;
   url: string | null;
   status: PlanItem["status"];
+  cost_id: string | null;
 };
 
-const COLUMNS = "id, trip_id, created_by, kind, name, note, url, status";
+const COLUMNS = "id, trip_id, created_by, kind, name, note, url, status, cost_id";
 
 // A Trip's plan, oldest first (Row Level Security: only its Participants).
 export async function listPlanItems(tripId: string): Promise<PlanItem[]> {
@@ -50,5 +51,6 @@ function toItem(row: PlanRow): PlanItem {
     note: row.note,
     url: row.url,
     status: row.status,
+    costId: row.cost_id,
   };
 }

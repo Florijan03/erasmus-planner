@@ -61,7 +61,11 @@ async function NewCost({ searchParams }: Pick<PageProps<"/trosak/novi">, "search
           viewerId={student.id}
           trip={trip ?? undefined}
           copyOf={copyOf ?? undefined}
-          prefill={item && item.tripId === trip?.id ? { name: item.name, note: item.note ?? undefined, categoryId } : undefined}
+          prefill={
+            item && item.tripId === trip?.id
+              ? { name: item.name, note: item.note ?? undefined, categoryId, planItemId: item.id }
+              : undefined
+          }
         />
       </Fresh>
     </I18nProvider>

@@ -32,7 +32,7 @@ type Props = {
   viewerId: string;
   cost?: Cost;
   copyOf?: Cost; // a new Cost starting from another one's values
-  prefill?: { name?: string; note?: string; categoryId?: string }; // e.g. from a Trip plan item
+  prefill?: { name?: string; note?: string; categoryId?: string; planItemId?: string }; // e.g. from a Trip plan item
   trip?: Trip; // a Trip's Cost: one-off, in the Trip's start month
   returnTo?: "/"; // where to go after saving, when not the usual list
 };
@@ -208,6 +208,7 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
         {cost && <input type="hidden" name="id" value={cost.id} />}
         {trip && <input type="hidden" name="tripId" value={trip.id} />}
         {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
+        {prefill?.planItemId && <input type="hidden" name="planItemId" value={prefill.planItemId} />}
 
         {/* The amount first, with what it does right under it. */}
         <div className={styles.top}>

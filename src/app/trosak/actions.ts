@@ -169,6 +169,13 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
     : await stale;
   if (removeError) return { error: "save-shares" };
 
+  // A new Cost made from a Trip plan item: the item remembers it. Not worth
+  // failing the save over, since the Cost itself is saved.
+  const planItemId = text(form, "planItemId");
+  if (!existing && tripId && planItemId) {
+    await supabase.from("trip_plan_items").update({ cost_id: costId }).eq("id", planItemId).eq("trip_id", tripId);
+  }
+
   // Back to the Trip; otherwise a new Cost shows up on the overview and an
   // edited one back where it was opened (the overview or the list).
   const backToOverview = text(form, "returnTo") === "/";

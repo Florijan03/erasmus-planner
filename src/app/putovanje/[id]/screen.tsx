@@ -123,6 +123,7 @@ export function TripScreen({
       <TripTabs
         initial={prikaz === "plan" ? "plan" : "costs"}
         items={planItems}
+        costIds={view.categories.flatMap((c) => c.costs.map((line) => line.cost.id))}
         tripId={trip.id}
         students={mine.stay.students}
         costs={

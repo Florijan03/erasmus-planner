@@ -7,7 +7,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 create temp table tap (n serial, line text);
-insert into tap (line) select plan(6);
+insert into tap (line) select plan(8);
 
 -- Made-up Students: Ana and Marko share a stay; Vanja is invited but not in
 -- it; Admin is the Admin.
@@ -71,6 +71,15 @@ insert into tap (line) select matches(pg_temp.as_student('a0000000-0000-4000-800
   'nor adds to it');
 insert into tap (line) select matches(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$with i as (insert into public.trip_plan_items (trip_id, kind, name, url) values ('e0000000-0000-4000-8000-000000000001', 'eat', 'Loš link', 'javascript:alert(1)') returning 1) select count(*)::text from i$$), '^error: ',
   'a link must be a web address');
+
+-- Turned into a Cost: the item remembers it, until the Cost is deleted for good.
+insert into public.costs (id, stay_id, created_by, trip_id, name, amount_cents, category_id, recurrence)
+  values ('d0000000-0000-4000-8000-000000000009', 'b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'e0000000-0000-4000-8000-000000000001', 'Ulaznica', 1500, 'c0000000-0000-4000-8000-000000000001', 'one_off');
+insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$with u as (update public.trip_plan_items set cost_id = 'd0000000-0000-4000-8000-000000000009' where id = 'f0000000-0000-4000-8000-000000000001' returning 1) select count(*)::text from u$$), '1',
+  'a plan item remembers the Cost it became');
+delete from public.costs where id = 'd0000000-0000-4000-8000-000000000009';
+insert into tap (line) select is((select cost_id::text from public.trip_plan_items where id = 'f0000000-0000-4000-8000-000000000001'), null,
+  'and forgets it when the Cost is deleted for good');
 
 insert into tap (line) select * from finish();
 select line from tap order by n;

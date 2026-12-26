@@ -15,12 +15,14 @@ export function TripTabs({
   initial,
   costs,
   items,
+  costIds,
   tripId,
   students,
 }: {
   initial: Tab;
   costs: React.ReactNode;
   items: PlanItem[];
+  costIds: string[]; // the Trip's Costs (not in the Bin), for items turned into one
   tripId: string;
   students: { id: string; name: string }[];
 }) {
@@ -51,7 +53,7 @@ export function TripTabs({
         {costs}
       </div>
       <div role="tabpanel" hidden={tab !== "plan"}>
-        <TripPlan items={items} tripId={tripId} students={students} adding={adding} onAddingChange={setAdding} />
+        <TripPlan items={items} costIds={costIds} tripId={tripId} students={students} adding={adding} onAddingChange={setAdding} />
       </div>
 
       {tab === "plan" ? (

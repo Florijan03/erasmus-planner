@@ -50,12 +50,14 @@ const LINK_ICON = (
 // of its group, crossed out); the rest of the row opens the item.
 export function TripPlan({
   items,
+  costIds,
   tripId,
   students,
   adding,
   onAddingChange,
 }: {
   items: PlanItem[];
+  costIds: string[];
   tripId: string;
   students: Student[];
   adding: boolean;
@@ -153,6 +155,7 @@ export function TripPlan({
         <ItemSheet
           key={opened.id}
           item={opened}
+          costId={opened.costId && costIds.includes(opened.costId) ? opened.costId : null}
           tripId={tripId}
           students={students}
           onStatus={(status) => changeStatus(opened, status)}
@@ -206,15 +209,17 @@ function PlanForm({ tripId, item, onDone }: { tripId: string; item?: PlanItem; o
 }
 
 // One item: its kind and who added it, its note and link, its status, and
-// turning it into a Trip Cost.
+// turning it into a Trip Cost, or editing the Cost it already became.
 function ItemSheet({
   item,
+  costId,
   tripId,
   students,
   onStatus,
   onClose,
 }: {
   item: PlanItem;
+  costId: string | null; // the Cost it was turned into, if that is still there
   tripId: string;
   students: Student[];
   onStatus: (status: PlanStatus) => void;
@@ -271,9 +276,15 @@ function ItemSheet({
             ))}
           </div>
           <div className={styles.actions}>
-            <Link href={`/trosak/novi?putovanje=${tripId}&stavka=${item.id}`} className={styles.primary} onClick={onClose}>
-              {p.toCost}
-            </Link>
+            {costId ? (
+              <Link href={`/trosak/${costId}/uredi`} className={styles.primary} onClick={onClose}>
+                {p.editCost}
+              </Link>
+            ) : (
+              <Link href={`/trosak/novi?putovanje=${tripId}&stavka=${item.id}`} className={styles.primary} onClick={onClose}>
+                {p.toCost}
+              </Link>
+            )}
             {confirming ? (
               <>
                 <button

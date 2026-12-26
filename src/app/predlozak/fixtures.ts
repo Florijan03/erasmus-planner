@@ -88,7 +88,7 @@ const costs: Cost[] = [
   cost("Apartman u Sevilli", 24000, "t-smjestaj", { ...tripCost("sevilla"), sharing: "shared", split: halves }),
   cost("Vlak do Seville", 5600, "t-prijevoz", { ...tripCost("sevilla"), sharing: "per-person" }),
   cost("Hrana", 3000, "t-hrana", { ...tripCost("sevilla"), sharing: "per-person" }),
-  cost("Alcázar", 1500, "t-ulaznice", { ...tripCost("sevilla") }),
+  cost("Alcázar", 1500, "t-ulaznice", { ...tripCost("sevilla"), id: "alcazar" }),
   cost("Flamenco", 2500, "t-ulaznice", { ...tripCost("sevilla"), createdBy: friend.id }),
   cost("Brzi vlak", 6000, "t-prijevoz", { ...tripCost("madrid") }),
   cost("Hostel", 9000, "t-smjestaj", { ...tripCost("madrid") }),
@@ -134,7 +134,7 @@ export function fixturesIn(lang: Language) {
 
 // The Sevilla Trip's plan.
 export const sevillaPlan: PlanItem[] = [
-  { id: "p1", tripId: "sevilla", createdBy: me.id, kind: "visit", name: "Real Alcázar", note: "Ulaznice kupiti online", url: "https://www.alcazarsevilla.org", status: "booked" },
+  { id: "p1", tripId: "sevilla", createdBy: me.id, kind: "visit", name: "Real Alcázar", note: "Ulaznice kupiti online", url: "https://www.alcazarsevilla.org", status: "booked", costId: "alcazar" },
   { id: "p2", tripId: "sevilla", createdBy: friend.id, kind: "visit", name: "Plaza de España", note: null, url: null, status: "want" },
   { id: "p3", tripId: "sevilla", createdBy: me.id, kind: "visit", name: "Setas de Sevilla", note: "Za zalazak sunca", url: null, status: "done" },
   { id: "p4", tripId: "sevilla", createdBy: friend.id, kind: "eat", name: "Bar El Comercio", note: "Churros ujutro", url: "https://maps.google.com/?q=Bar+El+Comercio", status: "want" },
