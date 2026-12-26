@@ -1,6 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { getCurrentStudent } from "@/lib/auth";
 import { getMyStay } from "@/lib/stays";
 import { getTrip } from "@/lib/trips";
@@ -19,14 +19,14 @@ function text(form: FormData, name: string) {
 async function tripFields(form: FormData, page: string) {
   const student = await getCurrentStudent();
   const stay = await getMyStay(student.id);
-  if (!stay) redirect("/");
+  if (!stay) redirect("/", RedirectType.replace);
 
   const name = text(form, "name");
   const starts_on = text(form, "startsOn");
   const ends_on = text(form, "endsOn");
-  if (!name || !DATE.test(starts_on) || !DATE.test(ends_on)) redirect(`${page}?greska=podaci`);
+  if (!name || !DATE.test(starts_on) || !DATE.test(ends_on)) redirect(`${page}?greska=podaci`, RedirectType.replace);
   const problem = checkTripDates(stay, starts_on, ends_on);
-  if (problem) redirect(`${page}?greska=${problem}`);
+  if (problem) redirect(`${page}?greska=${problem}`, RedirectType.replace);
   return { stay, fields: { name, starts_on, ends_on } };
 }
 
@@ -45,13 +45,13 @@ export async function createTrip(form: FormData) {
     .insert({ ...fields, stay_id: stay.id })
     .select("id")
     .single();
-  if (error) redirect("/putovanje/novo?greska=spremanje");
+  if (error) redirect("/putovanje/novo?greska=spremanje", RedirectType.replace);
 
   const { error: participantsError } = await supabase
     .from("trip_participants")
     .insert(participantIds.map((student_id) => ({ trip_id: data.id, student_id })));
-  if (participantsError) redirect(`/putovanje/${data.id}?greska=sudionici`);
-  redirect(`/putovanje/${data.id}`);
+  if (participantsError) redirect(`/putovanje/${data.id}?greska=sudionici`, RedirectType.replace);
+  redirect(`/putovanje/${data.id}`, RedirectType.replace);
 }
 
 export async function updateTrip(form: FormData) {
@@ -60,8 +60,8 @@ export async function updateTrip(form: FormData) {
   const { fields } = await tripFields(form, page);
   const supabase = await createClient();
   const { data, error } = await supabase.from("trips").update(fields).eq("id", id).select("id");
-  if (error || data.length === 0) redirect(`${page}?greska=spremanje`);
-  redirect(page);
+  if (error || data.length === 0) redirect(`${page}?greska=spremanje`, RedirectType.replace);
+  redirect(page, RedirectType.replace);
 }
 
 // Sends a Trip and its Costs to the Bin. Only its creator may.
@@ -70,8 +70,8 @@ export async function deleteTrip(form: FormData) {
   const id = text(form, "tripId");
   const supabase = await createClient();
   const { error } = await supabase.rpc("bin_trip", { trip: id });
-  if (error) redirect(`/putovanje/${id}?greska=spremanje`);
-  redirect("/putovanja");
+  if (error) redirect(`/putovanje/${id}?greska=spremanje`, RedirectType.replace);
+  redirect("/putovanja", RedirectType.replace);
 }
 
 // Adds Students to a Trip, removes one, or takes the current Student off it.
@@ -80,7 +80,7 @@ export async function changeParticipants(form: FormData) {
   const student = await getCurrentStudent();
   const id = text(form, "tripId");
   const trip = await getTrip(id);
-  if (!trip) redirect("/putovanja");
+  if (!trip) redirect("/putovanja", RedirectType.replace);
 
   const change = text(form, "change");
   const who = form.getAll("studentId").map(String);
@@ -94,9 +94,9 @@ export async function changeParticipants(form: FormData) {
     trip: id,
     participants: next,
   });
-  if (error) redirect(`/putovanje/${id}?greska=sudionici`);
-  if (change === "leave") redirect("/putovanja");
-  redirect(reset ? `/putovanje/${id}?obavijest=${reset}` : `/putovanje/${id}`);
+  if (error) redirect(`/putovanje/${id}?greska=sudionici`, RedirectType.replace);
+  if (change === "leave") redirect("/putovanja", RedirectType.replace);
+  redirect(reset ? `/putovanje/${id}?obavijest=${reset}` : `/putovanje/${id}`, RedirectType.replace);
 }
 
 // Copies a Trip as a starting point for a new one (Sevilla → Granada): the
@@ -106,7 +106,7 @@ export async function copyTrip(form: FormData) {
   const student = await getCurrentStudent();
   const id = text(form, "tripId");
   const [trip, stay] = await Promise.all([getTrip(id), getMyStay(student.id)]);
-  if (!trip || !stay) redirect(`/putovanje/${id}?greska=spremanje`);
+  if (!trip || !stay) redirect(`/putovanje/${id}?greska=spremanje`, RedirectType.replace);
 
   const supabase = await createClient();
   const { data: copy, error } = await supabase
@@ -114,13 +114,13 @@ export async function copyTrip(form: FormData) {
     .insert({ stay_id: stay.id, name: `${trip.name} (kopija)`, starts_on: trip.startsOn, ends_on: trip.endsOn })
     .select("id")
     .single();
-  if (error) redirect(`/putovanje/${id}?greska=spremanje`);
+  if (error) redirect(`/putovanje/${id}?greska=spremanje`, RedirectType.replace);
 
   const people = [student.id, ...trip.participantIds.filter((p) => p !== student.id)];
   const { error: peopleError } = await supabase
     .from("trip_participants")
     .insert(people.map((student_id) => ({ trip_id: copy.id, student_id })));
-  if (peopleError) redirect(`/putovanje/${copy.id}?greska=sudionici`);
+  if (peopleError) redirect(`/putovanje/${copy.id}?greska=sudionici`, RedirectType.replace);
 
   const costs = tripCostsToCopy({ ...stay, trips: [trip], costs: await listCosts(stay.id) }, trip.id, student.id);
   const copies = costs.map((cost) => ({ cost, id: crypto.randomUUID() }));
@@ -130,7 +130,7 @@ export async function copyTrip(form: FormData) {
         id: newId,
         stay_id: stay.id,
         trip_id: copy.id,
-        name: cost.name,
+        name: cost.named === false ? null : cost.name,
         amount_cents: cost.amount,
         category_id: cost.categoryId,
         note: cost.note ?? null,
@@ -140,15 +140,15 @@ export async function copyTrip(form: FormData) {
         is_private: cost.isPrivate ?? false,
       })),
     );
-    if (costsError) redirect(`/putovanje/${copy.id}?greska=kopiranje`);
+    if (costsError) redirect(`/putovanje/${copy.id}?greska=kopiranje`, RedirectType.replace);
 
     const shares = copies.flatMap(({ cost, id: newId }) =>
       (cost.split?.shares ?? []).map((s) => ({ cost_id: newId, student_id: s.studentId, value: s.value })),
     );
     if (shares.length) {
       const { error: sharesError } = await supabase.from("cost_shares").insert(shares);
-      if (sharesError) redirect(`/putovanje/${copy.id}?greska=kopiranje`);
+      if (sharesError) redirect(`/putovanje/${copy.id}?greska=kopiranje`, RedirectType.replace);
     }
   }
-  redirect(`/putovanje/${copy.id}?obavijest=kopija`);
+  redirect(`/putovanje/${copy.id}?obavijest=kopija`, RedirectType.replace);
 }

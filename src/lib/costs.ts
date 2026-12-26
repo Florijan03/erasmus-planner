@@ -5,7 +5,7 @@ import { createClient } from "./supabase/server";
 type CostRow = {
   id: string;
   created_by: string;
-  name: string;
+  name: string | null;
   amount_cents: number;
   category_id: string;
   note: string | null;
@@ -30,7 +30,8 @@ function toCost(row: CostRow): Cost {
   return {
     id: row.id,
     createdBy: row.created_by,
-    name: row.name,
+    name: row.name ?? "",
+    named: row.name !== null,
     amount: row.amount_cents,
     categoryId: row.category_id,
     note: row.note,

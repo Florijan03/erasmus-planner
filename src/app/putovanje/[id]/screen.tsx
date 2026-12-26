@@ -1,11 +1,11 @@
 import Link from "next/link";
+import { CostButton, CostSheetProvider, NoteMark } from "@/components/CostSheet";
 import { BACK_TRIPS, Topbar } from "@/components/Topbar";
 import type { Student } from "@/lib/auth";
 import type { CategoryWithOwner } from "@/lib/categories";
 import type { MyPlan } from "@/lib/my-plan";
 import {
   canDeleteTrip,
-  canEditCost,
   formatDate,
   formatMoney,
   monthName,
@@ -68,6 +68,7 @@ export function TripScreen({
 
   return (
     <I18nProvider lang={lang}>
+      <CostSheetProvider plan={mine.plan} viewerId={student.id} students={mine.stay.students} categories={tripCategories}>
       <Topbar student={student} back={BACK_TRIPS} />
 
       {/* The Trip, who goes, and my part against the whole Trip. */}
@@ -145,6 +146,7 @@ export function TripScreen({
                   <>
                     <span>
                       {line.cost.name}
+                      {line.cost.note && <NoteMark />}
                       <small>
                         <span className={`${styles.tag} ${styles[tag(line).kind]}`}>{tag(line).text}</span>
                         {names.get(category.categoryId) ?? t.other}
@@ -157,11 +159,7 @@ export function TripScreen({
                 );
                 return (
                   <li key={line.cost.id}>
-                    {canEditCost(line.cost, student.id, [trip]) ? (
-                      <Link href={`/trosak/${line.cost.id}`}>{body}</Link>
-                    ) : (
-                      <div className={styles.static}>{body}</div>
-                    )}
+                    <CostButton costId={line.cost.id}>{body}</CostButton>
                   </li>
                 );
               }),
@@ -249,6 +247,7 @@ export function TripScreen({
       <Link href={`/trosak/novi?putovanje=${trip.id}`} className="add-cost" aria-label={t.trip.addCost}>
         +
       </Link>
+    </CostSheetProvider>
     </I18nProvider>
   );
 }

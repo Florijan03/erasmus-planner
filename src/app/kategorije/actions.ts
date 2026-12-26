@@ -1,12 +1,12 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { getCurrentStudent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 // Every action ends on the Categories page; a problem is shown via ?greska=<code>.
 function fail(code: string): never {
-  redirect(`/kategorije?greska=${code}`);
+  redirect(`/kategorije?greska=${code}`, RedirectType.replace);
 }
 
 function text(form: FormData, name: string) {
@@ -38,7 +38,7 @@ export async function createCategory(form: FormData) {
       .insert(shareWith.map((student_id) => ({ category_id: data.id, student_id })));
     if (shareError) fail("dijeljenje");
   }
-  redirect("/kategorije");
+  redirect("/kategorije", RedirectType.replace);
 }
 
 export async function renameCategory(form: FormData) {
@@ -53,7 +53,7 @@ export async function renameCategory(form: FormData) {
     .eq("id", text(form, "categoryId"))
     .select("id");
   if (error || data.length === 0) fail("spremanje");
-  redirect("/kategorije");
+  redirect("/kategorije", RedirectType.replace);
 }
 
 // Sends the Student's own Category and every Cost in it to the Bin.
@@ -62,7 +62,7 @@ export async function deleteCategory(form: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.rpc("bin_category", { category: text(form, "categoryId") });
   if (error) fail("brisanje");
-  redirect("/kategorije?obavijest=u-kosu");
+  redirect("/kategorije?obavijest=u-kosu", RedirectType.replace);
 }
 
 // Sets exactly which Students a Category is shared with. Shared with nobody,
@@ -104,5 +104,5 @@ export async function updateSharing(form: FormData) {
     .eq("id", categoryId)
     .select("id");
   if (kindError || updated.length === 0) fail("spremanje");
-  redirect("/kategorije");
+  redirect("/kategorije", RedirectType.replace);
 }

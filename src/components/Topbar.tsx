@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { Student } from "@/lib/auth";
 import { dictionary, type Dictionary } from "@/i18n/dictionary";
 import { Menu } from "./Menu";
+import { BackLink } from "./NavHistory";
 import { TabBar } from "./TabBar";
 
 // Where a screen's back link leads: the screen one level up, by name. The
@@ -22,12 +22,12 @@ export const BACK_MORE: Back = { href: "/vise", menu: "more", web: BACK_HOME };
 export function Topbar({ student, back }: { student: Student; back?: Back }) {
   const t = dictionary(student.language);
   const link = (to: Back, className: string) => (
-    <Link href={to.href} className={className}>
+    <BackLink href={to.href} className={className}>
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden>
         <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       {"menu" in to ? t.menu[to.menu] : to.label}
-    </Link>
+    </BackLink>
   );
   return (
     <>

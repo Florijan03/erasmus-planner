@@ -1,0 +1,244 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgb(15 20 28 / 0.42);
+  animation: fade 0.15s ease-out;
+  cursor: default;
+}
+
+/* A sheet from the bottom over the list, which stays visible behind it. */
+.sheet {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 41;
+  display: grid;
+  gap: 12px;
+  width: min(430px, 100%);
+  max-height: 88dvh;
+  overflow-y: auto;
+  transform: translateX(-50%);
+  padding: 0 16px calc(18px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -10px 30px rgb(0 0 0 / 0.2);
+  outline: none;
+  animation: rise 0.18s ease-out;
+}
+
+.handle {
+  display: grid;
+  gap: 4px;
+  padding-top: 10px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.grab {
+  justify-self: center;
+  width: 40px;
+  height: 5px;
+  margin-bottom: 6px;
+  border-radius: 3px;
+  background: var(--rule);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.head h2 {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.tag {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tile) 14%, transparent);
+  color: var(--tile);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.category {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--tile) 14%, transparent);
+  color: var(--tile);
+}
+
+.icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.amount b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 46px;
+  line-height: 1;
+}
+
+.effect {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.effect span {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--card);
+  font-size: 12.5px;
+}
+
+.effect .on {
+  background: var(--tile);
+  border-color: var(--tile);
+  color: var(--on-tile, #fff);
+  font-weight: 600;
+}
+
+.effect .outside {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.facts {
+  margin: 0;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+}
+
+.facts div + div {
+  border-top: 1px solid var(--rule);
+}
+
+.facts dt {
+  flex: none;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.facts dd {
+  margin: 0;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--orange);
+  border-radius: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note small {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--soft);
+  font-size: 12px;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.actions > * {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  border-radius: 13px;
+  border: 1px solid var(--rule);
+  background: var(--card);
+  color: var(--tile);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.actions > :only-child,
+.actions > .primary {
+  grid-column: 1 / -1;
+}
+
+.actions .primary {
+  min-height: 50px;
+  background: var(--tile);
+  border-color: var(--tile);
+  color: var(--on-tile, #fff);
+}
+
+.actions .danger {
+  color: var(--danger);
+}
+
+.noteMark {
+  margin-left: 4px;
+  font-size: 0.85em;
+}
+
+@keyframes rise {
+  from {
+    transform: translate(-50%, 24px);
+    opacity: 0;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .backdrop {
+    animation: none;
+  }
+}

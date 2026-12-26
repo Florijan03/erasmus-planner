@@ -4,7 +4,7 @@ import type { Student } from "@/lib/auth";
 import type { CategoryWithOwner } from "@/lib/categories";
 import type { MyPlan } from "@/lib/my-plan";
 import { builtInCategoryName } from "@/i18n/builtInCategories";
-import type { Cost, Language, Trip } from "@/plan";
+import { nameUnnamedCosts, type Cost, type Language, type Trip } from "@/plan";
 
 export const me: Student = {
   id: "u-ana",
@@ -71,9 +71,10 @@ const costs: Cost[] = [
   cost("Najam stana", 70000, "stanovanje", {
     sharing: "shared",
     split: { mode: "percent", shares: [{ studentId: me.id, value: 6000 }, { studentId: friend.id, value: 4000 }] },
+    note: "Uplata do 5. u mjesecu, IBAN stanodavca je u mailu.",
   }),
   cost("Polog za stan", 70000, "stanovanje", { recurrence: { kind: "one-off", month: "2026-09" } }),
-  cost("Namirnice", 22000, "namirnice"),
+  cost("", 22000, "namirnice", { named: false }),
   cost("Kava i doručak vani", 6000, "jelo-vani"),
   cost("Mjesečna karta za metro", 4000, "prijevoz"),
   cost("Let Zagreb – Valencia", 12000, "prijevoz", { recurrence: { kind: "one-off", month: "2026-09" } }),
@@ -118,7 +119,11 @@ export function fixturesIn(lang: Language) {
     me: { ...me, language: lang },
     myPlan: {
       ...myPlan,
-      plan: { ...myPlan.plan, categories: stay },
+      plan: {
+        ...myPlan.plan,
+        categories: stay,
+        costs: nameUnnamedCosts(myPlan.plan.costs, (id) => translatedNames.get(id) ?? "Ostalo"),
+      },
       categories: stay,
       categoryName: (id: string) => translatedNames.get(id) ?? (lang === "en" ? "Other" : "Ostalo"),
     } satisfies MyPlan,

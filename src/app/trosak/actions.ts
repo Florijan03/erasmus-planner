@@ -1,6 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { getCurrentStudent } from "@/lib/auth";
 import { listCategories } from "@/lib/categories";
 import { getCost } from "@/lib/costs";
@@ -21,7 +20,9 @@ import type { Dictionary } from "@/i18n/dictionary";
 
 // What went wrong, as a code the form shows in the Student's language.
 export type CostError = keyof Dictionary["costForm"]["errors"];
-export type CostFormState = { error?: CostError };
+// `done` is the screen to go back to; the form leaves through the history
+// (see useLeave), so going back afterwards never returns to the form.
+export type CostFormState = { error?: CostError; done?: string };
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
@@ -71,8 +72,8 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
   }
   const sharedTrip = !!trip && trip.participantIds.length > 1;
 
-  const name = text(form, "name");
-  if (!name) return { error: "name" };
+  // Without a name the Cost is called after its Category.
+  const name = text(form, "name") || null;
   const amount = parseAmount(text(form, "amount"));
   if (amount === null) return { error: "amount" };
 
@@ -171,7 +172,7 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
   // Back to the Trip; otherwise a new Cost shows up on the overview and an
   // edited one back where it was opened (the overview or the list).
   const backToOverview = text(form, "returnTo") === "/";
-  redirect(tripId ? `/putovanje/${tripId}` : existing && !backToOverview ? "/troskovi" : "/");
+  return { done: tripId ? `/putovanje/${tripId}` : existing && !backToOverview ? "/troskovi" : "/" };
 }
 
 // Sends a Cost to the Bin. Only its creator may.
@@ -184,5 +185,5 @@ export async function deleteCost(id: string): Promise<CostFormState> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("bin_cost", { cost: id });
   if (error) return { error: "delete" };
-  redirect(cost.tripId ? `/putovanje/${cost.tripId}` : "/troskovi");
+  return { done: cost.tripId ? `/putovanje/${cost.tripId}` : "/troskovi" };
 }

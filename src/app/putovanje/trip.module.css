@@ -364,6 +364,7 @@ section.who {
 }
 
 .list a,
+.list button,
 .list .static {
   display: flex;
   justify-content: space-between;

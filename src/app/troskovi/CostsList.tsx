@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import { CostButton, NoteMark } from "@/components/CostSheet";
 import { describeRecurrence, filterCostLines, formatMoney, type CostFilter, type CostLine } from "@/plan";
 import { useI18n } from "@/i18n/I18n";
 import styles from "./costs.module.css";
@@ -110,9 +110,10 @@ export function CostsList({
             <ul className={styles.costs}>
               {groupLines.map((line) => (
                 <li key={line.cost.id}>
-                  <Link href={`/trosak/${line.cost.id}`}>
+                  <CostButton costId={line.cost.id}>
                     <span className={styles.costName}>
                       {line.cost.name}
+                      {line.cost.note && <NoteMark />}
                       <small>
                         {describeRecurrence(line.cost.recurrence, lang)}
                         {line.cost.sharing === "shared" && c.sharedTotal(formatMoney(line.cost.amount, lang))}
@@ -125,7 +126,7 @@ export function CostsList({
                       {formatMoney(line.myAmount, lang)}
                       {line.cost.recurrence.kind === "monthly" && <span className={styles.perMonth}>{c.perMonth}</span>}
                     </b>
-                  </Link>
+                  </CostButton>
                 </li>
               ))}
             </ul>

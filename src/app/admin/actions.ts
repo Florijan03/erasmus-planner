@@ -1,6 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -9,11 +9,11 @@ import { createClient } from "@/lib/supabase/server";
 type Section = "ljudi" | "boravak" | "kategorije";
 
 function back(section: Section): never {
-  redirect(section === "ljudi" ? "/admin" : `/admin?dio=${section}`);
+  redirect(section === "ljudi" ? "/admin" : `/admin?dio=${section}`, RedirectType.replace);
 }
 
 function fail(code: string, section: Section): never {
-  redirect(`/admin?${section === "ljudi" ? "" : `dio=${section}&`}greska=${code}`);
+  redirect(`/admin?${section === "ljudi" ? "" : `dio=${section}&`}greska=${code}`, RedirectType.replace);
 }
 
 function text(form: FormData, name: string) {

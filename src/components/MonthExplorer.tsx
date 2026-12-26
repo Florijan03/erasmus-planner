@@ -16,6 +16,7 @@ import {
 import { useI18n } from "@/i18n/I18n";
 import { Orange } from "./Orange";
 import styles from "./MonthExplorer.module.css";
+import { CostButton, NoteMark } from "./CostSheet";
 
 type Props = {
   plan: StayPlan;
@@ -83,16 +84,17 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames }: Props) 
                 <ul className={styles.costs}>
                   {category.costs.map((line) => (
                     <li key={line.cost.id}>
-                      <Link href={`/trosak/${line.cost.id}?od=pregled`}>
+                      <CostButton costId={line.cost.id}>
                         <span>
                           {line.cost.name}
+                          {line.cost.note && <NoteMark />}
                           <small>
                             {describeRecurrence(line.cost.recurrence, lang)}
                             {line.cost.sharing === "shared" && t.month.yourShare}
                           </small>
                         </span>
                         <span className="num">{formatMoney(line.myAmount, lang)}</span>
-                      </Link>
+                      </CostButton>
                     </li>
                   ))}
                 </ul>

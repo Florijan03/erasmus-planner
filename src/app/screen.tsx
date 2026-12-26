@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AddSheet } from "@/components/AddSheet";
+import { CostSheetProvider } from "@/components/CostSheet";
 import { Orange } from "@/components/Orange";
 import { Topbar } from "@/components/Topbar";
 import { MonthExplorer } from "@/components/MonthExplorer";
@@ -67,12 +68,14 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
         </Link>
       )}
 
-      <MonthExplorer
-        plan={mine.plan}
-        viewerId={student.id}
-        months={plan.months}
-        categoryNames={Object.fromEntries(categories.map((c) => [c.id, c.name]))}
-      />
+      <CostSheetProvider plan={mine.plan} viewerId={student.id} students={mine.stay.students} editQuery="?od=pregled">
+        <MonthExplorer
+          plan={mine.plan}
+          viewerId={student.id}
+          months={plan.months}
+          categoryNames={Object.fromEntries(categories.map((c) => [c.id, c.name]))}
+        />
+      </CostSheetProvider>
 
       <AddSheet trips={liveTrips(mine.plan).map(({ id, name }) => ({ id, name }))} />
     </I18nProvider>

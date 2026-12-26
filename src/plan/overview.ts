@@ -11,7 +11,8 @@ export type Recurrence =
 export type Cost = {
   id: string;
   createdBy: string;
-  name: string;
+  name: string; // a Cost without a name of its own is called after its Category
+  named?: boolean; // false when the Student left the name empty
   amount: Cents;
   categoryId: string;
   recurrence: Recurrence; // a Trip's Costs are one-off and count in the Trip's start month
@@ -304,4 +305,50 @@ export function categoryUsage(plan: StayPlan, viewerId: string): Record<string, 
     u.total += line.total;
   }
   return usage;
+}
+
+// Gives each Cost without a name of its own its Category's name, so it reads
+// like any other; renaming or changing the Category renames it too.
+export function nameUnnamedCosts(costs: Cost[], categoryName: (id: string) => string): Cost[] {
+  return costs.map((cost) => (cost.named === false ? { ...cost, name: categoryName(cost.categoryId) } : cost));
+}
+
+export type CostDetails = {
+  cost: Cost;
+  trip: Trip | null;
+  myAmount: Cents; // each time it counts; 0 for someone else's Cost on my Trip
+  months: MonthKey[]; // of the stay, that it counts in
+  total: Cents; // my part for the whole stay
+  whole: Cents; // everyone together; a Per-person Cost once per Participant
+  shares: { studentId: string; amount: Cents }[]; // what each Student carries
+  canEdit: boolean;
+  canBin: boolean;
+};
+
+// Everything about one Cost the viewing Student can see, for looking at it
+// before editing; null when they can't see it or it is in the Bin.
+export function costDetails(plan: StayPlan, viewerId: string, costId: string): CostDetails | null {
+  const trips = liveTrips(plan);
+  const cost = plan.costs.find((c) => c.id === costId);
+  if (!cost || cost.deletedAt || !canSeeCost(cost, viewerId, trips)) return null;
+  const trip = cost.tripId ? (trips.find((t) => t.id === cost.tripId) ?? null) : null;
+  if (cost.tripId && !trip) return null;
+
+  const months = costMonths(cost, stayMonths(plan.arrivesOn, plan.departsOn), new Map(trips.map((t) => [t.id, t])));
+  const amount = myAmount(cost, viewerId, trips) ?? 0;
+  const shares =
+    cost.sharing === "shared" && cost.split
+      ? shareAmounts(cost.amount, cost.split)
+      : participantsOf(cost, trips).map((studentId) => ({ studentId, amount: cost.amount }));
+  return {
+    cost,
+    trip,
+    myAmount: amount,
+    months,
+    total: amount * months.length,
+    whole: shares.reduce((sum, s) => sum + s.amount, 0),
+    shares,
+    canEdit: canEditCost(cost, viewerId, trips),
+    canBin: canDeleteCost(cost, viewerId),
+  };
 }

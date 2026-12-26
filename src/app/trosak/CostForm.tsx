@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import {
   canPlaceInCategory,
   checkSplit,
@@ -21,6 +21,7 @@ import {
 } from "@/plan";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { useI18n } from "@/i18n/I18n";
+import { useLeave } from "@/components/NavHistory";
 import { deleteCost, saveCost, type CostFormState } from "./actions";
 import styles from "./CostForm.module.css";
 
@@ -105,6 +106,14 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
     () => deleteCost(cost!.id),
     {} as CostFormState,
   );
+  // Saved or binned: back where the form was opened, loaded again.
+  const leave = useLeave();
+  const done = state.done ?? deleteState.done;
+  useEffect(() => {
+    if (done) leave(done, { fresh: true, previous: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per result
+  }, [state, deleteState]);
+  const categoryName = categories.find((c) => c.id === categoryId)?.name;
 
   const cents = parseAmount(amount);
   const total = cents ?? 0;
@@ -205,10 +214,9 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
             name="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder={f.namePlaceholder}
+            placeholder={categoryName ? f.nameOptional(categoryName) : f.namePlaceholder}
             aria-label={f.name}
             autoComplete="off"
-            required
             className={styles.nameInput}
           />
           <span className={styles.amount}>
@@ -484,7 +492,7 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
         <form action={remove} className={styles.delete}>
           {confirmDelete ? (
             <>
-              <span>{f.deleteAsk(cost.name)}</span>
+              <span>{f.deleteAsk(cost.name || categoryName || "")}</span>
               <button type="submit" className={styles.danger} disabled={deleting}>
                 {deleting ? f.deleting : f.deleteYes}
               </button>

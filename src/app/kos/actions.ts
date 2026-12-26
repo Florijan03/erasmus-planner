@@ -1,6 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { getCurrentStudent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,9 +19,9 @@ async function run(fn: string, form: FormData) {
       : error.message.includes("category-in-bin")
         ? "kategorija-u-kosu"
         : "nije-uspjelo";
-    redirect(`/kos?greska=${code}`);
+    redirect(`/kos?greska=${code}`, RedirectType.replace);
   }
-  redirect("/kos");
+  redirect("/kos", RedirectType.replace);
 }
 
 export async function restore(form: FormData) {

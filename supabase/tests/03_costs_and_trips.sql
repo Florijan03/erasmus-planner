@@ -7,7 +7,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 create temp table tap (n serial, line text);
-insert into tap (line) select plan(12);
+insert into tap (line) select plan(14);
 
 -- Made-up Students: Ana and Marko share a stay; Vanja is invited but not in
 -- it; Admin is the Admin.
@@ -89,6 +89,13 @@ insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000
   'a Participant leaves a Trip');
 insert into tap (line) select is((select deleted_by::text from public.costs where id = 'd0000000-0000-4000-8000-000000000006'), 'a0000000-0000-4000-8000-000000000002',
   'and their own Costs on it go to their Bin');
+
+-- A Cost's name is optional (it is then called after its Category), but
+-- never blank.
+insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$with i as (insert into public.costs (stay_id, name, amount_cents, category_id, recurrence) values ('b0000000-0000-4000-8000-000000000001', null, 2000, 'c0000000-0000-4000-8000-000000000001', 'monthly') returning 1) select count(*)::text from i$$), '1',
+  'a Cost can be saved without a name');
+insert into tap (line) select matches(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$with i as (insert into public.costs (stay_id, name, amount_cents, category_id, recurrence) values ('b0000000-0000-4000-8000-000000000001', '   ', 2000, 'c0000000-0000-4000-8000-000000000001', 'monthly') returning 1) select count(*)::text from i$$), '^error: ',
+  'a Cost name is never blank');
 
 insert into tap (line) select * from finish();
 select line from tap order by n;
