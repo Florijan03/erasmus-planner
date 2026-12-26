@@ -32,6 +32,7 @@ type Props = {
   viewerId: string;
   cost?: Cost;
   copyOf?: Cost; // a new Cost starting from another one's values
+  prefill?: { name?: string; note?: string }; // e.g. from a Trip plan item
   trip?: Trip; // a Trip's Cost: one-off, in the Trip's start month
   returnTo?: "/"; // where to go after saving, when not the usual list
 };
@@ -57,7 +58,7 @@ function equalInputs(mode: SplitMode, ids: string[], total: number): Record<stri
   return Object.fromEntries(shareAmounts(whole, split).map((s) => [s.studentId, hundredthsText(s.amount)]));
 }
 
-export function CostForm({ stay, categories, students, viewerId, cost, copyOf, trip, returnTo }: Props) {
+export function CostForm({ stay, categories, students, viewerId, cost, copyOf, prefill, trip, returnTo }: Props) {
   const { lang, t } = useI18n();
   const f = t.costForm;
   // A copy fills the form from another Cost but is saved as a new one of mine.
@@ -70,7 +71,7 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
     return students.find((s) => s.id === id)?.name ?? t.otherStudent;
   };
 
-  const [name, setName] = useState(from?.name ?? "");
+  const [name, setName] = useState(from?.name ?? prefill?.name ?? "");
   const [amount, setAmount] = useState(from ? hundredthsText(from.amount) : "");
   const [categoryId, setCategoryId] = useState(from?.categoryId ?? "");
   const [recurrence, setRecurrence] = useState<"monthly" | "one_off">(
@@ -79,7 +80,7 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, t
   const [startMonth, setStartMonth] = useState(r?.kind === "monthly" ? (r.startMonth ?? "") : "");
   const [endMonth, setEndMonth] = useState(r?.kind === "monthly" ? (r.endMonth ?? "") : "");
   const [month, setMonth] = useState(r?.kind === "one-off" ? r.month : (stay.months[0] ?? ""));
-  const [note, setNote] = useState(from?.note ?? "");
+  const [note, setNote] = useState(from?.note ?? prefill?.note ?? "");
 
   // On a shared Trip a Cost is Shared by default; elsewhere it is Personal.
   const sharedTrip = !!trip && trip.participantIds.length > 1;

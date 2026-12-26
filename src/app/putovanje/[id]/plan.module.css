@@ -1,0 +1,348 @@
+/* Troškovi · Plan, like an iPhone segmented control. */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin-top: 16px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--rule);
+}
+
+.tabs button {
+  min-height: 36px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+.tabs button[aria-selected="true"] {
+  background: var(--card);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+.empty {
+  margin: 18px 4px 0;
+  color: var(--soft);
+}
+
+/* How much of the plan is done. */
+.progress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.progress span {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--rule);
+  overflow: hidden;
+}
+
+.progress i {
+  display: block;
+  height: 100%;
+  background: var(--leaf);
+  transition: width 0.2s;
+}
+
+.progress small {
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.group h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 18px 4px 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.group h2 span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tile);
+}
+
+.group h2 small {
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.list li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px 0 4px;
+}
+
+.list li + li {
+  border-top: 1px solid var(--rule);
+}
+
+/* The circle: a 44px target around a 24px ring. */
+.tick {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+
+.tick::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--tile-b);
+}
+
+.tick svg {
+  grid-area: 1 / 1;
+  color: #fff;
+}
+
+.done .tick::before {
+  background: var(--leaf);
+  border-color: var(--leaf);
+}
+
+.item {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 0;
+  text-align: left;
+}
+
+.item b {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.done .item b {
+  color: var(--soft);
+  text-decoration: line-through;
+}
+
+.item small {
+  color: var(--soft);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.host {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--tile);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.booked {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--orange) 24%, transparent);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+/* The sheets. */
+.sheetTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.form {
+  display: grid;
+  gap: 10px;
+}
+
+.form textarea {
+  font: inherit;
+  font-size: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  resize: vertical;
+}
+
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kinds input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kinds span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 2px;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  background: var(--card);
+  color: var(--tile);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.kinds input:checked + span {
+  background: var(--tile);
+  border-color: var(--tile);
+  color: var(--on-tile);
+  font-weight: 600;
+}
+
+.kinds input:focus-visible + span {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.submit {
+  min-height: 48px;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+}
+
+.kindLine {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.kindIcon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--tile) 14%, transparent);
+  color: var(--tile);
+}
+
+.note {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--orange);
+  border-radius: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note small {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--soft);
+  font-size: 12px;
+}
+
+.openLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 14px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  color: var(--tile);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.openLink span {
+  margin-left: auto;
+}
+
+.statuses {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--rule);
+}
+
+.statuses button {
+  min-height: 36px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+.statuses button[aria-checked="true"] {
+  background: var(--card);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.actions > * {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  border-radius: 13px;
+  border: 1px solid var(--rule);
+  background: var(--card);
+  color: var(--tile);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.actions .primary {
+  grid-column: 1 / -1;
+  min-height: 50px;
+  background: var(--tile);
+  border-color: var(--tile);
+  color: var(--on-tile);
+}
+
+.actions .danger {
+  color: var(--danger);
+}

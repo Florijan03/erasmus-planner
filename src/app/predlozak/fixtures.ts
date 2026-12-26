@@ -4,7 +4,7 @@ import type { Student } from "@/lib/auth";
 import type { CategoryWithOwner } from "@/lib/categories";
 import type { MyPlan } from "@/lib/my-plan";
 import { builtInCategoryName } from "@/i18n/builtInCategories";
-import { nameUnnamedCosts, type Cost, type Language, type Trip } from "@/plan";
+import { nameUnnamedCosts, type Cost, type Language, type PlanItem, type Trip } from "@/plan";
 
 export const me: Student = {
   id: "u-ana",
@@ -131,3 +131,13 @@ export function fixturesIn(lang: Language) {
     tripCategories: trip,
   };
 }
+
+// The Sevilla Trip's plan.
+export const sevillaPlan: PlanItem[] = [
+  { id: "p1", tripId: "sevilla", createdBy: me.id, kind: "visit", name: "Real Alcázar", note: "Ulaznice kupiti online", url: "https://www.alcazarsevilla.org", status: "booked" },
+  { id: "p2", tripId: "sevilla", createdBy: friend.id, kind: "visit", name: "Plaza de España", note: null, url: null, status: "want" },
+  { id: "p3", tripId: "sevilla", createdBy: me.id, kind: "visit", name: "Setas de Sevilla", note: "Za zalazak sunca", url: null, status: "done" },
+  { id: "p4", tripId: "sevilla", createdBy: friend.id, kind: "eat", name: "Bar El Comercio", note: "Churros ujutro", url: "https://maps.google.com/?q=Bar+El+Comercio", status: "want" },
+  { id: "p5", tripId: "sevilla", createdBy: me.id, kind: "try", name: "Flamenco u Triani", note: null, url: "https://www.instagram.com/casadelflamenco", status: "want" },
+  { id: "p6", tripId: "sevilla", createdBy: me.id, kind: "other", name: "Ponijeti punjač za vlak", note: null, url: null, status: "done" },
+];

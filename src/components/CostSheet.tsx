@@ -99,7 +99,8 @@ export function TripButton({
 }
 
 // A sheet from the bottom over the screen, which stays visible behind it.
-function Sheet({
+// Pulled down it closes; with `onExpand`, pulled up it opens a full screen.
+export function Sheet({
   label,
   hint,
   head,
@@ -108,10 +109,10 @@ function Sheet({
   children,
 }: {
   label: string;
-  hint: string;
-  head: React.ReactNode;
+  hint?: string;
+  head?: React.ReactNode;
   onClose: () => void;
-  onExpand: () => void;
+  onExpand?: () => void;
   children: React.ReactNode;
 }) {
   const sheet = useRef<HTMLDivElement>(null);
@@ -129,9 +130,11 @@ function Sheet({
         {/* Pulled by the handle or the title: down closes, up opens the screen. */}
         <div className={styles.handle} {...dragHandle}>
           <span className={styles.grab} aria-hidden />
-          <button type="button" className={styles.pullHint} onClick={onExpand}>
-            ⌃ {hint}
-          </button>
+          {onExpand && hint && (
+            <button type="button" className={styles.pullHint} onClick={onExpand}>
+              ⌃ {hint}
+            </button>
+          )}
           {head}
         </div>
         {children}

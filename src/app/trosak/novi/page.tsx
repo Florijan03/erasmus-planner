@@ -6,6 +6,7 @@ import { listCategories } from "@/lib/categories";
 import { getCost } from "@/lib/costs";
 import { getMyStay } from "@/lib/stays";
 import { getTrip } from "@/lib/trips";
+import { getPlanItem } from "@/lib/tripPlan";
 import { stayMonths } from "@/plan";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
@@ -23,9 +24,11 @@ export default function NewCostPage({ searchParams }: PageProps<"/trosak/novi">)
 }
 
 // ?putovanje=<id> adds the Cost to that Trip; ?kopija=<id> starts from
-// another Cost's values (on the same Trip, if it has one).
+// another Cost's values (on the same Trip, if it has one); ?stavka=<id>
+// starts from a Trip plan item's name and note (turned into a Cost).
 async function NewCost({ searchParams }: Pick<PageProps<"/trosak/novi">, "searchParams">) {
-  const { putovanje, kopija } = await searchParams;
+  const { putovanje, kopija, stavka } = await searchParams;
+  const item = typeof stavka === "string" ? await getPlanItem(stavka) : null;
   const copyOf = typeof kopija === "string" ? await getCost(kopija) : null;
   if (typeof kopija === "string" && (!copyOf || copyOf.deletedAt)) notFound();
   const tripId = copyOf ? (copyOf.tripId ?? null) : typeof putovanje === "string" ? putovanje : null;
@@ -50,6 +53,7 @@ async function NewCost({ searchParams }: Pick<PageProps<"/trosak/novi">, "search
         viewerId={student.id}
         trip={trip ?? undefined}
         copyOf={copyOf ?? undefined}
+        prefill={item && item.tripId === trip?.id ? { name: item.name, note: item.note ?? undefined } : undefined}
       />
     </I18nProvider>
   );

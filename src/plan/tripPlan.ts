@@ -1,0 +1,61 @@
+// A Trip's plan: places to visit, where to eat, things to try and anything
+// else, each ticked off when done.
+export type PlanKind = "visit" | "eat" | "try" | "other";
+export type PlanStatus = "want" | "booked" | "done";
+
+export type PlanItem = {
+  id: string;
+  tripId: string;
+  createdBy: string;
+  kind: PlanKind;
+  name: string;
+  note: string | null;
+  url: string | null;
+  status: PlanStatus;
+};
+
+export const PLAN_KINDS: PlanKind[] = ["visit", "eat", "try", "other"];
+
+export type PlanGroup = { kind: PlanKind; items: PlanItem[]; done: number; total: number };
+
+// The plan by kind, in a fixed order; within a kind what is done goes last.
+export function planGroups(items: PlanItem[]): PlanGroup[] {
+  return PLAN_KINDS.map((kind) => {
+    const ofKind = items.filter((i) => i.kind === kind);
+    return {
+      kind,
+      items: [...ofKind.filter((i) => i.status !== "done"), ...ofKind.filter((i) => i.status === "done")],
+      done: ofKind.filter((i) => i.status === "done").length,
+      total: ofKind.length,
+    };
+  }).filter((g) => g.total > 0);
+}
+
+// Ticking an item marks it done; ticking it again makes it wanted again.
+export function nextPlanStatus(status: PlanStatus): PlanStatus {
+  return status === "done" ? "want" : "done";
+}
+
+// A typed link as a web address: https:// is added when missing. Empty is
+// null (no link); anything that isn't a web address is undefined (an error).
+export function normaliseLink(text: string): string | null | undefined {
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+  const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const url = new URL(withScheme);
+    if ((url.protocol !== "https:" && url.protocol !== "http:") || !url.hostname.includes(".")) return undefined;
+    return withScheme;
+  } catch {
+    return undefined;
+  }
+}
+
+// A link shown by its site's name, without "www.".
+export function linkHost(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}

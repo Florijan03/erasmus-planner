@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { CostButton, CostSheetProvider } from "@/components/CostSheet";
 import { BACK_TRIPS, Topbar } from "@/components/Topbar";
 import type { Student } from "@/lib/auth";
@@ -11,10 +10,12 @@ import {
   stayMonths,
   tripView,
   type CostLine,
+  type PlanItem,
 } from "@/plan";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
 import styles from "../trip.module.css";
+import { TripTabs } from "./TripTabs";
 
 // One Trip: who goes, my part and the whole Trip, its Costs. Editing it is
 // behind "Uredi" top right (see uredi/).
@@ -23,12 +24,16 @@ export function TripScreen({
   mine,
   tripCategories,
   tripId,
+  planItems,
+  prikaz,
   obavijest,
 }: {
   student: Student;
   mine: MyPlan;
   tripCategories: CategoryWithOwner[];
   tripId: string;
+  planItems: PlanItem[];
+  prikaz?: string;
   obavijest?: string;
 }) {
   const lang = student.language;
@@ -114,57 +119,64 @@ export function TripScreen({
         </p>
       )}
 
-      {/* One flat list; a tag says who pays each Cost. */}
-      <section className={styles.section}>
-        {view.categories.length === 0 ? (
-          <p className={styles.hint}>{t.trip.empty}</p>
-        ) : (
-          <ul className={styles.list}>
-            {view.categories.flatMap((category) =>
-              category.costs.map((line) => {
-                const body = (
-                  <>
-                    <span>
-                      {line.cost.name}
-                      {line.cost.note && <span className="sr-only"> · {t.costView.hasNote}</span>}
-                      <small>
-                        <span className={`${styles.tag} ${styles[tag(line).kind]}`}>{tag(line).text}</span>
-                        {names.get(category.categoryId) ?? t.other}
-                      </small>
-                    </span>
-                    <span className={line.myAmount ? "num" : `num ${styles.notMine}`}>
-                      {formatMoney(line.myAmount, lang)}
-                    </span>
-                  </>
-                );
-                return (
-                  <li key={line.cost.id} className={line.cost.note ? styles.hasNote : undefined}>
-                    <CostButton costId={line.cost.id}>{body}</CostButton>
-                  </li>
-                );
-              }),
+      {/* Troškovi · Plan; "Tko ide" belongs with the Costs. */}
+      <TripTabs
+        initial={prikaz === "plan" ? "plan" : "costs"}
+        items={planItems}
+        tripId={trip.id}
+        students={mine.stay.students}
+        costs={
+          <>
+          {/* One flat list; a tag says who pays each Cost. */}
+          <section className={styles.section}>
+            {view.categories.length === 0 ? (
+              <p className={styles.hint}>{t.trip.empty}</p>
+            ) : (
+              <ul className={styles.list}>
+                {view.categories.flatMap((category) =>
+                  category.costs.map((line) => {
+                    const body = (
+                      <>
+                        <span>
+                          {line.cost.name}
+                          {line.cost.note && <span className="sr-only"> · {t.costView.hasNote}</span>}
+                          <small>
+                            <span className={`${styles.tag} ${styles[tag(line).kind]}`}>{tag(line).text}</span>
+                            {names.get(category.categoryId) ?? t.other}
+                          </small>
+                        </span>
+                        <span className={line.myAmount ? "num" : `num ${styles.notMine}`}>
+                          {formatMoney(line.myAmount, lang)}
+                        </span>
+                      </>
+                    );
+                    return (
+                      <li key={line.cost.id} className={line.cost.note ? styles.hasNote : undefined}>
+                        <CostButton costId={line.cost.id}>{body}</CostButton>
+                      </li>
+                    );
+                  }),
+                )}
+              </ul>
             )}
-          </ul>
-        )}
-      </section>
+          </section>
 
-      <section className={styles.who}>
-        <h2>{t.trip.whoGoes}</h2>
-        <ul className={styles.whoList}>
-          {trip.participantIds.map((id) => (
-            <li key={id}>
-              <span>
-                {nameOf(id)}
-                {id === trip.createdBy && <small>{t.trip.createdIt}</small>}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <Link href={`/trosak/novi?putovanje=${trip.id}`} className="add-cost" aria-label={t.trip.addCost}>
-        +
-      </Link>
+          <section className={styles.who}>
+            <h2>{t.trip.whoGoes}</h2>
+            <ul className={styles.whoList}>
+              {trip.participantIds.map((id) => (
+                <li key={id}>
+                  <span>
+                    {nameOf(id)}
+                    {id === trip.createdBy && <small>{t.trip.createdIt}</small>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          </>
+        }
+      />
     </CostSheetProvider>
     </I18nProvider>
   );

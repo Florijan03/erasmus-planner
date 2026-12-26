@@ -1,0 +1,67 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useI18n } from "@/i18n/I18n";
+import type { PlanItem } from "@/plan";
+import { TripPlan } from "./TripPlan";
+import styles from "./plan.module.css";
+
+type Tab = "costs" | "plan";
+
+// Troškovi · Plan on a Trip. The choice is kept in the address (?prikaz=plan)
+// without loading the screen again, and the blue + adds to the open tab.
+export function TripTabs({
+  initial,
+  costs,
+  items,
+  tripId,
+  students,
+}: {
+  initial: Tab;
+  costs: React.ReactNode;
+  items: PlanItem[];
+  tripId: string;
+  students: { id: string; name: string }[];
+}) {
+  const { t } = useI18n();
+  const [tab, setTab] = useState<Tab>(initial);
+  const [adding, setAdding] = useState(false);
+
+  function choose(next: Tab) {
+    setTab(next);
+    const url = new URL(window.location.href);
+    if (next === "plan") url.searchParams.set("prikaz", "plan");
+    else url.searchParams.delete("prikaz");
+    window.history.replaceState(window.history.state, "", url);
+  }
+
+  return (
+    <>
+      <div className={styles.tabs} role="tablist" aria-label={t.plan.tabs}>
+        {(["costs", "plan"] as const).map((key) => (
+          <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => choose(key)}>
+            {key === "costs" ? t.plan.tabCosts : t.plan.tabPlan}
+          </button>
+        ))}
+      </div>
+
+      <div role="tabpanel" hidden={tab !== "costs"}>
+        {costs}
+      </div>
+      <div role="tabpanel" hidden={tab !== "plan"}>
+        <TripPlan items={items} tripId={tripId} students={students} adding={adding} onAddingChange={setAdding} />
+      </div>
+
+      {tab === "plan" ? (
+        <button type="button" className="add-cost" aria-label={t.plan.add} onClick={() => setAdding(true)}>
+          +
+        </button>
+      ) : (
+        <Link href={`/trosak/novi?putovanje=${tripId}`} className="add-cost" aria-label={t.trip.addCost}>
+          +
+        </Link>
+      )}
+    </>
+  );
+}

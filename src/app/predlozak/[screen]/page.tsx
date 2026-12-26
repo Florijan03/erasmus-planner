@@ -23,7 +23,7 @@ import { buildReport, reportCsv } from "@/lib/report";
 import { categoryUsage, costDetails, stayMonths } from "@/plan";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
-import { fixturesIn } from "../fixtures";
+import { fixturesIn, sevillaPlan } from "../fixtures";
 
 const SCREENS = [
   "pregled",
@@ -33,6 +33,7 @@ const SCREENS = [
   "putovanje",
   "putovanje-solo",
   "uredi-putovanje",
+  "plan-putovanja",
   "trosak",
   "novi-trosak",
   "zajednicki-trosak",
@@ -89,7 +90,9 @@ function render(
     case "putovanja":
       return <TripsScreen student={me} mine={myPlan} />;
     case "putovanje":
-      return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="sevilla" />;
+      return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="sevilla" planItems={sevillaPlan} />;
+    case "plan-putovanja":
+      return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="sevilla" planItems={sevillaPlan} prikaz="plan" />;
     case "uredi-putovanje":
       return <TripEditScreen student={me} mine={myPlan} tripId="sevilla" />;
     case "trosak": {
@@ -110,7 +113,7 @@ function render(
       );
     }
     case "putovanje-solo":
-      return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="madrid" />;
+      return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="madrid" planItems={[]} />;
     case "novi-trosak":
       return (
         <>
