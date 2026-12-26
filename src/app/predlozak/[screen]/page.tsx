@@ -8,6 +8,7 @@ import { BinScreen } from "@/app/kos/screen";
 import { CategoriesScreen } from "@/app/kategorije/screen";
 import { ExportScreen } from "@/app/izvoz/screen";
 import { SettingsScreen } from "@/app/postavke/screen";
+import { Fresh } from "@/components/Fresh";
 import { TripEditScreen } from "@/app/putovanje/[id]/uredi/screen";
 import { CostScreen } from "@/app/trosak/[id]/CostScreen";
 import { MoreScreen } from "@/app/vise/screen";
@@ -135,7 +136,9 @@ function render(
         <>
           <Topbar student={me} back={BACK_COSTS} />
           <h1 className="title page-title">{t.costForm.newTitle}</h1>
-          <CostForm stay={stayForForm} categories={stayCategories} students={myPlan.stay.students} viewerId={me.id} />
+          <Fresh>
+            <CostForm stay={stayForForm} categories={stayCategories} students={myPlan.stay.students} viewerId={me.id} />
+          </Fresh>
         </>
       );
     case "zajednicki-trosak":
@@ -184,7 +187,9 @@ function render(
         <>
           <Topbar student={me} back={BACK_TRIPS} />
           <h1 className="title page-title">{t.trip.newTitle}</h1>
-          <TripForm action={createTrip} stay={myPlan.stay} viewerId={me.id} lang={me.language} submitLabel={t.trip.create} />
+          <Fresh>
+            <TripForm action={createTrip} stay={myPlan.stay} viewerId={me.id} lang={me.language} submitLabel={t.trip.create} />
+          </Fresh>
         </>
       );
     default:

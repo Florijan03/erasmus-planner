@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useOptimistic, useState, useTransition } from "react";
+import { useActionState, useEffect, useLayoutEffect, useOptimistic, useState, useTransition } from "react";
 import { Sheet } from "@/components/CostSheet";
 import { useI18n } from "@/i18n/I18n";
 import { linkHost, nextPlanStatus, PLAN_KINDS, planGroups, type PlanItem, type PlanKind, type PlanStatus } from "@/plan";
@@ -68,6 +68,9 @@ export function TripPlan({
   );
   const [, startTransition] = useTransition();
   const [openId, setOpenId] = useState<string | null>(null);
+  // Closed when the Student leaves the Trip (e.g. turning an item into a
+  // Cost), so it isn't found open on coming back.
+  useLayoutEffect(() => () => setOpenId(null), []);
   const opened = shown.find((item) => item.id === openId);
   const done = shown.filter((item) => item.status === "done").length;
 
@@ -268,7 +271,7 @@ function ItemSheet({
             ))}
           </div>
           <div className={styles.actions}>
-            <Link href={`/trosak/novi?putovanje=${tripId}&stavka=${item.id}`} className={styles.primary}>
+            <Link href={`/trosak/novi?putovanje=${tripId}&stavka=${item.id}`} className={styles.primary} onClick={onClose}>
               {p.toCost}
             </Link>
             {confirming ? (

@@ -1,3 +1,4 @@
+import { Fresh } from "@/components/Fresh";
 import { Topbar } from "@/components/Topbar";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
@@ -52,7 +53,9 @@ export function TripEditScreen({
         </p>
       )}
 
-      <TripForm action={updateTrip} stay={mine.stay} trip={trip} viewerId={student.id} lang={lang} submitLabel={t.save} />
+      <Fresh>
+        <TripForm action={updateTrip} stay={mine.stay} trip={trip} viewerId={student.id} lang={lang} submitLabel={t.save} />
+      </Fresh>
 
       <section className={styles.who}>
         <h2>{t.trip.whoGoes}</h2>

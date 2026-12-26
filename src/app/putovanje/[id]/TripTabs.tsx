@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { useI18n } from "@/i18n/I18n";
 import type { PlanItem } from "@/plan";
 import { TripPlan } from "./TripPlan";
@@ -27,6 +27,7 @@ export function TripTabs({
   const { t } = useI18n();
   const [tab, setTab] = useState<Tab>(initial);
   const [adding, setAdding] = useState(false);
+  useLayoutEffect(() => () => setAdding(false), []);
 
   function choose(next: Tab) {
     setTab(next);

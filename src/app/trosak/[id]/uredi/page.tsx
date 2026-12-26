@@ -1,3 +1,4 @@
+import { Fresh } from "@/components/Fresh";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Topbar } from "@/components/Topbar";
@@ -48,15 +49,17 @@ async function EditCost({ params, searchParams }: PageProps<"/trosak/[id]/uredi"
         }}
       />
       <h1 className="title page-title">{t.costForm.editTitle}</h1>
-      <CostForm
-        stay={{ ...stay, months: stayMonths(stay.arrivesOn, stay.departsOn) }}
-        categories={categories}
-        students={stay.students}
-        viewerId={student.id}
-        cost={cost}
-        returnTo={fromOverview ? "/" : undefined}
-        trip={trip ?? undefined}
-      />
+      <Fresh>
+        <CostForm
+          stay={{ ...stay, months: stayMonths(stay.arrivesOn, stay.departsOn) }}
+          categories={categories}
+          students={stay.students}
+          viewerId={student.id}
+          cost={cost}
+          returnTo={fromOverview ? "/" : undefined}
+          trip={trip ?? undefined}
+        />
+      </Fresh>
     </I18nProvider>
   );
 }

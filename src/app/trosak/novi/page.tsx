@@ -1,3 +1,4 @@
+import { Fresh } from "@/components/Fresh";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { BACK_COSTS, Topbar } from "@/components/Topbar";
@@ -52,19 +53,17 @@ async function NewCost({ searchParams }: Pick<PageProps<"/trosak/novi">, "search
     <I18nProvider lang={student.language}>
       <Topbar student={student} back={trip ? { href: `/putovanje/${trip.id}`, label: trip.name } : BACK_COSTS} />
       <h1 className="title page-title">{copyOf ? f.copyTitle : trip ? f.tripTitle(trip.name) : f.newTitle}</h1>
-      {/* Keyed by what it starts from: Next.js keeps a left screen's state, so
-          without a key a form opened before would come back with its old
-          values instead of the plan item's or the copied Cost's. */}
-      <CostForm
-        key={`${tripId ?? ""}:${item?.id ?? ""}:${copyOf?.id ?? ""}`}
-        stay={{ ...stay, months: stayMonths(stay.arrivesOn, stay.departsOn) }}
-        categories={categories}
-        students={stay.students}
-        viewerId={student.id}
-        trip={trip ?? undefined}
-        copyOf={copyOf ?? undefined}
-        prefill={item && item.tripId === trip?.id ? { name: item.name, note: item.note ?? undefined, categoryId } : undefined}
-      />
+      <Fresh>
+        <CostForm
+          stay={{ ...stay, months: stayMonths(stay.arrivesOn, stay.departsOn) }}
+          categories={categories}
+          students={stay.students}
+          viewerId={student.id}
+          trip={trip ?? undefined}
+          copyOf={copyOf ?? undefined}
+          prefill={item && item.tripId === trip?.id ? { name: item.name, note: item.note ?? undefined, categoryId } : undefined}
+        />
+      </Fresh>
     </I18nProvider>
   );
 }

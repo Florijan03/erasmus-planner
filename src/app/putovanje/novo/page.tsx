@@ -1,3 +1,4 @@
+import { Fresh } from "@/components/Fresh";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { BACK_TRIPS, Topbar } from "@/components/Topbar";
@@ -36,7 +37,9 @@ async function NewTrip({ searchParams }: Pick<PageProps<"/putovanje/novo">, "sea
           {error}
         </p>
       )}
-      <TripForm action={createTrip} stay={stay} viewerId={student.id} lang={student.language} submitLabel={t.trip.create} />
+      <Fresh>
+        <TripForm action={createTrip} stay={stay} viewerId={student.id} lang={student.language} submitLabel={t.trip.create} />
+      </Fresh>
     </I18nProvider>
   );
 }

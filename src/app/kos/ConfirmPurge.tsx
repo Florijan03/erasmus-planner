@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { useI18n } from "@/i18n/I18n";
 import styles from "./bin.module.css";
 
@@ -8,6 +8,8 @@ import styles from "./bin.module.css";
 export function ConfirmPurge({ action, kind, id }: { action: (form: FormData) => Promise<void>; kind: "cost" | "trip" | "category"; id: string }) {
   const { t } = useI18n();
   const [asking, setAsking] = useState(false);
+  // Not still asking when the Student comes back to the Bin.
+  useLayoutEffect(() => () => setAsking(false), []);
   if (!asking) {
     return (
       <button type="button" className={styles.purge} onClick={() => setAsking(true)}>
