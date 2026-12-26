@@ -412,3 +412,19 @@ section.who {
   background: color-mix(in srgb, var(--orange) 22%, transparent);
   color: var(--ink);
 }
+
+/* A Cost with a note: a thin orange edge along the row. */
+.hasNote {
+  position: relative;
+}
+
+.hasNote::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--orange);
+}

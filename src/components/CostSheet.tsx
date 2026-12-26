@@ -98,16 +98,6 @@ export function TripButton({
   );
 }
 
-// The small mark after a Cost's name in a list when it has a note.
-export function NoteMark() {
-  const { t } = useI18n();
-  return (
-    <span className={styles.noteMark} role="img" aria-label={t.costView.hasNote}>
-      📝
-    </span>
-  );
-}
-
 // A sheet from the bottom over the screen, which stays visible behind it.
 function Sheet({
   label,
@@ -150,19 +140,17 @@ function Sheet({
   );
 }
 
-// What a Cost means for me, on the sheet and on the Cost's own screen.
-export function CostFacts({
+// What a Cost means for me, on its sheet.
+function CostFacts({
   details,
   students,
   categories,
   viewerId,
-  withTitle = true,
 }: {
   details: CostDetails;
   students: Student[];
   categories: Category[];
   viewerId: string;
-  withTitle?: boolean; // the Cost's screen has the name as its title
 }) {
   const { lang, t } = useI18n();
   const v = t.costView;
@@ -181,19 +169,16 @@ export function CostFacts({
 
   return (
     <>
-      {withTitle && (
-        <div className={styles.head}>
-          <h2>{cost.name}</h2>
-          <span className={styles.tag}>{tag}</span>
-        </div>
-      )}
+      <div className={styles.head}>
+        <h2>{cost.name}</h2>
+        <span className={styles.tag}>{tag}</span>
+      </div>
       {category && (
         <span className={styles.category}>
           <span className={styles.icon} aria-hidden>
             <CategoryIcon name={category.name} builtIn={category.kind === "built-in"} />
           </span>
           {category.name}
-          {!withTitle && ` · ${tag}`}
         </span>
       )}
 

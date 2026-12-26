@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import {
-  describeRecurrence,
   liveTrips,
   formatMoney,
   formatWholeEuros,
@@ -16,7 +15,8 @@ import {
 import { useI18n } from "@/i18n/I18n";
 import { Orange } from "./Orange";
 import styles from "./MonthExplorer.module.css";
-import { CostButton, NoteMark, TripButton } from "./CostSheet";
+import { CategoryIcon } from "./CategoryIcon";
+import { CostButton, TripButton } from "./CostSheet";
 import { tripColours } from "./tripColor";
 
 type Props = {
@@ -34,6 +34,7 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames }: Props) 
   const [selected, setSelected] = useState<MonthKey | null>(null);
   const view = selected ? monthView(plan, viewerId, selected) : null;
   const colours = tripColours(liveTrips(plan));
+  const kindOf = (id: string) => plan.categories?.find((c) => c.id === id)?.kind;
 
   return (
     <>
@@ -84,18 +85,19 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames }: Props) 
                   </span>
                 </summary>
                 <ul className={styles.costs}>
+                  {/* Each Cost with its Category's icon, and its note if it has one. */}
                   {category.costs.map((line) => (
                     <li key={line.cost.id}>
-                      <CostButton costId={line.cost.id}>
-                        <span>
-                          {line.cost.name}
-                          {line.cost.note && <NoteMark />}
-                          <small>
-                            {describeRecurrence(line.cost.recurrence, lang)}
-                            {line.cost.sharing === "shared" && t.month.yourShare}
-                          </small>
+                      <CostButton costId={line.cost.id} className={styles.cost}>
+                        <span className={styles.costIcon} aria-hidden>
+                          <CategoryIcon
+                            name={categoryNames[category.categoryId] ?? ""}
+                            builtIn={kindOf(category.categoryId) === "built-in"}
+                          />
                         </span>
+                        <span className={styles.costName}>{line.cost.name}</span>
                         <span className="num">{formatMoney(line.myAmount, lang)}</span>
+                        {line.cost.note && <small className={styles.costNote}>{line.cost.note}</small>}
                       </CostButton>
                     </li>
                   ))}

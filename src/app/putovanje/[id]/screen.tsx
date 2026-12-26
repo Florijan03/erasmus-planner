@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CostButton, CostSheetProvider, NoteMark } from "@/components/CostSheet";
+import { CostButton, CostSheetProvider } from "@/components/CostSheet";
 import { BACK_TRIPS, Topbar } from "@/components/Topbar";
 import type { Student } from "@/lib/auth";
 import type { CategoryWithOwner } from "@/lib/categories";
@@ -126,7 +126,7 @@ export function TripScreen({
                   <>
                     <span>
                       {line.cost.name}
-                      {line.cost.note && <NoteMark />}
+                      {line.cost.note && <span className="sr-only"> · {t.costView.hasNote}</span>}
                       <small>
                         <span className={`${styles.tag} ${styles[tag(line).kind]}`}>{tag(line).text}</span>
                         {names.get(category.categoryId) ?? t.other}
@@ -138,7 +138,7 @@ export function TripScreen({
                   </>
                 );
                 return (
-                  <li key={line.cost.id}>
+                  <li key={line.cost.id} className={line.cost.note ? styles.hasNote : undefined}>
                     <CostButton costId={line.cost.id}>{body}</CostButton>
                   </li>
                 );

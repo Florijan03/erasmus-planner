@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CostButton, NoteMark } from "@/components/CostSheet";
+import { CostButton } from "@/components/CostSheet";
 import { describeRecurrence, filterCostLines, formatMoney, type CostFilter, type CostLine } from "@/plan";
 import { useI18n } from "@/i18n/I18n";
 import styles from "./costs.module.css";
@@ -109,11 +109,11 @@ export function CostsList({
             </h2>
             <ul className={styles.costs}>
               {groupLines.map((line) => (
-                <li key={line.cost.id}>
+                <li key={line.cost.id} className={line.cost.note ? styles.hasNote : undefined}>
                   <CostButton costId={line.cost.id}>
                     <span className={styles.costName}>
                       {line.cost.name}
-                      {line.cost.note && <NoteMark />}
+                      {line.cost.note && <span className="sr-only"> · {t.costView.hasNote}</span>}
                       <small>
                         {describeRecurrence(line.cost.recurrence, lang)}
                         {line.cost.sharing === "shared" && c.sharedTotal(formatMoney(line.cost.amount, lang))}

@@ -218,11 +218,6 @@
   color: var(--danger);
 }
 
-.noteMark {
-  margin-left: 4px;
-  font-size: 0.85em;
-}
-
 @keyframes rise {
   from {
     transform: translate(-50%, 24px);
