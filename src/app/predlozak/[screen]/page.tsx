@@ -20,7 +20,8 @@ import { CostForm } from "@/app/trosak/CostForm";
 import { CostsScreen } from "@/app/troskovi/screen";
 import { BACK_COSTS, BACK_TRIPS, Topbar } from "@/components/Topbar";
 import { buildReport, reportCsv } from "@/lib/report";
-import { categoryUsage, costDetails, stayMonths } from "@/plan";
+import { categoryUsage, costDetails, planKindCategory, stayMonths } from "@/plan";
+import { builtInCategoryName } from "@/i18n/builtInCategories";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
 import { fixturesIn, sevillaPlan } from "../fixtures";
@@ -34,6 +35,7 @@ const SCREENS = [
   "putovanje-solo",
   "uredi-putovanje",
   "plan-putovanja",
+  "trosak-iz-plana",
   "trosak",
   "novi-trosak",
   "zajednicki-trosak",
@@ -91,6 +93,20 @@ function render(
       return <TripsScreen student={me} mine={myPlan} />;
     case "putovanje":
       return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="sevilla" planItems={sevillaPlan} />;
+    case "trosak-iz-plana": {
+      const item = sevillaPlan.find((i) => i.id === "p4")!;
+      const food = tripCategories.find((c) => c.name === builtInCategoryName(planKindCategory(item.kind)!, me.language));
+      return (
+        <CostForm
+          stay={stayForForm}
+          categories={tripCategories}
+          students={myPlan.stay.students}
+          viewerId={me.id}
+          trip={myPlan.plan.trips!.find((tr) => tr.id === "sevilla")}
+          prefill={{ name: item.name, note: item.note ?? undefined, categoryId: food?.id }}
+        />
+      );
+    }
     case "plan-putovanja":
       return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="sevilla" planItems={sevillaPlan} prikaz="plan" />;
     case "uredi-putovanje":

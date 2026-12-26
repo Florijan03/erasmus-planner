@@ -59,3 +59,16 @@ export function linkHost(url: string): string {
     return url;
   }
 }
+
+// The Built-in Trip Category (by its seeded name) a plan item's Cost starts
+// in: food in "Hrana", places and things to try in tickets and activities.
+const KIND_CATEGORIES: Record<PlanKind, string | null> = {
+  visit: "Ulaznice i aktivnosti",
+  eat: "Hrana",
+  try: "Ulaznice i aktivnosti",
+  other: null,
+};
+
+export function planKindCategory(kind: PlanKind): string | null {
+  return KIND_CATEGORIES[kind];
+}

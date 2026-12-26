@@ -32,7 +32,7 @@ type Props = {
   viewerId: string;
   cost?: Cost;
   copyOf?: Cost; // a new Cost starting from another one's values
-  prefill?: { name?: string; note?: string }; // e.g. from a Trip plan item
+  prefill?: { name?: string; note?: string; categoryId?: string }; // e.g. from a Trip plan item
   trip?: Trip; // a Trip's Cost: one-off, in the Trip's start month
   returnTo?: "/"; // where to go after saving, when not the usual list
 };
@@ -73,7 +73,7 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
 
   const [name, setName] = useState(from?.name ?? prefill?.name ?? "");
   const [amount, setAmount] = useState(from ? hundredthsText(from.amount) : "");
-  const [categoryId, setCategoryId] = useState(from?.categoryId ?? "");
+  const [categoryId, setCategoryId] = useState(from?.categoryId ?? prefill?.categoryId ?? "");
   const [recurrence, setRecurrence] = useState<"monthly" | "one_off">(
     r?.kind === "one-off" ? "one_off" : "monthly",
   );

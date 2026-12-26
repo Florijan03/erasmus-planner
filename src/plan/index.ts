@@ -94,6 +94,7 @@ export {
   normaliseLink,
   PLAN_KINDS,
   planGroups,
+  planKindCategory,
   type PlanGroup,
   type PlanItem,
   type PlanKind,

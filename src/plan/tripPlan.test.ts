@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linkHost, nextPlanStatus, normaliseLink, planGroups, type PlanItem } from "@/plan";
+import { linkHost, nextPlanStatus, normaliseLink, planGroups, planKindCategory, type PlanItem } from "@/plan";
 
 function item(id: string, kind: PlanItem["kind"], status: PlanItem["status"] = "want"): PlanItem {
   return { id, tripId: "t", createdBy: "a", kind, name: id, note: null, url: null, status };
@@ -38,5 +38,14 @@ describe("a plan item's link", () => {
   it("is shown by its site's name", () => {
     expect(linkHost("https://www.visitlisboa.com/en/places")).toBe("visitlisboa.com");
     expect(linkHost("https://maps.app.goo.gl/x")).toBe("maps.app.goo.gl");
+  });
+});
+
+describe("a plan item turned into a Cost", () => {
+  it("starts in the Trip Category that fits its kind", () => {
+    expect(planKindCategory("eat")).toBe("Hrana");
+    expect(planKindCategory("visit")).toBe("Ulaznice i aktivnosti");
+    expect(planKindCategory("try")).toBe("Ulaznice i aktivnosti");
+    expect(planKindCategory("other")).toBeNull();
   });
 });

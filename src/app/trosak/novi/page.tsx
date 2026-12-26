@@ -7,7 +7,8 @@ import { getCost } from "@/lib/costs";
 import { getMyStay } from "@/lib/stays";
 import { getTrip } from "@/lib/trips";
 import { getPlanItem } from "@/lib/tripPlan";
-import { stayMonths } from "@/plan";
+import { builtInCategoryName } from "@/i18n/builtInCategories";
+import { stayMonths, planKindCategory } from "@/plan";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
 import { CostForm } from "../CostForm";
@@ -42,18 +43,27 @@ async function NewCost({ searchParams }: Pick<PageProps<"/trosak/novi">, "search
   if (tripId && !trip) notFound();
 
   const f = dictionary(student.language).costForm;
+  // A plan item's Cost starts in the Built-in Trip Category for its kind.
+  const kindCategory = item ? planKindCategory(item.kind) : null;
+  const categoryId = kindCategory
+    ? categories.find((c) => c.kind === "built-in" && c.name === builtInCategoryName(kindCategory, student.language))?.id
+    : undefined;
   return (
     <I18nProvider lang={student.language}>
       <Topbar student={student} back={trip ? { href: `/putovanje/${trip.id}`, label: trip.name } : BACK_COSTS} />
       <h1 className="title page-title">{copyOf ? f.copyTitle : trip ? f.tripTitle(trip.name) : f.newTitle}</h1>
+      {/* Keyed by what it starts from: Next.js keeps a left screen's state, so
+          without a key a form opened before would come back with its old
+          values instead of the plan item's or the copied Cost's. */}
       <CostForm
+        key={`${tripId ?? ""}:${item?.id ?? ""}:${copyOf?.id ?? ""}`}
         stay={{ ...stay, months: stayMonths(stay.arrivesOn, stay.departsOn) }}
         categories={categories}
         students={stay.students}
         viewerId={student.id}
         trip={trip ?? undefined}
         copyOf={copyOf ?? undefined}
-        prefill={item && item.tripId === trip?.id ? { name: item.name, note: item.note ?? undefined } : undefined}
+        prefill={item && item.tripId === trip?.id ? { name: item.name, note: item.note ?? undefined, categoryId } : undefined}
       />
     </I18nProvider>
   );
