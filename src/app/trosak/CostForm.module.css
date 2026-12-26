@@ -367,17 +367,24 @@
   border-radius: 18px;
 }
 
+/* The name: a quiet field whose text lines up with the amount. At least
+   16px, or an iPhone zooms in on tapping it and the card looks cut off. */
 .top .nameInput {
+  width: calc(100% + 20px);
+  margin: -4px -10px 0;
+  padding: 8px 10px;
   border: 0;
-  padding: 2px 0;
+  border-radius: 10px;
   background: transparent;
-  font-size: 15px;
+  font-size: 17px;
+  line-height: 1.3;
   color: var(--ink);
 }
 
 .top .nameInput:focus {
-  outline: none;
-  box-shadow: inset 0 -2px 0 var(--tile);
+  outline: 2px solid var(--tile);
+  outline-offset: 0;
+  background: var(--bg);
 }
 
 .top .amount {
