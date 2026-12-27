@@ -181,3 +181,23 @@ export async function copyTrip(form: FormData) {
   }
   redirect(`/putovanje/${copy.id}?obavijest=kopija`, RedirectType.replace);
 }
+
+export type DatesState = { error?: string };
+
+// "Odredi datume" on a Trip without dates: only its dates change; back on the
+// Trip, which now counts in its month.
+export async function setTripDates(_: DatesState, form: FormData): Promise<DatesState> {
+  const student = await getCurrentStudent();
+  const stay = await getMyStay(student.id);
+  if (!stay) return { error: "spremanje" };
+  const id = text(form, "tripId");
+  const starts_on = text(form, "startsOn");
+  const ends_on = text(form, "endsOn");
+  if (!DATE.test(starts_on) || !DATE.test(ends_on)) return { error: "podaci" };
+  const problem = checkTripDates(stay, starts_on, ends_on);
+  if (problem) return { error: problem };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("trips").update({ starts_on, ends_on }).eq("id", id).select("id");
+  if (error || data.length === 0) return { error: "spremanje" };
+  redirect(`/putovanje/${id}`, RedirectType.replace);
+}

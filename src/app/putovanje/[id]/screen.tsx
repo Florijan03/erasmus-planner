@@ -4,7 +4,6 @@ import { BACK_TRIPS, Topbar } from "@/components/Topbar";
 import type { Student } from "@/lib/auth";
 import type { CategoryWithOwner } from "@/lib/categories";
 import type { MyPlan } from "@/lib/my-plan";
-import Link from "next/link";
 import {
   formatMoney,
   formatTripDates,
@@ -24,8 +23,9 @@ import { I18nProvider } from "@/i18n/I18n";
 import styles from "../trip.module.css";
 import { TripTabs } from "./TripTabs";
 import { AskForPlace } from "../PlaceQuestion";
-import { CalendarIcon, NoteIcon } from "@/components/Icons";
-import { tripColour, tripColours } from "@/components/tripColor";
+import { NoteIcon } from "@/components/Icons";
+import { SetDates } from "./SetDates";
+import { otherTrips, tripColour, tripColours } from "@/components/tripColor";
 
 // One Trip: who goes, my part and the whole Trip, its Costs. Editing it is
 // behind "Uredi" top right (see uredi/).
@@ -102,11 +102,12 @@ export function TripScreen({
       </div>
       {dates === null ? (
         // No dates yet: its Costs count nowhere until they are set.
-        <p className={`${styles.when} ${styles.noDates}`}>
-          <CalendarIcon size={16} />
-          <span>{t.trip.noDatesTitle}</span>
-          <Link href={`/putovanje/${trip.id}/uredi`}>{t.trip.setDates}</Link>
-        </p>
+        <SetDates
+          tripId={trip.id}
+          min={mine.stay.arrivesOn}
+          max={mine.stay.departsOn}
+          otherTrips={otherTrips(mine.plan.trips ?? [], trip.id)}
+        />
       ) : (
         <p className={styles.when}>
           {inStay

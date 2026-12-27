@@ -452,9 +452,32 @@ section.who {
   font-size: 15px;
 }
 
-.noDates a {
+.noDates button {
   margin-left: auto;
+  min-height: 44px;
   color: var(--tile);
   font-weight: 600;
   text-decoration: none;
+}
+
+.sheetTitle {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 28px;
+  color: var(--tile);
+}
+
+.datesForm {
+  display: grid;
+  gap: 14px;
+}
+
+.datesError {
+  margin: 0;
+  color: var(--danger);
+}
+
+.datesForm :global(.btn):disabled {
+  opacity: 0.45;
 }

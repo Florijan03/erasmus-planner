@@ -235,3 +235,10 @@
   font-size: 13.5px;
   font-weight: 400;
 }
+
+/* In the "Odredi datume" sheet: the calendar flat on the sheet. */
+.inline {
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+}

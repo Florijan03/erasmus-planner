@@ -33,6 +33,8 @@ export function DateRangeField({
   defaultEnd,
   defaultLater = false,
   otherTrips = [],
+  inline = false,
+  onPicked,
 }: {
   min: IsoDate;
   max: IsoDate;
@@ -40,13 +42,15 @@ export function DateRangeField({
   defaultEnd?: IsoDate;
   defaultLater?: boolean; // a Trip saved without dates
   otherTrips?: OtherTrip[];
+  inline?: boolean; // only the calendar, always open (in the "Odredi datume" sheet)
+  onPicked?: (complete: boolean) => void; // told when both dates are picked, or no longer
 }) {
   const { lang, t } = useI18n();
   const d = t.dates;
   const [range, setRange] = useState<DateRange | null>(
     defaultStart ? { start: defaultStart, end: defaultEnd ?? null } : null,
   );
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(inline);
   // "Datume određujem kasnije": the Trip is saved without dates.
   const [later, setLater] = useState(defaultLater);
   const [month, setMonth] = useState((defaultStart ?? min).slice(0, 7));
@@ -64,9 +68,16 @@ export function DateRangeField({
       ? `${formatDate(range.start, lang)} – ${formatDate(range.end, lang)}`
       : `${formatDate(range.start, lang)} – ${d.chooseReturn}`;
 
+  function pick(date: IsoDate) {
+    const next = pickRange(range, date);
+    setRange(next);
+    onPicked?.(!!next?.end);
+  }
+
   return (
     <div className={styles.field}>
-      <span className={styles.label}>{d.label}</span>
+      {!inline && <span className={styles.label}>{d.label}</span>}
+      {!inline && (
       <button
         type="button"
         className={complete && !later ? styles.trigger : `${styles.trigger} ${styles.empty}`}
@@ -81,6 +92,7 @@ export function DateRangeField({
         <span>{label}</span>
         {complete && !later && <small>{d.nights(nights(range!))}</small>}
       </button>
+      )}
 
       {/* What the form sends; the server checks the dates again. */}
       <input type="hidden" name="startsOn" value={complete && !later ? range!.start : ""} />
@@ -92,7 +104,7 @@ export function DateRangeField({
       )}
 
       {open && !later && (
-        <div className={styles.panel}>
+        <div className={inline ? `${styles.panel} ${styles.inline}` : styles.panel}>
           <div className={styles.nav}>
             <button
               type="button"
@@ -148,7 +160,7 @@ export function DateRangeField({
                       isEnd ? styles.end : "",
                       taken.length ? styles.taken : "",
                     ].join(" ")}
-                    onClick={() => setRange(pickRange(range, day.date))}
+                    onClick={() => pick(day.date)}
                   >
                     {day.day}
                   </button>
@@ -171,12 +183,15 @@ export function DateRangeField({
             <span>
               {!range ? d.tapStart : complete ? d.nights(nights(range)) + d.again : d.tapEnd}
             </span>
-            <button type="button" className="btn" disabled={!complete} onClick={() => setOpen(false)}>
-              {d.done}
-            </button>
+            {!inline && (
+              <button type="button" className="btn" disabled={!complete} onClick={() => setOpen(false)}>
+                {d.done}
+              </button>
+            )}
           </div>
         </div>
       )}
+      {!inline && (
       <label className={styles.later}>
         <input
           type="checkbox"
@@ -192,6 +207,7 @@ export function DateRangeField({
           <small>{d.laterHint}</small>
         </span>
       </label>
+      )}
     </div>
   );
 }
