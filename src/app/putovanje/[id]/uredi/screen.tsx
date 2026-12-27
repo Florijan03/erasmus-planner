@@ -42,7 +42,11 @@ export function TripEditScreen({
 
   return (
     <I18nProvider lang={lang}>
-      <Topbar student={student} back={{ href: `/putovanje/${trip.id}`, label: trip.name }} />
+      <Topbar
+        student={student}
+        back={{ href: `/putovanje/${trip.id}`, label: trip.name }}
+        strip={tripColour(liveTrips(mine.plan), trip.id)}
+      />
       <h1 className="title page-title">{t.trip.edit}</h1>
 
       {error && (

@@ -2,27 +2,28 @@
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgb(15 20 28 / 0.42);
+  background: rgb(22 24 30 / 0.42);
   animation: fade 0.15s ease-out;
   cursor: default;
 }
 
-/* A sheet from the bottom over the list, which stays visible behind it. */
+/* A sheet of paper from the bottom over the screen, which stays visible
+   behind it. */
 .sheet {
   position: fixed;
   left: 50%;
   bottom: 0;
   z-index: 41;
   display: grid;
-  gap: 12px;
+  gap: 0;
   width: min(430px, 100%);
   max-height: 88dvh;
   overflow-y: auto;
   transform: translateX(-50%);
-  padding: 0 16px calc(18px + env(safe-area-inset-bottom));
-  background: var(--bg);
-  border-radius: 22px 22px 0 0;
-  box-shadow: 0 -10px 30px rgb(0 0 0 / 0.2);
+  padding: 0 20px calc(24px + env(safe-area-inset-bottom));
+  background: var(--card);
+  border-radius: 26px 26px 0 0;
+  box-shadow: 0 -8px 24px -12px rgb(0 0 0 / 0.3);
   outline: none;
   animation: rise 0.18s ease-out;
 }
@@ -39,16 +40,29 @@
   justify-self: center;
   width: 40px;
   height: 5px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   border-radius: 3px;
   background: var(--rule);
 }
 
+/* Under the handle: the sheet can be pulled up into the full screen. */
+.pullHint {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: -4px 0 6px;
+  color: var(--soft);
+  font-size: 12.5px;
+}
+
+/* A Cost: its name, and its Category on the right. */
 .head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 12px;
 }
 
 .head h2 {
@@ -57,170 +71,287 @@
   overflow-wrap: anywhere;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 28px;
-  line-height: 1.1;
-}
-
-.tag {
-  flex: none;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--tile) 14%, transparent);
+  font-size: 30px;
+  line-height: 1.05;
   color: var(--tile);
-  font-size: 12px;
-  font-weight: 600;
 }
 
 .category {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: var(--soft);
   font-size: 14px;
 }
 
-.icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
+.category svg,
+.category b {
+  width: 18px;
+  height: 18px;
+  font-size: 13px;
+}
+
+.figure {
   display: grid;
-  place-items: center;
-  background: color-mix(in srgb, var(--tile) 14%, transparent);
-  color: var(--tile);
+  margin-top: 16px;
 }
 
-.icon svg {
-  width: 16px;
-  height: 16px;
-}
-
-.amount b {
+.figure > b {
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 46px;
   line-height: 1;
 }
 
-.effect {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.effect span {
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--rule);
-  background: var(--card);
-  font-size: 12.5px;
-}
-
-.effect .on {
-  background: var(--tile);
-  border-color: var(--tile);
-  color: var(--on-tile, #fff);
-  font-weight: 600;
-}
-
-.effect .outside {
-  border-color: var(--danger);
-  color: var(--danger);
-}
-
-.facts {
-  margin: 0;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 16px;
-  overflow: hidden;
-}
-
-.facts div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 14px;
-}
-
-.facts div + div {
-  border-top: 1px solid var(--rule);
-}
-
-.facts dt {
-  flex: none;
+.meta {
+  display: block;
+  margin-top: 6px;
   color: var(--soft);
   font-size: 14px;
 }
 
-.facts dd {
-  margin: 0;
+.calc {
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.calc b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.outside {
+  color: var(--danger);
+}
+
+/* The whole Cost and how it is split: a line and a bar. */
+.whole {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.kv {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 15px;
+}
+
+.kv b {
+  font-weight: 600;
+}
+
+.splitText {
+  color: var(--soft);
+  font-size: 13.5px;
   text-align: right;
-  font-size: 14px;
-  font-weight: 500;
-  overflow-wrap: anywhere;
+}
+
+.share {
+  display: block;
+  height: 8px;
+  margin-top: 10px;
+  border-radius: 4px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.share i {
+  display: block;
+  height: 100%;
+  background: var(--orange);
 }
 
 .note {
-  margin: 0;
+  display: flex;
+  gap: 10px;
+  margin: 18px 0 0;
   padding: 12px 14px;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-left: 4px solid var(--orange);
-  border-radius: 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: 15px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.note small {
-  display: block;
-  margin-bottom: 2px;
+.noteIcon {
+  flex: none;
+  margin-top: 1px;
   color: var(--soft);
-  font-size: 12px;
 }
 
 .error {
-  margin: 0;
+  margin: 12px 0 0;
   color: var(--danger);
 }
 
+/* One filled action, the rest as plain text beside it. */
 .actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 22px;
 }
 
-.actions > * {
+.actions :global(.btn) {
+  flex: 1;
+}
+
+.centred {
+  justify-content: center;
+  gap: 28px;
+}
+
+.danger {
+  color: var(--danger);
+}
+
+/* A Trip: its tile and name, who goes, and when. */
+.tripHead {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.tripHead h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.1;
+  color: var(--tile);
+}
+
+.tripHead small {
+  grid-column: 1 / -1;
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.tileMark {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 3.5px;
+  background: var(--trip, var(--tile));
+}
+
+.tileMark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 5px;
+  height: 5px;
+  rotate: 45deg;
+  background: #fff;
+}
+
+.avatars {
+  display: flex;
+}
+
+.avatars span {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--card);
   display: grid;
   place-items: center;
-  min-height: 46px;
-  border-radius: 13px;
-  border: 1px solid var(--rule);
-  background: var(--card);
-  color: var(--tile);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.actions > :only-child,
-.actions > .primary {
-  grid-column: 1 / -1;
-}
-
-.actions .primary {
-  min-height: 50px;
   background: var(--tile);
-  border-color: var(--tile);
-  color: var(--on-tile, #fff);
+  color: var(--on-tile);
+  font-size: 14px;
+  font-weight: 700;
 }
 
-.actions .danger {
-  color: var(--danger);
+.avatars span + span {
+  margin-left: -6px;
+}
+
+.avatars .me {
+  background: var(--orange);
+  color: var(--on-orange);
+}
+
+/* My part and the whole Trip, left and right. */
+.two {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.two b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.right {
+  text-align: right;
+}
+
+.right b {
+  color: var(--soft);
+}
+
+.tripCosts {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.tripCosts li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.tripCosts small {
+  display: block;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.tripCosts b {
+  font-weight: 600;
+}
+
+.tripCosts .more {
+  min-height: 0;
+  padding: 10px 0 0;
+  border: 0;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.empty {
+  margin: 14px 0 0;
+  color: var(--soft);
 }
 
 @keyframes rise {
   from {
-    transform: translate(-50%, 24px);
+    transform: translate(-50%, 20px);
     opacity: 0;
   }
 }
@@ -236,140 +367,4 @@
   .backdrop {
     animation: none;
   }
-}
-
-/* Under the handle: the sheet can be pulled up into the full screen. */
-.pullHint {
-  justify-self: center;
-  margin: -4px 0 4px;
-  color: var(--tile);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-/* A Trip's name in its own colour, as in the calendar. */
-.tripHead {
-  display: grid;
-  gap: 2px;
-}
-
-.tripHead h2 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 28px;
-  line-height: 1.1;
-}
-
-.tripHead h2::before {
-  content: "";
-  flex: none;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--trip, var(--tile));
-}
-
-.tripHead small {
-  color: var(--soft);
-  font-size: 14px;
-}
-
-.avatars {
-  display: flex;
-  margin-top: 6px;
-}
-
-.avatars span {
-  width: 30px;
-  height: 30px;
-  margin-right: -6px;
-  border-radius: 50%;
-  border: 2px solid var(--bg);
-  display: grid;
-  place-items: center;
-  background: var(--tile);
-  color: var(--on-tile);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.avatars .me {
-  background: var(--orange);
-  color: var(--on-orange);
-}
-
-.split {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 16px;
-}
-
-.split div {
-  display: grid;
-  gap: 2px;
-  padding: 10px 14px;
-}
-
-.split div + div {
-  border-left: 1px solid var(--rule);
-}
-
-.split small {
-  color: var(--soft);
-  font-size: 12px;
-}
-
-.split b {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 24px;
-}
-
-.tripCosts {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 16px;
-  overflow: hidden;
-}
-
-.tripCosts li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-}
-
-.tripCosts li + li {
-  border-top: 1px solid var(--rule);
-}
-
-.tripCosts small {
-  display: block;
-  color: var(--soft);
-  font-size: 12px;
-}
-
-.tripCosts .more {
-  color: var(--soft);
-  font-size: 14px;
-}
-
-.empty {
-  margin: 0;
-  color: var(--soft);
-}
-
-.actions .wide {
-  grid-column: 1 / -1;
 }

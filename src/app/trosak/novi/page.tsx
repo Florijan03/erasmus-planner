@@ -6,7 +6,8 @@ import { getCurrentStudent } from "@/lib/auth";
 import { listCategories } from "@/lib/categories";
 import { getCost } from "@/lib/costs";
 import { getMyStay } from "@/lib/stays";
-import { getTrip } from "@/lib/trips";
+import { getTrip, listTrips } from "@/lib/trips";
+import { tripColour } from "@/components/tripColor";
 import { getPlanItem } from "@/lib/tripPlan";
 import { builtInCategoryName } from "@/i18n/builtInCategories";
 import { stayMonths, planKindCategory } from "@/plan";
@@ -41,6 +42,7 @@ async function NewCost({ searchParams }: Pick<PageProps<"/trosak/novi">, "search
     tripId ? getTrip(tripId) : null,
   ]);
   if (!stay) redirect("/");
+  const trips = trip ? (await listTrips(stay.id)).filter((x) => !x.deletedAt) : [];
   if (tripId && !trip) notFound();
 
   const f = dictionary(student.language).costForm;
@@ -51,7 +53,11 @@ async function NewCost({ searchParams }: Pick<PageProps<"/trosak/novi">, "search
     : undefined;
   return (
     <I18nProvider lang={student.language}>
-      <Topbar student={student} back={trip ? { href: `/putovanje/${trip.id}`, label: trip.name } : BACK_COSTS} />
+      <Topbar
+        student={student}
+        back={trip ? { href: `/putovanje/${trip.id}`, label: trip.name } : BACK_COSTS}
+        strip={trip ? tripColour(trips, trip.id) : undefined}
+      />
       <h1 className="title page-title">{copyOf ? f.copyTitle : trip ? f.tripTitle(trip.name) : f.newTitle}</h1>
       <Fresh>
         <CostForm

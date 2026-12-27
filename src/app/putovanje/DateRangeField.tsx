@@ -31,12 +31,14 @@ export function DateRangeField({
   max,
   defaultStart,
   defaultEnd,
+  defaultLater = false,
   otherTrips = [],
 }: {
   min: IsoDate;
   max: IsoDate;
   defaultStart?: IsoDate;
   defaultEnd?: IsoDate;
+  defaultLater?: boolean; // a Trip saved without dates
   otherTrips?: OtherTrip[];
 }) {
   const { lang, t } = useI18n();
@@ -45,6 +47,8 @@ export function DateRangeField({
     defaultStart ? { start: defaultStart, end: defaultEnd ?? null } : null,
   );
   const [open, setOpen] = useState(false);
+  // "Datume određujem kasnije": the Trip is saved without dates.
+  const [later, setLater] = useState(defaultLater);
   const [month, setMonth] = useState((defaultStart ?? min).slice(0, 7));
   const weeks = calendarMonth(month, []);
   const complete = !!range?.end;
@@ -52,7 +56,9 @@ export function DateRangeField({
   const overlaps = complete ? overlappingTrips({ start: range!.start, end: range!.end! }, otherTrips) : [];
   const monthTrips = otherTrips.filter((trip) => trip.startsOn.slice(0, 7) <= month && month <= trip.endsOn.slice(0, 7));
 
-  const label = !range
+  const label = later
+    ? d.later
+    : !range
     ? d.choose
     : range.end
       ? `${formatDate(range.start, lang)} – ${formatDate(range.end, lang)}`
@@ -63,8 +69,9 @@ export function DateRangeField({
       <span className={styles.label}>{d.label}</span>
       <button
         type="button"
-        className={complete ? styles.trigger : `${styles.trigger} ${styles.empty}`}
+        className={complete && !later ? styles.trigger : `${styles.trigger} ${styles.empty}`}
         aria-expanded={open}
+        disabled={later}
         onClick={() => setOpen(!open)}
       >
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
@@ -72,19 +79,19 @@ export function DateRangeField({
           <path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
         <span>{label}</span>
-        {complete && <small>{d.nights(nights(range!))}</small>}
+        {complete && !later && <small>{d.nights(nights(range!))}</small>}
       </button>
 
       {/* What the form sends; the server checks the dates again. */}
-      <input type="hidden" name="startsOn" value={complete ? range!.start : ""} />
-      <input type="hidden" name="endsOn" value={complete ? range!.end! : ""} />
-      {overlaps.length > 0 && (
+      <input type="hidden" name="startsOn" value={complete && !later ? range!.start : ""} />
+      <input type="hidden" name="endsOn" value={complete && !later ? range!.end! : ""} />
+      {overlaps.length > 0 && !later && (
         <p className={styles.overlap} role="status">
           {d.overlaps(overlaps.map(span).join(", "))}
         </p>
       )}
 
-      {open && (
+      {open && !later && (
         <div className={styles.panel}>
           <div className={styles.nav}>
             <button
@@ -170,6 +177,21 @@ export function DateRangeField({
           </div>
         </div>
       )}
+      <label className={styles.later}>
+        <input
+          type="checkbox"
+          name="datesLater"
+          checked={later}
+          onChange={(e) => {
+            setLater(e.target.checked);
+            setOpen(false);
+          }}
+        />
+        <span>
+          {d.laterLabel}
+          <small>{d.laterHint}</small>
+        </span>
+      </label>
     </div>
   );
 }

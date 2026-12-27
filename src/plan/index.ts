@@ -74,9 +74,13 @@ export {
   canDeleteTrip,
   canEditTrip,
   checkTripDates,
+  type DatedTrip,
+  formatTripDates,
+  isDated,
   type Trip,
   type TripDateProblem,
   needsPlace,
+  tripNights,
 } from "./trips";
 export { changeTripParticipants, type ParticipantChange } from "./trip-changes";
 export {

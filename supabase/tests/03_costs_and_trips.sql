@@ -7,7 +7,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 create temp table tap (n serial, line text);
-insert into tap (line) select plan(14);
+insert into tap (line) select plan(16);
 
 -- Made-up Students: Ana and Marko share a stay; Vanja is invited but not in
 -- it; Admin is the Admin.
@@ -96,6 +96,12 @@ insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000
   'a Cost can be saved without a name');
 insert into tap (line) select matches(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$with i as (insert into public.costs (stay_id, name, amount_cents, category_id, recurrence) values ('b0000000-0000-4000-8000-000000000001', '   ', 2000, 'c0000000-0000-4000-8000-000000000001', 'monthly') returning 1) select count(*)::text from i$$), '^error: ',
   'a Cost name is never blank');
+
+-- A Trip can wait for its dates: both empty, never only one.
+insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$with i as (insert into public.trips (stay_id, name) values ('b0000000-0000-4000-8000-000000000001', 'Lisabon') returning 1) select count(*)::text from i$$), '1',
+  'a Trip can be saved without dates');
+insert into tap (line) select matches(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$with i as (insert into public.trips (stay_id, name, starts_on) values ('b0000000-0000-4000-8000-000000000001', 'Lisabon', '2026-10-01') returning 1) select count(*)::text from i$$), '^error: ',
+  'but not with only one date');
 
 insert into tap (line) select * from finish();
 select line from tap order by n;

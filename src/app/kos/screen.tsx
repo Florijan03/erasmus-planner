@@ -9,6 +9,7 @@ import {
   formatMoney,
   restoreCheck,
   type Cost,
+  formatTripDates,
 } from "@/plan";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
@@ -68,7 +69,7 @@ export function BinScreen({
                 <div className={styles.what}>
                   <b>{trip.name}</b>
                   <small>
-                    {formatDate(trip.startsOn, lang)} – {formatDate(trip.endsOn, lang)} · {b.costCount(costs.length)}
+                    {formatTripDates(trip, lang) ?? t.trip.noDatesTitle} · {b.costCount(costs.length)}
                   </small>
                   <small>{deleted(trip)}</small>
                 </div>

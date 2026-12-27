@@ -6,8 +6,7 @@
   margin-top: 16px;
   padding: 14px;
   background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 16px;
+    border-radius: 16px;
 }
 
 .avatar {
@@ -35,18 +34,16 @@
 }
 
 .group {
-  margin: 22px 0 6px 4px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--soft);
+  margin: 28px 0 4px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 23px;
+  color: var(--ink);
 }
 
-/* Grouped rows: each shows its value and opens in place. */
+/* Plain rows on the page, a rule between them. */
 .rows {
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 16px;
-  overflow: hidden;
+  border-bottom: 1px solid var(--rule);
 }
 
 .row + .row {
@@ -151,7 +148,7 @@
 .signOut button {
   width: 100%;
   min-height: 50px;
-  padding: 0 14px;
+  padding: 0;
   text-align: left;
   color: var(--danger);
   font-weight: 600;
@@ -168,4 +165,12 @@
   border-radius: 10px;
   border-left: 4px solid var(--tile);
   background: var(--card);
+}
+
+.row,
+.row summary,
+.fixed {
+  padding-left: 0;
+  padding-right: 0;
+  font-size: 16px;
 }

@@ -1,96 +1,88 @@
 .screen {
   display: grid;
-  gap: 12px;
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 .category {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: var(--soft);
   font-size: 14px;
 }
 
-.icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  background: color-mix(in srgb, var(--tile) 14%, transparent);
-  color: var(--tile);
+.category svg,
+.category b {
+  width: 18px;
+  height: 18px;
+  font-size: 13px;
 }
 
-.icon svg {
-  width: 16px;
-  height: 16px;
-}
-
-/* My part on the left, the stay's total on the right, on one line. */
-.amounts {
+/* My part on the left, the stay's total on the right. */
+.two {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   gap: 12px;
+  margin-top: 20px;
 }
 
-.amounts div {
-  display: grid;
-  gap: 2px;
-}
-
-.amounts small {
-  color: var(--soft);
-  font-size: 13px;
-}
-
-.amounts b {
+.two b {
+  display: block;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 46px;
+  font-size: 32px;
   line-height: 1;
 }
 
-.amounts span {
+.two .mine {
+  font-size: 46px;
+}
+
+.right {
+  text-align: right;
+}
+
+.meta {
+  display: block;
+  margin-top: 6px;
   color: var(--soft);
   font-size: 14px;
 }
 
-.amounts .stay {
-  text-align: right;
-}
-
-.amounts .stay b {
-  font-size: 28px;
-  color: var(--tile);
-}
-
-.card {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 12px 14px;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 16px;
-}
-
-.card small {
+.label {
+  margin: 26px 0 0;
   color: var(--soft);
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.label b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.line {
+  margin: 24px 0 0;
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.line b {
+  color: var(--ink);
 }
 
 .outside {
   color: var(--danger);
 }
 
-/* The stay's months as one segmented bar, with their names under it. */
+/* The stay's months as one bar, with their names under it. */
 .months {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  gap: 3px;
+  gap: 4px;
+  margin-top: 10px;
 }
 
 .months span {
@@ -98,40 +90,31 @@
   justify-items: center;
   gap: 6px;
   color: var(--soft);
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .months i {
   width: 100%;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--rule);
+  height: 10px;
+  border-radius: 3px;
+  background: var(--track);
 }
 
 .months .on {
   color: var(--ink);
-  font-weight: 600;
 }
 
 .months .on i {
   background: var(--orange);
 }
 
-.whole {
-  margin: 0;
-  color: var(--soft);
-  font-size: 14px;
-}
-
-.whole b {
-  color: var(--ink);
-}
-
 .share {
   display: block;
   height: 8px;
+  margin-top: 10px;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--tile) 18%, transparent);
+  background: var(--track);
   overflow: hidden;
 }
 
@@ -141,20 +124,45 @@
   background: var(--orange);
 }
 
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--track);
+}
+
+.legend .mineDot {
+  background: var(--orange);
+}
+
 .note {
-  margin: 0;
+  display: flex;
+  gap: 10px;
+  margin: 18px 0 0;
   padding: 12px 14px;
+  border-radius: 12px;
   background: var(--card);
-  border: 1px solid var(--rule);
-  border-left: 4px solid var(--orange);
-  border-radius: 14px;
+  font-size: 15px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.note small {
-  display: block;
-  margin-bottom: 2px;
+.noteIcon {
+  flex: none;
+  margin-top: 1px;
   color: var(--soft);
-  font-size: 12px;
 }

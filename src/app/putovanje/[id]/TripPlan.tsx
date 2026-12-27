@@ -1,5 +1,6 @@
 "use client";
 
+import { BinIcon, PencilIcon } from "@/components/Icons";
 import Link from "next/link";
 import { useActionState, useEffect, useLayoutEffect, useOptimistic, useState, useTransition } from "react";
 import { Sheet } from "@/components/CostSheet";
@@ -306,9 +307,11 @@ function ItemSheet({
             ) : (
               <>
                 <button type="button" onClick={() => setEditing(true)}>
+                  <PencilIcon />
                   {p.edit}
                 </button>
                 <button type="button" className={styles.danger} onClick={() => setConfirming(true)}>
+                  <BinIcon />
                   {p.delete}
                 </button>
               </>

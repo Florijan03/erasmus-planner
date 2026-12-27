@@ -57,6 +57,7 @@ const trips: Trip[] = [
   { id: "sevilla", createdBy: me.id, name: "Sevilla", startsOn: "2026-11-13", endsOn: "2026-11-15", participantIds: [me.id, friend.id], place: { name: "Sevilla", country: "Španjolska", lat: 37.3891, lng: -5.9845 } },
   { id: "madrid", createdBy: me.id, name: "Madrid", startsOn: "2026-10-30", endsOn: "2026-11-02", participantIds: [me.id], place: { name: "Madrid", country: "Španjolska", lat: 40.4168, lng: -3.7038 } },
   { id: "porto", createdBy: me.id, name: "Porto", startsOn: "2026-12-04", endsOn: "2026-12-07", participantIds: [me.id, friend.id], place: { name: "Porto", country: "Portugal", lat: 41.1579, lng: -8.6291 } },
+  { id: "lisabon", createdBy: me.id, name: "Lisabon", startsOn: null, endsOn: null, participantIds: [me.id, friend.id], place: { name: "Lisabon", country: "Portugal", lat: 38.7223, lng: -9.1393 } },
   { id: "ibiza", createdBy: me.id, name: "Ibiza", startsOn: "2026-09-18", endsOn: "2026-09-20", participantIds: [me.id], deletedAt: "2026-12-20T10:00:00Z", deletedBy: me.id },
 ];
 

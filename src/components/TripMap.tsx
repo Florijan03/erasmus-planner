@@ -45,8 +45,9 @@ async function azulejoStyle(hide: string[]): Promise<StyleSpecification> {
   return style;
 }
 
-const HOUSE =
-  '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>';
+// Home is a small Valencian orange with its leaf.
+const ORANGE =
+  '<svg viewBox="0 0 30 30" width="26" height="26" aria-hidden="true"><path d="M15 6.5c1-3.6 5-5.6 9.4-4.6-1.5 3.6-5.2 5.4-9.4 4.6z" fill="#2f6b3a"/><circle cx="15" cy="17" r="10.5" fill="#f28c18" stroke="#fff" stroke-width="2.2"/><circle cx="11.5" cy="13.5" r="2.6" fill="#fff" opacity=".35"/></svg>';
 
 // The Trips on a real map, with the Erasmus Stay's city as home. Tapping the
 // map opens it over the whole screen; there, tapping a Trip opens it and
@@ -102,7 +103,7 @@ export function TripMap({
         el.className = styles.marker;
         el.style.setProperty("--c", trip.colour);
         el.setAttribute("aria-label", trip.name);
-        el.innerHTML = `<i></i><b class="${styles.label}">${trip.name.replace(/</g, "&lt;")}</b>`;
+        el.innerHTML = `<i></i><b class="${styles.label}">${trip.name.replace(/</g, "&lt;")}</b>`; // a tile in the Trip's colour
         el.addEventListener("click", (e) => {
           e.stopPropagation();
           if (onTrip) onTrip(trip.id);
@@ -113,7 +114,7 @@ export function TripMap({
       if (home) {
         const homeEl = document.createElement("span");
         homeEl.className = styles.home;
-        homeEl.innerHTML = `${HOUSE}<b class="${styles.label} ${styles.homeLabel}">${home.name.replace(/</g, "&lt;")}</b>`;
+        homeEl.innerHTML = `${ORANGE}<b class="${styles.label} ${styles.homeLabel}">${home.name.replace(/</g, "&lt;")}</b>`;
         new maplibregl.Marker({ element: homeEl }).setLngLat([home.lng, home.lat]).addTo(m);
       }
 

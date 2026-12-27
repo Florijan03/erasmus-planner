@@ -30,17 +30,7 @@
   color: var(--soft);
 }
 
-.field textarea {
-  font: inherit;
-  font-size: 16px;
-  color: var(--ink);
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  padding: 10px 12px;
-  width: 100%;
-  resize: vertical;
-}
+
 
 /* The amount is the most important field: big, in the display face. */
 .amount {
@@ -52,6 +42,8 @@
 
 .amount input {
   border: 0;
+  box-shadow: none;
+  min-height: 0;
   background: transparent;
   padding: 2px 0 4px;
   font-family: var(--font-display);
@@ -71,7 +63,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding: 3px;
-  background: var(--rule);
+  background: var(--track);
   border-radius: 12px;
 }
 
@@ -83,19 +75,27 @@
 }
 
 .segmented span {
-  display: block;
-  text-align: center;
-  padding: 9px;
+  display: grid;
+  place-items: center;
+  min-height: 40px;
   border-radius: 9px;
   cursor: pointer;
   color: var(--ink);
+  opacity: 0.72;
+  font-size: 14.5px;
+  font-weight: 500;
 }
 
 .segmented input:checked + span {
   background: var(--card);
-  color: var(--ink);
+  opacity: 1;
   font-weight: 600;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+}
+
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--tile);
+  outline-offset: -2px;
 }
 
 .pair {
@@ -222,34 +222,15 @@
 }
 
 /* Splitting a Shared Cost */
+/* How a Shared Cost is split: a switch, then one row per person. */
 .split {
   display: grid;
-  gap: 10px;
-  margin-top: 10px;
-  padding: 12px;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-}
-
-.modes {
-  display: flex;
   gap: 6px;
+  margin-top: 12px;
 }
 
-.modes button {
-  flex: 1;
-  padding: 7px 0;
-  border-radius: 999px;
-  border: 1px solid var(--rule);
+.splitLabel {
   font-size: 14px;
-  color: var(--soft);
-}
-
-.modes button[aria-checked="true"] {
-  background: var(--tile);
-  border-color: var(--tile);
-  color: var(--on-tile);
   font-weight: 600;
 }
 
@@ -262,9 +243,9 @@
 .people li {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  border-top: 1px dashed var(--rule);
+  gap: 12px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--rule);
 }
 
 .people li b {
@@ -290,8 +271,8 @@
 }
 
 .person input {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   flex: none;
   accent-color: var(--tile);
 }
@@ -304,7 +285,9 @@
 
 .shareInput input {
   width: 72px;
-  padding: 6px 8px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
   text-align: right;
 }
 
@@ -361,19 +344,21 @@
 .top {
   display: grid;
   gap: 4px;
-  padding: 14px 16px 14px;
+  padding: 14px 16px 10px;
   background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  border-radius: 16px;
 }
 
 /* The name: a quiet field whose text lines up with the amount. At least
    16px, or an iPhone zooms in on tapping it and the card looks cut off. */
 .top .nameInput {
   width: calc(100% + 20px);
+  min-height: 0;
   margin: -4px -10px 0;
   padding: 8px 10px;
   border: 0;
+  box-shadow: none;
   border-radius: 10px;
   background: transparent;
   font-size: 17px;
@@ -382,8 +367,7 @@
 }
 
 .top .nameInput:focus {
-  outline: 2px solid var(--tile);
-  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px var(--tile);
   background: var(--bg);
 }
 
@@ -395,30 +379,23 @@
   font-size: 54px;
 }
 
+/* What the Cost does, as one line under the card. */
 .effect {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 4px;
+  margin: -10px 2px 0;
+  color: var(--soft);
+  font-size: 14px;
 }
 
-.effect span {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--tile) 14%, transparent);
-  color: var(--tile);
-  font-size: 13px;
+.effect span + span::before {
+  content: " · ";
+}
+
+.effect b {
+  color: var(--ink);
   font-weight: 600;
 }
 
-.effect .muted {
-  background: var(--bg);
-  color: var(--soft);
-  font-weight: 400;
-}
-
 .effect .warn {
-  background: color-mix(in srgb, var(--danger) 12%, transparent);
   color: var(--danger);
 }
 
@@ -447,9 +424,8 @@
   align-content: start;
   gap: 4px;
   height: 100%;
-  min-height: 66px;
-  padding: 9px 3px 7px;
-  border: 1px solid var(--rule);
+  min-height: 68px;
+  padding: 10px 3px 8px;
   border-radius: 12px;
   background: var(--card);
   color: var(--tile);
@@ -467,18 +443,19 @@
 
 .categoryGrid small {
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 500;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
 .categoryGrid input:checked + span {
-  background: color-mix(in srgb, var(--orange) 20%, var(--card));
-  border-color: var(--orange);
-  color: var(--ink);
+  background: var(--tile);
+  color: var(--on-tile);
 }
 
 .categoryGrid input:checked + span small {
+  color: var(--on-tile);
   font-weight: 600;
 }
 
@@ -488,12 +465,13 @@
 }
 
 .categoryGrid .own {
-  border-style: dashed;
+  box-shadow: inset 0 0 0 1.5px var(--rule);
 }
 
 .categoryGrid .newCategory {
-  border-style: dashed;
-  color: var(--soft);
+  background: transparent;
+  border: 1.5px dashed var(--rule);
+  color: var(--tile);
 }
 
 .categoryGrid .newCategory small {

@@ -45,8 +45,9 @@ export function TripForm({
       <DateRangeField
         min={stay.arrivesOn}
         max={stay.departsOn}
-        defaultStart={trip?.startsOn}
-        defaultEnd={trip?.endsOn}
+        defaultStart={trip?.startsOn ?? undefined}
+        defaultEnd={trip?.endsOn ?? undefined}
+        defaultLater={!!trip && !trip.startsOn}
         otherTrips={otherTrips}
       />
       {!trip && fellows.length > 0 && (

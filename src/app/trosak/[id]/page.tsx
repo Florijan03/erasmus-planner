@@ -6,7 +6,8 @@ import { I18nProvider } from "@/i18n/I18n";
 import { getCurrentStudent } from "@/lib/auth";
 import { listCategories } from "@/lib/categories";
 import { loadMyPlan } from "@/lib/my-plan";
-import { costDetails, stayMonths } from "@/plan";
+import { costDetails, liveTrips, stayMonths } from "@/plan";
+import { tripColour } from "@/components/tripColor";
 import { CostScreen } from "./CostScreen";
 
 export default function CostPage({ params, searchParams }: PageProps<"/trosak/[id]">) {
@@ -39,6 +40,7 @@ async function Cost({ params, searchParams }: PageProps<"/trosak/[id]">) {
         student={student}
         back={trip ? { href: `/putovanje/${trip.id}`, label: trip.name } : fromOverview ? BACK_HOME : BACK_COSTS}
         action={details.canEdit ? { href: `/trosak/${cost.id}/uredi${query}`, label: t.costView.edit } : undefined}
+        strip={trip ? tripColour(liveTrips(mine.plan), trip.id) : undefined}
       />
       <h1 className="title page-title">{cost.name}</h1>
       <CostScreen

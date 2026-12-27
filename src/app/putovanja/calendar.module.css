@@ -1,24 +1,6 @@
 /* List or calendar. */
 .switch {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  margin-top: 16px;
-  padding: 3px;
-  background: var(--rule);
-  border-radius: 12px;
-}
-
-.switch button {
-  min-height: 40px;
-  border-radius: 9px;
-  color: var(--ink);
-}
-
-.switch button[aria-selected="true"] {
-  background: var(--card);
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  margin-top: 18px;
 }
 
 .calendar {
@@ -84,7 +66,8 @@
 .day {
   grid-row: 1;
   padding-left: 6px;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -103,6 +86,7 @@
   text-overflow: ellipsis;
   font-size: 12px;
   font-weight: 600;
+  line-height: 18px;
   text-decoration: none;
   background: var(--trip, var(--tile));
   color: var(--on-trip, var(--on-tile));
@@ -137,8 +121,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 0;
+  min-height: 58px;
+  padding: 9px 0;
   border-bottom: 1px solid var(--rule);
+  color: var(--ink);
   text-decoration: none;
 }
 
@@ -146,24 +132,37 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
 }
 
 /* The Trip's colour, as on its bar. */
 .list b::before {
   content: "";
   flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--trip, var(--tile));
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 3.6 8.4 6 6 8.4 3.6 6z' fill='white'/%3E%3C/svg%3E") center / 12px no-repeat,
+    var(--trip, var(--tile));
 }
 
 .list small {
-  padding-left: 18px;
+  display: block;
+  padding-left: 20px;
+}
+
+.list :global(.num) {
+  font-weight: 600;
 }
 
 .list small {
   color: var(--soft);
   font-size: 13px;
+}
+
+/* A Trip without dates, under the calendar's Trips. */
+.undated {
+  border-top: 1px dashed var(--rule);
 }

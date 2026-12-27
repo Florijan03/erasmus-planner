@@ -1,4 +1,5 @@
-import type { IsoDate } from "./months";
+import type { Language } from "./language";
+import { formatDate, type IsoDate } from "./months";
 import type { Place } from "./places";
 
 // A journey away from the host city, with its own dates and its own Costs.
@@ -6,14 +7,36 @@ export type Trip = {
   id: string;
   createdBy: string;
   name: string;
-  startsOn: IsoDate;
-  endsOn: IsoDate;
+  startsOn: IsoDate | null; // both empty until the dates are decided
+  endsOn: IsoDate | null;
   participantIds: string[]; // everyone on the Trip, its creator included
   deletedAt?: string | null; // in the Bin since
   deletedBy?: string | null;
   place?: Place | null; // where it goes, for the map
   placeSkipped?: boolean; // a Participant chose "no place"
 };
+
+// A Trip with its dates; one without them counts in no month and is on no
+// calendar.
+export type DatedTrip = Trip & { startsOn: IsoDate; endsOn: IsoDate };
+
+export function isDated<T extends { startsOn: IsoDate | null; endsOn: IsoDate | null }>(
+  trip: T,
+): trip is T & { startsOn: IsoDate; endsOn: IsoDate } {
+  return trip.startsOn !== null && trip.endsOn !== null;
+}
+
+type Dates = { startsOn: IsoDate | null; endsOn: IsoDate | null };
+
+// "13. 11. 2026. – 15. 11. 2026.", or null for a Trip without dates.
+export function formatTripDates(trip: Dates, lang: Language = "hr"): string | null {
+  return isDated(trip) ? `${formatDate(trip.startsOn, lang)} – ${formatDate(trip.endsOn, lang)}` : null;
+}
+
+// How many nights a Trip lasts, or null without dates.
+export function tripNights(trip: Dates): number | null {
+  return isDated(trip) ? Math.round((Date.parse(trip.endsOn) - Date.parse(trip.startsOn)) / 86_400_000) : null;
+}
 
 // A Trip whose place hasn't been confirmed or skipped yet: opening it asks.
 export function needsPlace(trip: Trip): boolean {

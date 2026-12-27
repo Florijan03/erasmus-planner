@@ -104,3 +104,25 @@ describe("the dates of a Trip", () => {
     expect(checkTripDates(stay, "2026-11-02", "2026-10-30")).toBe("order");
   });
 });
+
+describe("a Trip without dates", () => {
+  const lisbon: Trip = { id: "lisbon", createdBy: ME, name: "Lisabon", startsOn: null, endsOn: null, participantIds: [ME] };
+  const ticket = tripCost(lisbon, 8000, "prijevoz");
+  const undatedPlan = { ...stay, trips: [madrid, lisbon], costs: [rent, train, ticket] };
+
+  it("counts its Costs in no month and not in the stay's total", () => {
+    const result = overview(undatedPlan, ME);
+    expect(result.total).toBe(rent.amount * 5 + 6000);
+    expect(result.months.every((m) => monthView(undatedPlan, ME, m.month).trips.every((t) => t.trip.id !== "lisbon"))).toBe(true);
+  });
+
+  it("isn't outside the stay, it just waits for dates", () => {
+    expect(overview(undatedPlan, ME).outsideStay).toEqual([]);
+  });
+
+  it("still shows its Costs and totals on its own screen", () => {
+    const view = tripView(undatedPlan, ME, "lisbon");
+    expect(view.month).toBeNull();
+    expect(view.myTotal).toBe(8000);
+  });
+});

@@ -15,17 +15,19 @@ function text(form: FormData, name: string) {
   return String(form.get(name) ?? "").trim();
 }
 
-// Reads and checks a Trip's name and dates; on a problem, goes back to `page`
-// with ?greska=<code>.
+// Reads and checks a Trip's name and dates (none with "Datume određujem
+// kasnije"); on a problem, goes back to `page` with ?greska=<code>.
 async function tripFields(form: FormData, page: string) {
   const student = await getCurrentStudent();
   const stay = await getMyStay(student.id);
   if (!stay) redirect("/", RedirectType.replace);
 
   const name = text(form, "name");
+  if (!name) redirect(`${page}?greska=podaci`, RedirectType.replace);
+  if (form.get("datesLater") === "on") return { stay, fields: { name, starts_on: null, ends_on: null } };
   const starts_on = text(form, "startsOn");
   const ends_on = text(form, "endsOn");
-  if (!name || !DATE.test(starts_on) || !DATE.test(ends_on)) redirect(`${page}?greska=podaci`, RedirectType.replace);
+  if (!DATE.test(starts_on) || !DATE.test(ends_on)) redirect(`${page}?greska=podaci`, RedirectType.replace);
   const problem = checkTripDates(stay, starts_on, ends_on);
   if (problem) redirect(`${page}?greska=${problem}`, RedirectType.replace);
   return { stay, fields: { name, starts_on, ends_on } };

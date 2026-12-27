@@ -7,10 +7,13 @@ import type { MyPlan } from "@/lib/my-plan";
 import {
   formatDate,
   formatMoney,
+  formatTripDates,
   freeWeekends,
+  isDated,
   liveTrips,
   monthName,
   stayMonths,
+  tripNights,
   tripView,
   type Place,
   type TripView,
@@ -21,10 +24,6 @@ import { CostSheetProvider } from "@/components/CostSheet";
 import { TripsView } from "./TripsCalendar";
 import { TripsMap } from "./TripsMap";
 import styles from "./timeline.module.css";
-
-function nights(trip: { startsOn: string; endsOn: string }) {
-  return Math.round((Date.parse(trip.endsOn) - Date.parse(trip.startsOn)) / 86_400_000);
-}
 
 // Every Trip of the stay with my part of it: a timeline from arrival to
 // departure, with the free weekends between Trips, or a calendar.
@@ -49,8 +48,9 @@ export function TripsScreen({
   const lastMonth = months[months.length - 1];
   // The calendar opens on the next Trip's month, or the stay's first month.
   const today = new Date().toISOString().slice(0, 10);
-  const next = trips.find(({ trip }) => trip.endsOn >= today) ?? trips[0];
-  const nextMonth = next?.trip.startsOn.slice(0, 7);
+  const dated = trips.filter(({ trip }) => isDated(trip));
+  const next = dated.find(({ trip }) => trip.endsOn! >= today) ?? dated[0];
+  const nextMonth = next?.trip.startsOn!.slice(0, 7);
   const initialMonth = nextMonth && nextMonth >= firstMonth && nextMonth <= lastMonth ? nextMonth : firstMonth;
 
   const who = (v: TripView) => {
@@ -66,36 +66,37 @@ export function TripsScreen({
         <span className="num">{formatMoney(v.myTotal, lang)}</span>
       </span>
       <small>
-        {formatDate(v.trip.startsOn, lang)} – {formatDate(v.trip.endsOn, lang)} · {t.dates.nights(nights(v.trip))} ·{" "}
-        {who(v)}
+        {isDated(v.trip)
+          ? `${formatTripDates(v.trip, lang)} · ${t.dates.nights(tripNights(v.trip)!)}`
+          : t.trip.noDates}
       </small>
+      <small>{who(v)}</small>
     </Link>
   );
   const colours = tripColours(trips.map((v) => v.trip));
-  const outside = trips.filter((v) => !months.includes(v.month));
+  const outside = trips.filter((v) => v.month && !months.includes(v.month));
+  const undated = trips.filter((v) => !v.month);
 
   const timeline = (
     <ol className={styles.timeline}>
       {months.map((month, i) => {
         const inMonth = trips.filter((v) => v.month === month);
-        const free = freeWeekends(month, stay, trips.map((v) => v.trip));
+        const free = freeWeekends(month, stay, trips.map((v) => v.trip).filter(isDated));
         const edge =
           i === 0
-            ? ` · ${t.trips.arrival(formatDate(stay.arrivesOn, lang))}`
+            ? t.trips.arrival(formatDate(stay.arrivesOn, lang))
             : i === months.length - 1
-              ? ` · ${t.trips.departure(formatDate(stay.departsOn, lang))}`
-              : "";
+              ? t.trips.departure(formatDate(stay.departsOn, lang))
+              : null;
         return (
           <li key={month} className={styles.month}>
-            <h2>
-              {monthName(month, lang)}
-              <small>{edge}</small>
-            </h2>
-            {inMonth.map(stop)}
+            <h2>{monthName(month, lang)}</h2>
             <p className={styles.free}>
-              {inMonth.length === 0 ? `${t.trips.noTrips} · ` : ""}
-              {t.trips.freeWeekends(free)}
+              {[edge, inMonth.length === 0 ? t.trips.noTrips : null, t.trips.freeWeekends(free)]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
+            {inMonth.map(stop)}
           </li>
         );
       })}
@@ -103,6 +104,13 @@ export function TripsScreen({
         <li className={styles.month}>
           <h2 className="outside-tag">{t.trips.outsideTitle}</h2>
           {outside.map(stop)}
+        </li>
+      )}
+      {undated.length > 0 && (
+        <li className={`${styles.month} ${styles.undated}`}>
+          <h2>{t.trips.undatedTitle}</h2>
+          <p className={styles.free}>{t.trips.undatedHint}</p>
+          {undated.map(stop)}
         </li>
       )}
     </ol>
@@ -135,7 +143,7 @@ export function TripsScreen({
               id: trip.id,
               name: trip.name,
               colour: String((colours.get(trip.id) as Record<string, string>)["--trip"]),
-              dates: `${formatDate(trip.startsOn, lang)} – ${formatDate(trip.endsOn, lang)}`,
+              dates: formatTripDates(trip, lang) ?? t.trip.noDates,
               total: formatMoney(myTotal, lang),
               placed: !!trip.place,
             }))}

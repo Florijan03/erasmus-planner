@@ -3,22 +3,25 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2px;
-  margin-top: 16px;
+  margin-top: 18px;
   padding: 3px;
-  border-radius: 11px;
-  background: var(--rule);
+  border-radius: 12px;
+  background: var(--track);
 }
 
 .tabs button {
-  min-height: 36px;
+  min-height: 40px;
   border-radius: 9px;
-  font-size: 14px;
+  font-size: 14.5px;
+  font-weight: 500;
+  opacity: 0.72;
 }
 
 .tabs button[aria-selected="true"] {
   background: var(--card);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  opacity: 1;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
 }
 
 .empty {
@@ -38,7 +41,7 @@
 .progress span {
   height: 6px;
   border-radius: 3px;
-  background: var(--rule);
+  background: var(--track);
   overflow: hidden;
 }
 
@@ -58,8 +61,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 18px 4px 6px;
-  font-size: 14px;
+  margin: 22px 0 2px;
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -76,32 +79,26 @@
   font-weight: 500;
 }
 
+/* Plain rows on the page, a rule under each. */
 .list {
   list-style: none;
   margin: 0;
   padding: 0;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 16px;
-  overflow: hidden;
 }
 
 .list li {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 4px;
-  padding: 0 12px 0 4px;
-}
-
-.list li + li {
-  border-top: 1px solid var(--rule);
+  gap: 6px;
+  border-bottom: 1px solid var(--rule);
 }
 
 /* The circle: a 44px target around a 24px ring. */
 .tick {
   width: 44px;
   height: 44px;
+  margin-left: -10px;
   display: grid;
   place-items: center;
 }
@@ -112,7 +109,7 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  border: 2px solid var(--tile-b);
+  border: 2px solid var(--tile);
 }
 
 .tick svg {
@@ -134,6 +131,7 @@
 }
 
 .item b {
+  font-size: 16px;
   font-weight: 500;
   overflow-wrap: anywhere;
 }
@@ -145,7 +143,7 @@
 
 .item small {
   color: var(--soft);
-  font-size: 12.5px;
+  font-size: 13px;
   overflow-wrap: anywhere;
 }
 
@@ -159,11 +157,8 @@
 }
 
 .booked {
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--orange) 24%, transparent);
-  color: var(--ink);
-  font-size: 11.5px;
+  color: var(--tile);
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -175,6 +170,7 @@
   font-size: 26px;
   line-height: 1.15;
   overflow-wrap: anywhere;
+  color: var(--tile);
 }
 
 .form {
@@ -182,16 +178,7 @@
   gap: 10px;
 }
 
-.form textarea {
-  font: inherit;
-  font-size: 16px;
-  padding: 10px 12px;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  background: var(--card);
-  color: var(--ink);
-  resize: vertical;
-}
+
 
 .kinds {
   display: grid;
@@ -214,16 +201,15 @@
   gap: 4px;
   padding: 10px 2px;
   border-radius: 12px;
-  border: 1px solid var(--rule);
-  background: var(--card);
+  background: var(--bg);
   color: var(--tile);
   font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
 }
 
 .kinds input:checked + span {
   background: var(--tile);
-  border-color: var(--tile);
   color: var(--on-tile);
   font-weight: 600;
 }
@@ -234,7 +220,7 @@
 }
 
 .submit {
-  min-height: 48px;
+  min-height: 52px;
 }
 
 .error {
@@ -256,17 +242,15 @@
   border-radius: 8px;
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--tile) 14%, transparent);
+  background: var(--track);
   color: var(--tile);
 }
 
 .note {
   margin: 0;
   padding: 12px 14px;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-left: 4px solid var(--orange);
-  border-radius: 14px;
+  background: var(--bg);
+  border-radius: 12px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -282,11 +266,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 46px;
+  min-height: 52px;
   padding: 0 14px;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 14px;
+  background: var(--bg);
+  border-radius: 12px;
   color: var(--tile);
   font-weight: 600;
   text-decoration: none;
@@ -301,20 +284,23 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 2px;
   padding: 3px;
-  border-radius: 11px;
-  background: var(--rule);
+  border-radius: 12px;
+  background: var(--track);
 }
 
 .statuses button {
-  min-height: 36px;
+  min-height: 40px;
   border-radius: 9px;
-  font-size: 14px;
+  font-size: 14.5px;
+  font-weight: 500;
+  opacity: 0.72;
 }
 
 .statuses button[aria-checked="true"] {
   background: var(--card);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  opacity: 1;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
 }
 
 .actions {
@@ -324,12 +310,11 @@
 }
 
 .actions > * {
-  display: grid;
-  place-items: center;
-  min-height: 46px;
-  border-radius: 13px;
-  border: 1px solid var(--rule);
-  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
   color: var(--tile);
   font-weight: 600;
   text-decoration: none;
@@ -337,12 +322,21 @@
 
 .actions .primary {
   grid-column: 1 / -1;
-  min-height: 50px;
-  background: var(--tile);
-  border-color: var(--tile);
-  color: var(--on-tile);
+  min-height: 52px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1.5px var(--tile);
+  color: var(--tile);
 }
 
 .actions .danger {
   color: var(--danger);
+}
+
+/* The item sheet's parts, one under the other. */
+.note,
+.openLink,
+.statuses,
+.actions,
+.form {
+  margin-top: 12px;
 }

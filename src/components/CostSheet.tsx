@@ -8,14 +8,17 @@ import { useI18n } from "@/i18n/I18n";
 import {
   costDetails,
   describeRecurrence,
-  formatDate,
   formatMoney,
   liveTrips,
   tripView,
   type CostDetails,
   type StayPlan,
+  formatTripDates,
+  isDated,
+  tripNights,
 } from "@/plan";
 import { CategoryIcon } from "./CategoryIcon";
+import { BinIcon, ChevronUpIcon, CopyIcon, NoteIcon, PencilIcon } from "./Icons";
 import { tripColours } from "./tripColor";
 import { useDragToClose } from "./useDragToClose";
 import styles from "./CostSheet.module.css";
@@ -138,7 +141,8 @@ export function Sheet({
           <span className={styles.grab} aria-hidden />
           {onExpand && hint && (
             <button type="button" className={styles.pullHint} onClick={onExpand}>
-              ⌃ {hint}
+              <ChevronUpIcon size={14} />
+              {hint}
             </button>
           )}
           {head}
@@ -176,62 +180,61 @@ function CostFacts({
         ? `${v.each(money(cost.amount))} · ${shares.map((s) => nameOf(s.studentId)).join(", ")}`
         : null;
 
+  const myShare = whole ? Math.round((myAmount / whole) * 100) : 0;
+
   return (
     <>
       <div className={styles.head}>
         <h2>{cost.name}</h2>
-        <span className={styles.tag}>{tag}</span>
-      </div>
-      {category && (
         <span className={styles.category}>
-          <span className={styles.icon} aria-hidden>
-            <CategoryIcon name={category.name} builtIn={category.kind === "built-in"} />
-          </span>
-          {category.name}
+          {category && <CategoryIcon name={category.name} builtIn={category.kind === "built-in"} />}
+          {[category?.name, tag].filter(Boolean).join(" · ")}
         </span>
-      )}
+      </div>
 
-      <div className={styles.amount}>
+      {/* My part each time it counts, and what that comes to for the stay. */}
+      <div className={styles.figure}>
         <b className="num">{money(myAmount)}</b>
-        <div className={styles.effect}>
-          <span>{myAmount ? v.yourPart(monthly ? v.everyMonth : v.once) : v.notYours}</span>
-          {monthly && months.length > 1 && <span>{v.timesMonths(months.length)}</span>}
-          {months.length === 0 ? (
-            <span className={styles.outside}>{v.outside}</span>
-          ) : (
-            monthly && months.length > 1 && <span className={styles.on}>{v.forStay(money(total))}</span>
+        <span className={styles.meta}>{myAmount ? v.yourPart(monthly ? v.everyMonth : v.once) : v.notYours}</span>
+        {trip && !isDated(trip) ? (
+          <span className={styles.calc}>
+            {trip.name} · {t.trip.noDates}
+          </span>
+        ) : months.length === 0 ? (
+          <span className={`${styles.calc} ${styles.outside}`}>{v.outside}</span>
+        ) : monthly && months.length > 1 ? (
+          <span className={styles.calc}>
+            {v.timesMonths(months.length)} = <b className="num">{money(total)}</b> {v.forStayWord}
+          </span>
+        ) : trip ? (
+          <span className={styles.calc}>
+            {trip.name} · {formatTripDates(trip, lang)}
+          </span>
+        ) : (
+          <span className={styles.calc}>{describeRecurrence(cost.recurrence, lang)}</span>
+        )}
+      </div>
+
+      {split && (
+        <div className={styles.whole}>
+          <div className={styles.kv}>
+            <span>
+              {v.whole} <b className="num">{money(whole)}</b>
+            </span>
+            <span className={styles.splitText}>{split}</span>
+          </div>
+          {cost.sharing === "shared" && (
+            <span className={styles.share} aria-hidden>
+              <i style={{ width: `${myShare}%` }} />
+            </span>
           )}
         </div>
-      </div>
-
-      <dl className={styles.facts}>
-        {split && (
-          <div>
-            <dt>{v.whole}</dt>
-            <dd>
-              <span className="num">{money(whole)}</span> · {split}
-            </dd>
-          </div>
-        )}
-        {trip ? (
-          <div>
-            <dt>{v.trip}</dt>
-            <dd>
-              {trip.name} · {formatDate(trip.startsOn, lang)} – {formatDate(trip.endsOn, lang)}
-            </dd>
-          </div>
-        ) : (
-          <div>
-            <dt>{v.when}</dt>
-            <dd>{describeRecurrence(cost.recurrence, lang)}</dd>
-          </div>
-        )}
-      </dl>
+      )}
 
       {cost.note && (
         <p className={styles.note}>
-          <small>{v.note}</small>
-          {cost.note}
+          <NoteIcon className={styles.noteIcon} label={v.note} />
+          <span>{cost.note}</span>
         </p>
       )}
     </>
@@ -270,15 +273,21 @@ export function CostActions({
           {error}
         </p>
       )}
-      <div className={styles.actions}>
+      {/* One filled action (Uredi); Kopiraj and U koš as plain text. */}
+      <div className={editHref && details.canEdit ? styles.actions : `${styles.actions} ${styles.centred}`}>
         {editHref && details.canEdit && (
-          <Link href={editHref} className={styles.primary}>
+          <Link href={editHref} className="btn">
+            <PencilIcon />
             {v.edit}
           </Link>
         )}
-        <Link href={`/trosak/novi?kopija=${cost.id}`}>{v.copy}</Link>
+        <Link href={`/trosak/novi?kopija=${cost.id}`} className="text-action">
+          <CopyIcon />
+          {v.copy}
+        </Link>
         {details.canBin && (
-          <button type="button" className={styles.danger} onClick={bin} disabled={binning}>
+          <button type="button" className={`text-action ${styles.danger}`} onClick={bin} disabled={binning}>
+            <BinIcon />
             {binning ? v.binning : v.bin}
           </button>
         )}
@@ -329,10 +338,6 @@ function CostSheet({
   );
 }
 
-function nightsOf(trip: { startsOn: string; endsOn: string }) {
-  return Math.round((Date.parse(trip.endsOn) - Date.parse(trip.startsOn)) / 86_400_000);
-}
-
 // A Trip at a glance: when, who goes, my part and the whole Trip, its
 // biggest Costs, and the way to the Trip's screen.
 function TripSheet({
@@ -374,10 +379,10 @@ function TripSheet({
       hint={v.pullUpTrip}
       head={
         <div className={styles.tripHead} style={tripColours(trips).get(trip.id)}>
-          <h2>{trip.name}</h2>
-          <small>
-            {formatDate(trip.startsOn, lang)} – {formatDate(trip.endsOn, lang)} · {t.dates.nights(nightsOf(trip))}
-          </small>
+          <h2>
+            <i className={styles.tileMark} aria-hidden />
+            {trip.name}
+          </h2>
           <span className={styles.avatars} aria-label={trip.participantIds.map(nameOf).join(", ")}>
             {trip.participantIds.map((id) => (
               <span key={id} className={id === viewerId ? styles.me : undefined}>
@@ -385,20 +390,24 @@ function TripSheet({
               </span>
             ))}
           </span>
+          <small>
+            {isDated(trip) ? `${formatTripDates(trip, lang)} · ${t.dates.nights(tripNights(trip)!)}` : t.trip.noDatesTitle}
+          </small>
         </div>
       }
       onClose={onClose}
       onExpand={() => router.push(`/putovanje/${tripId}`)}
     >
-      <div className={styles.split}>
+      {/* My part on the left, the whole Trip on the right. */}
+      <div className={styles.two}>
         <div>
-          <small>{shared ? t.trip.yourPartLabel : t.trip.tripTotalLabel}</small>
           <b className="num">{formatMoney(view.myTotal, lang)}</b>
+          <span className={styles.meta}>{shared ? t.trip.yourPart : t.trip.tripTotal}</span>
         </div>
         {shared && (
-          <div>
-            <small>{t.trip.wholeTripLabel}</small>
+          <div className={styles.right}>
             <b className="num">{formatMoney(view.total, lang)}</b>
+            <span className={styles.meta}>{t.trip.wholeTripShort}</span>
           </div>
         )}
       </div>
@@ -421,10 +430,10 @@ function TripSheet({
       )}
 
       <div className={styles.actions}>
-        <Link href={`/putovanje/${tripId}`} className={styles.primary}>
+        <Link href={`/putovanje/${tripId}`} className="btn">
           {v.openTrip}
         </Link>
-        <Link href={`/trosak/novi?putovanje=${tripId}`} className={styles.wide}>
+        <Link href={`/trosak/novi?putovanje=${tripId}`} className="text-action">
           {v.addTripCost}
         </Link>
       </div>

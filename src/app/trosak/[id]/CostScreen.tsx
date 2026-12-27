@@ -2,9 +2,10 @@
 
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { CostActions } from "@/components/CostSheet";
+import { NoteIcon } from "@/components/Icons";
 import { useLeave } from "@/components/NavHistory";
 import { useI18n } from "@/i18n/I18n";
-import { formatDate, formatMoney, monthShortName, type CostDetails, type MonthKey } from "@/plan";
+import { formatMoney, formatTripDates, monthShortName, type CostDetails, type MonthKey } from "@/plan";
 import styles from "./cost.module.css";
 
 type Student = { id: string; name: string };
@@ -40,41 +41,36 @@ export function CostScreen({
 
   return (
     <div className={styles.screen}>
-      {category && (
-        <span className={styles.category}>
-          <span className={styles.icon} aria-hidden>
-            <CategoryIcon name={category.name} builtIn={category.kind === "built-in"} />
-          </span>
-          {category.name} · {tag}
-        </span>
-      )}
+      <span className={styles.category}>
+        {category && <CategoryIcon name={category.name} builtIn={category.kind === "built-in"} />}
+        {[category?.name, tag].filter(Boolean).join(" · ")}
+      </span>
 
       {/* My part each time, and what it comes to for the whole stay. */}
-      <div className={styles.amounts}>
+      <div className={styles.two}>
         <div>
-          <small>{v.yourPartLabel}</small>
-          <b className="num">{money(myAmount)}</b>
-          <span>{myAmount ? (monthly ? v.everyMonth : v.once) : v.notYours}</span>
+          <b className={`num ${styles.mine}`}>{money(myAmount)}</b>
+          <span className={styles.meta}>{myAmount ? v.yourPart(monthly ? v.everyMonth : v.once) : v.notYours}</span>
         </div>
         {months.length > 0 && (
-          <div className={styles.stay}>
-            <small>{v.forStayLabel}</small>
+          <div className={styles.right}>
             <b className="num">{money(total)}</b>
+            <span className={styles.meta}>{v.forStayWord}</span>
           </div>
         )}
       </div>
 
       {trip ? (
-        <p className={styles.card}>
-          <small>{v.trip}</small>
-          {trip.name} · {formatDate(trip.startsOn, lang)} – {formatDate(trip.endsOn, lang)}
+        <p className={styles.line}>
+          {v.trip}: <b>{trip.name}</b> · {formatTripDates(trip, lang) ?? t.trip.noDates}
         </p>
       ) : months.length === 0 ? (
-        <p className={`${styles.card} ${styles.outside}`}>{v.outside}</p>
+        <p className={`${styles.line} ${styles.outside}`}>{v.outside}</p>
       ) : (
         // The months of the stay; those the Cost counts in are orange.
-        <div className={styles.card}>
-          <div className={styles.months} aria-label={months.map((m) => monthShortName(m, lang)).join(", ")}>
+        <section aria-label={months.map((m) => monthShortName(m, lang)).join(", ")}>
+          <h2 className={styles.label}>{v.countsIn(months.length, stayMonths.length)}</h2>
+          <div className={styles.months}>
             {stayMonths.map((month) => (
               <span key={month} className={months.includes(month) ? styles.on : undefined}>
                 <i aria-hidden />
@@ -82,31 +78,36 @@ export function CostScreen({
               </span>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {cost.sharing !== "personal" && (
-        <div className={styles.card}>
-          <p className={styles.whole}>
+        <section>
+          <h2 className={styles.label}>
             {v.wholeCost} <b className="num">{money(whole)}</b>
-          </p>
+          </h2>
           {cost.sharing === "shared" && (
             <span className={styles.share} aria-hidden>
               <i style={{ width: `${myShare}%` }} />
             </span>
           )}
-          <small>
+          <p className={styles.legend}>
             {cost.sharing === "shared"
-              ? v.sharesLine(shares.map((s) => `${nameOf(s.studentId)} ${money(s.amount)}`))
+              ? shares.map((s) => (
+                  <span key={s.studentId}>
+                    <i className={s.studentId === viewerId ? styles.mineDot : undefined} aria-hidden />
+                    {nameOf(s.studentId)} {money(s.amount)}
+                  </span>
+                ))
               : `${v.each(money(cost.amount))} · ${shares.map((s) => nameOf(s.studentId)).join(", ")}`}
-          </small>
-        </div>
+          </p>
+        </section>
       )}
 
       {cost.note && (
         <p className={styles.note}>
-          <small>{v.note}</small>
-          {cost.note}
+          <NoteIcon className={styles.noteIcon} label={v.note} />
+          <span>{cost.note}</span>
         </p>
       )}
 

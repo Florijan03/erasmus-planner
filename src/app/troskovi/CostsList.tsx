@@ -43,15 +43,36 @@ export function CostsList({
     <>
       {lines.length > 0 && (
         <div className={styles.filters} role="search">
-          <input
-            type="search"
-            value={filter.query ?? ""}
-            onChange={(e) => setFilter({ ...filter, query: e.target.value })}
-            placeholder={c.search}
-            aria-label={c.searchLabel}
-          />
-          {/* One row of chips: who pays, then the Categories in use. */}
-          <div className={styles.chips}>
+          {/* The search, and the Categories in use as a quiet select beside it. */}
+          <div className={styles.searchRow}>
+            <input
+              type="search"
+              value={filter.query ?? ""}
+              onChange={(e) => setFilter({ ...filter, query: e.target.value })}
+              placeholder={c.search}
+              aria-label={c.searchLabel}
+            />
+            <label className={styles.categorySelect}>
+              <span>{used.find((cat) => cat.id === filter.categoryId)?.name ?? t.costForm.category}</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+              <select
+                value={filter.categoryId ?? ""}
+                onChange={(e) => setFilter({ ...filter, categoryId: e.target.value || undefined })}
+                aria-label={t.costForm.category}
+              >
+                <option value="">{c.allCategories}</option>
+                {used.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {/* Who pays, as one switch. */}
+          <div className="segmented" role="group" aria-label={c.whoPays}>
             {(
               [
                 [undefined, c.all],
@@ -62,25 +83,10 @@ export function CostsList({
               <button
                 key={label}
                 type="button"
-                aria-pressed={value === undefined ? !filter.sharing && !filter.categoryId : filter.sharing === value}
-                onClick={() =>
-                  setFilter(value === undefined ? { query: filter.query } : { ...filter, sharing: value })
-                }
+                aria-pressed={value === undefined ? !filter.sharing : filter.sharing === value}
+                onClick={() => setFilter({ ...filter, sharing: value })}
               >
                 {label}
-              </button>
-            ))}
-            <span className={styles.chipGap} aria-hidden />
-            {used.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                aria-pressed={filter.categoryId === cat.id}
-                onClick={() =>
-                  setFilter({ ...filter, categoryId: filter.categoryId === cat.id ? undefined : cat.id })
-                }
-              >
-                {cat.name}
               </button>
             ))}
           </div>
@@ -109,11 +115,13 @@ export function CostsList({
             </h2>
             <ul className={styles.costs}>
               {groupLines.map((line) => (
-                <li key={line.cost.id} className={line.cost.note ? styles.hasNote : undefined}>
+                <li key={line.cost.id}>
                   <CostButton costId={line.cost.id}>
                     <span className={styles.costName}>
-                      {line.cost.name}
-                      {line.cost.note && <span className="sr-only"> · {t.costView.hasNote}</span>}
+                      <span className={styles.nameLine}>
+                        {line.cost.name}
+                        {line.cost.note && <svg className={styles.noteIcon} viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={t.costView.hasNote}><path d="M6 3.5h9l3.5 3.5v13.5H6z" /><path d="M9 11h6M9 14.5h6M9 18h3.5" /></svg>}
+                      </span>
                       <small>
                         {describeRecurrence(line.cost.recurrence, lang)}
                         {line.cost.sharing === "shared" && c.sharedTotal(formatMoney(line.cost.amount, lang))}

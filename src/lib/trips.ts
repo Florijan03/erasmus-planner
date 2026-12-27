@@ -6,8 +6,8 @@ type TripRow = {
   id: string;
   created_by: string;
   name: string;
-  starts_on: string;
-  ends_on: string;
+  starts_on: string | null;
+  ends_on: string | null;
   trip_participants: { student_id: string }[];
   deleted_at: string | null;
   deleted_by: string | null;
@@ -47,7 +47,7 @@ export async function listTrips(stayId: string): Promise<Trip[]> {
     .from("trips")
     .select(TRIP_COLUMNS)
     .eq("stay_id", stayId)
-    .order("starts_on")
+    .order("starts_on", { nullsFirst: false })
     .returns<TripRow[]>();
   if (error) throw error;
   return data.map(toTrip);

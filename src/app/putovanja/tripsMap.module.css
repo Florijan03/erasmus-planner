@@ -12,13 +12,10 @@
   list-style: none;
   margin: 12px 0 0;
   padding: 0;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 16px;
 }
 
-.list li + li {
-  border-top: 1px solid var(--rule);
+.list li {
+  border-bottom: 1px solid var(--rule);
 }
 
 .list button {
@@ -27,27 +24,36 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 56px;
-  padding: 8px 14px;
+  min-height: 58px;
+  padding: 9px 0;
+  font-size: 16px;
+  font-weight: 500;
   text-align: left;
 }
 
+/* The Trip's tile, as on the map. */
 .list i {
   width: 12px;
   height: 12px;
-  border-radius: 50%;
+  border-radius: 3px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 3.6 8.4 6 6 8.4 3.6 6z' fill='white'/%3E%3C/svg%3E");
 }
 
 .list small {
   display: block;
   color: var(--soft);
-  font-size: 12.5px;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.list b {
+  font-weight: 600;
 }
 
 .addPlace {
   display: block;
   margin: -6px 0 0;
-  padding: 0 14px 10px 38px;
+  padding: 0 0 10px 24px;
   color: var(--tile);
   font-size: 13px;
   font-weight: 600;
@@ -61,8 +67,8 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 28px;
-  color: var(--ink);
+  font-size: 30px;
+  color: var(--tile);
 }
 
 .placeName svg {
@@ -72,9 +78,9 @@
 .addTrip {
   display: grid;
   place-items: center;
-  min-height: 50px;
+  min-height: 52px;
   margin-top: 4px;
-  border-radius: 13px;
+  border-radius: 14px;
   background: var(--tile);
   color: var(--on-tile);
   font-weight: 600;

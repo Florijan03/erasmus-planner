@@ -22,14 +22,14 @@
   font-size: 22px;
   margin: 0;
   padding-bottom: 6px;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--ink);
 }
 
 .section h2 small {
   font-family: var(--font-text);
   font-size: 15px;
-  font-weight: 600;
-  color: var(--ink);
+  font-weight: 500;
+  color: var(--soft);
 }
 
 .hint {
@@ -49,11 +49,31 @@
   text-align: left;
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
-  padding: 11px 0;
+  min-height: 58px;
+  padding: 9px 0;
   border-bottom: 1px solid var(--rule);
   text-decoration: none;
+}
+
+.costs b {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.nameLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* A Cost with a note: a small note sign after its name. */
+.noteIcon {
+  flex: none;
+  color: var(--soft);
 }
 
 .costName {
@@ -62,15 +82,11 @@
 
 .costName small {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--soft);
 }
 
-.costs b small {
-  font-weight: 400;
-  color: var(--soft);
-  margin-left: 2px;
-}
+
 
 .costName .outside {
   color: var(--danger);
@@ -83,55 +99,52 @@
   margin-top: 16px;
 }
 
-/* Who pays and Categories as one row of chips to swipe. */
-.chips {
+.searchRow {
   display: flex;
-  gap: 6px;
-  margin: 0 -16px;
-  padding: 2px 16px 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  align-items: center;
+  gap: 10px;
 }
 
-.chips button {
-  flex: none;
-  min-height: 38px;
-  padding: 0 14px;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--ink);
+.searchRow input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The Category filter: a quiet text button over a native select. */
+.categorySelect {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 4px 0 6px;
+  color: var(--tile);
+  font-weight: 600;
   font-size: 14px;
   white-space: nowrap;
 }
 
-.chips button[aria-pressed="true"] {
-  background: var(--tile);
-  border-color: var(--tile);
-  color: var(--on-tile);
-  font-weight: 600;
+.categorySelect span {
+  max-width: 9em;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.chipGap {
-  flex: none;
-  width: 1px;
-  margin: 6px 2px;
-  background: var(--rule);
+.categorySelect select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
 }
 
-/* "/MJ" beside a monthly amount, so it never reads as a one-off. */
+/* "/mj" beside a monthly amount, so it never reads as a one-off. */
 .perMonth {
-  display: inline-block;
-  margin-left: 5px;
-  padding: 2px 6px;
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--tile) 14%, transparent);
-  color: var(--tile);
-  font-size: 10px;
-  font-weight: 700;
-  vertical-align: 2px;
+  margin-left: 3px;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
 }
-
 
 .found {
   margin: 0;
@@ -149,18 +162,3 @@
   font-weight: 600;
 }
 
-/* A Cost with a note: a thin orange edge along the row. */
-.hasNote {
-  position: relative;
-}
-
-.hasNote::before {
-  content: "";
-  position: absolute;
-  left: -10px;
-  top: 12px;
-  bottom: 12px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--orange);
-}

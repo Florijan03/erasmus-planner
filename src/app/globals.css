@@ -3,12 +3,17 @@
    (--leaf) is only the leaf on an orange. */
 :root {
   --bg: #f6f2e8;
-  --ink: #1b2a3d;
-  --soft: #556274;
-  --rule: #dad3c3;
+  --ink: #1d2733;
+  --soft: #6b6a63;
+  --rule: #e3dccb;
+  --track: #e9e1cf; /* the groove of bars and switches */
+  --tint: #fbeedd; /* a warm wash behind notices */
   --orange: #f28c18;
-  --orange-dim: #f7c98f; /* a month that isn't selected */
+  --orange-dim: #f7d3a6; /* a month that isn't selected */
+  --orange-shade: #c9620a; /* the shaded side of an orange */
+  --orange-stem-dim: #d9b98e;
   --leaf: #2f6b3a;
+  --leaf-vein: #4f8a4f;
   --tile: #1f4e8c;
   --on-tile: #ffffff;
   --card: #fffdf8;
@@ -21,19 +26,28 @@
      dark in both colour schemes, because the orange stays bright. */
   --on-orange: #1f2a1c;
 
-  /* A colour for each Trip (see tripColours), with the text printed on it. */
-  --trip-1: #1f4e8c;
-  --trip-2: #e57f0e;
-  --trip-3: #2f6b3a;
-  --trip-4: #b4472f;
-  --trip-5: #0e7480;
-  --trip-6: #7a4b94;
-  --on-trip-1: #ffffff;
-  --on-trip-2: #1f2a1c;
-  --on-trip-3: #ffffff;
-  --on-trip-4: #ffffff;
-  --on-trip-5: #ffffff;
-  --on-trip-6: #ffffff;
+  /* Twenty colours for the Trips (see tripColours), taken in the order the
+     Trips leave; all of them carry white text and the white diamond. */
+  --trip-1: #1f7a78; /* Tirkiz */
+  --trip-2: #c0452e; /* Terakota */
+  --trip-3: #a8860f; /* Senf */
+  --trip-4: #5e7d2a; /* Maslina */
+  --trip-5: #8e3346; /* Vino */
+  --trip-6: #1d5f73; /* Petrolej */
+  --trip-7: #9a5a2c; /* Cimet */
+  --trip-8: #2f6a4f; /* Bor */
+  --trip-9: #6d4a5c; /* Smokva */
+  --trip-10: #77752a; /* Mahovina */
+  --trip-11: #2f8a6e; /* Žad */
+  --trip-12: #56687a; /* Škriljevac */
+  --trip-13: #6b3a2a; /* Kesten */
+  --trip-14: #4f8a3a; /* Paprat */
+  --trip-15: #7d6b55; /* Kamen */
+  --trip-16: #3f7d96; /* Čelik */
+  --trip-17: #474c52; /* Grafit */
+  --trip-18: #194d4a; /* Ponoć */
+  --trip-19: #66867c; /* Agava */
+  --trip-20: #a5664e; /* Glina */
 
   --font-display: var(--font-dm-serif-display), Georgia, serif;
   --font-text: var(--font-dm-sans), system-ui, sans-serif;
@@ -43,63 +57,49 @@
    ≡ menu, which sets data-theme on <html> (see ThemeChoice). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f141c;
-    --ink: #e8edf4;
-    --soft: #9aa7b8;
-    --rule: #243042;
+    --bg: #16181c;
+    --ink: #f1ece0;
+    --soft: #a19d92;
+    --rule: #2f333b;
+    --track: #343841;
+    --tint: #2a2219;
     --orange: #ff9d33;
-    --orange-dim: #a8692c;
-    --leaf: #6fbf7d;
+    --orange-dim: #5a3d22;
+    --orange-shade: #b3560a;
+    --orange-stem-dim: #6b5236;
+    --leaf: #5f9a62;
+    --leaf-vein: #8cc08d;
     --tile: #7aa8e8;
     --on-tile: #0f141c;
-    --card: #172030;
+    --card: #20232a;
     --danger: #ff8a80;
     --tile-a: #2b4f86;
     --tile-b: #3c67a8;
     --tile-dot: #0f141c;
-    --trip-1: #7aa8e8;
-    --trip-2: #ff9d33;
-    --trip-3: #6fbf7d;
-    --trip-4: #e88b74;
-    --trip-5: #4fc3cc;
-    --trip-6: #c09ae0;
-    --on-trip-1: #0f141c;
-    --on-trip-2: #0f141c;
-    --on-trip-3: #0f141c;
-    --on-trip-4: #0f141c;
-    --on-trip-5: #0f141c;
-    --on-trip-6: #0f141c;
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #0f141c;
-  --ink: #e8edf4;
-  --soft: #9aa7b8;
-  --rule: #243042;
+  --bg: #16181c;
+  --ink: #f1ece0;
+  --soft: #a19d92;
+  --rule: #2f333b;
+  --track: #343841;
+  --tint: #2a2219;
   --orange: #ff9d33;
-  --orange-dim: #a8692c;
-  --leaf: #6fbf7d;
+  --orange-dim: #5a3d22;
+  --orange-shade: #b3560a;
+  --orange-stem-dim: #6b5236;
+  --leaf: #5f9a62;
+  --leaf-vein: #8cc08d;
   --tile: #7aa8e8;
   --on-tile: #0f141c;
-  --card: #172030;
+  --card: #20232a;
   --danger: #ff8a80;
   --tile-a: #2b4f86;
   --tile-b: #3c67a8;
   --tile-dot: #0f141c;
-  --trip-1: #7aa8e8;
-  --trip-2: #ff9d33;
-  --trip-3: #6fbf7d;
-  --trip-4: #e88b74;
-  --trip-5: #4fc3cc;
-  --trip-6: #c09ae0;
-  --on-trip-1: #0f141c;
-  --on-trip-2: #0f141c;
-  --on-trip-3: #0f141c;
-  --on-trip-4: #0f141c;
-  --on-trip-5: #0f141c;
-  --on-trip-6: #0f141c;
   color-scheme: dark;
 }
 
@@ -135,15 +135,22 @@ button {
   white-space: nowrap;
 }
 
-/* A band of Valencian tiles across the top of every screen. */
-.page::before {
+/* A band of azulejo tiles across the top of every screen: white diamonds on
+   blue, or on the Trip's own colour on its screens (see Topbar's strip). */
+.page::before,
+.strip {
   content: "";
   display: block;
-  height: 14px;
+  height: 16px;
   margin: 0 -16px;
-  background:
-    radial-gradient(circle at 50% 50%, var(--tile-dot) 2.5px, transparent 3px) 0 0 / 14px 14px,
-    conic-gradient(var(--tile-a) 25%, var(--tile-b) 0 50%, var(--tile-a) 0 75%, var(--tile-b) 0) 0 0 / 14px 14px;
+  background: var(--strip, var(--tile-a))
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath fill-rule='evenodd' d='M8 3 13 8 8 13 3 8zM8 6.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2z' fill='%23fff' opacity='.9'/%3E%3Cpath d='M0 0h2.4A2.4 2.4 0 0 1 0 2.4zM16 0v2.4A2.4 2.4 0 0 1 13.6 0zM0 16v-2.4A2.4 2.4 0 0 1 2.4 16zM16 16h-2.4a2.4 2.4 0 0 1 2.4-2.4z' fill='%23fff' opacity='.9'/%3E%3C/svg%3E")
+    0 0 / 16px 16px;
+}
+
+/* A screen with its own strip (a Trip's) hides the plain one. */
+.page:has(.strip)::before {
+  display: none;
 }
 
 /* One phone-width column; on a desktop it simply sits in the middle. */
@@ -202,7 +209,7 @@ button {
 
 .fruit-label {
   position: absolute;
-  inset: 60% 0 auto;
+  inset: 61% 0 auto;
   transform: translateY(-50%);
   text-align: center;
   color: var(--on-orange);
@@ -281,32 +288,76 @@ a {
 }
 
 
-/* 16px text keeps iPhone Safari from zooming into a field on focus. */
+/* Fields: paper with a soft inset edge, 52px tall. 16px text keeps iPhone
+   Safari from zooming into a field on focus. */
 input:not([type="checkbox"], [type="radio"]),
-select {
+select,
+textarea {
   font: inherit;
   font-size: 16px;
   color: var(--ink);
   background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  min-height: 52px;
+  padding: 0 14px;
   width: 100%;
 }
 
-input:not([type="checkbox"], [type="radio"]):focus,
-select:focus {
-  outline: 2px solid var(--orange);
-  outline-offset: -1px;
+textarea {
+  padding: 14px;
+  min-height: 84px;
+  resize: vertical;
 }
 
+input:not([type="checkbox"], [type="radio"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--tile);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--soft);
+}
+
+/* A search field carries a magnifier. */
+input[type="search"] {
+  padding-left: 44px;
+  background: var(--card)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6a63' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4 4'/%3E%3C/svg%3E")
+    14px 50% / 18px 18px no-repeat;
+}
+
+/* The one main action of a screen: filled blue, 52px. Secondary actions are
+   plain blue text (.text-action). */
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: 14px;
   background: var(--tile);
   color: var(--on-tile);
-  border-radius: 10px;
-  padding: 10px 16px;
   font-weight: 600;
+  font-size: 16px;
   white-space: nowrap;
+  text-decoration: none;
+}
+
+.text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--tile);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
 }
 
 /* Heading of an inner screen, under the top line. */
@@ -419,18 +470,25 @@ select:focus {
 
 
 
-/* Costs that fall outside the Erasmus Stay after its dates changed. */
+/* Costs that fall outside the Erasmus Stay after its dates changed: a warm
+   wash with a warning sign. */
 .outside-notice {
-  display: block;
-  margin-top: 14px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-left: 4px solid var(--danger);
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 22px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--tint);
   color: var(--ink);
   font-size: 14px;
   text-decoration: none;
+}
+
+.outside-notice svg {
+  flex: none;
+  margin-top: 1px;
+  color: #b4541a;
 }
 
 .outside-tag {
@@ -471,54 +529,112 @@ select:focus {
 
 /* The overview's top: only the menu on the top line, so the stay's name and
    dates sit high, with the big orange in the top right corner. */
-/* The stay's name top left, the orange top right, their tops on one line. */
-.overview-hero {
-  align-items: flex-start;
-  margin-top: 0;
+/* One switch for choices side by side, as on an iPhone: a groove with the
+   chosen one raised on paper. Buttons inside say which one is on with
+   aria-pressed, aria-selected or aria-checked. */
+.segmented {
+  display: flex;
+  margin-top: 8px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--track);
 }
 
-/* The leaf's tip level with the top of the name's capitals. */
-.overview-hero .fruit {
-  margin-top: 6px;
-}
-
-/* Under the name and dates, beside the orange: the average above the Trips. */
-.stay-summary {
+.segmented > * {
+  flex: 1;
   display: grid;
-  margin-top: 12px;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 16px;
-}
-
-.stay-summary > * {
-  display: grid;
-  gap: 1px;
-  padding: 8px 12px;
-  text-decoration: none;
+  place-items: center;
+  min-height: 40px;
+  padding: 0 4px;
+  border-radius: 9px;
   color: var(--ink);
+  opacity: 0.72;
+  font-size: 14.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
 }
 
-.stay-summary > * + * {
-  border-top: 1px solid var(--rule);
+.segmented > [aria-pressed="true"],
+.segmented > [aria-selected="true"],
+.segmented > [aria-checked="true"],
+.segmented > [aria-current="page"] {
+  background: var(--card);
+  opacity: 1;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
 }
 
-.stay-summary small {
-  font-size: 12px;
+/* The overview: the stay's city, then the big orange with the total and,
+   beside it, the average per month and the way to the Trips. */
+.city {
+  margin: 0;
+  font-size: 50px;
+  line-height: 1;
+}
+
+.sub {
+  margin: 6px 0 0;
   color: var(--soft);
+  font-size: 15px;
 }
 
-.stay-summary > div b {
+.stay-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.stay-hero .fruit-label b {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 24px;
+  font-size: 38px;
   line-height: 1.05;
-  color: var(--tile);
+  letter-spacing: 0;
 }
 
-.stay-summary a b {
-  font-size: 15px;
+.stay-side {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-top: 18px;
+  min-width: 0;
+}
+
+.big {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.meta {
+  display: block;
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.stay-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
   color: var(--tile);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.section-title {
+  margin: 26px 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.1;
 }
 
 /* Read out by screen readers, not shown. */

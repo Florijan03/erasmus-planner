@@ -25,10 +25,12 @@ export function Topbar({
   student,
   back,
   action,
+  strip,
 }: {
   student: Student;
   back?: Back;
   action?: { href: string; label: string };
+  strip?: string; // a Trip's colour for the band of tiles on its screens
 }) {
   const t = dictionary(student.language);
   const link = (to: Back, className: string) => (
@@ -41,6 +43,7 @@ export function Topbar({
   );
   return (
     <>
+      {strip && <div className="strip" style={{ "--strip": strip } as React.CSSProperties} aria-hidden />}
       <div className={back ? "topbar" : "topbar root"}>
         {back ? (
           back.web ? (

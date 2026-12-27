@@ -9,6 +9,7 @@ import { CategoriesScreen } from "@/app/kategorije/screen";
 import { ExportScreen } from "@/app/izvoz/screen";
 import { SettingsScreen } from "@/app/postavke/screen";
 import { Fresh } from "@/components/Fresh";
+import { TripMap } from "@/components/TripMap";
 import { otherTrips } from "@/components/tripColor";
 import { TripEditScreen } from "@/app/putovanje/[id]/uredi/screen";
 import { CostScreen } from "@/app/trosak/[id]/CostScreen";
@@ -34,9 +35,14 @@ const SCREENS = [
   "troskovi",
   "putovanja",
   "karta-putovanja",
+  "mapa-kartica",
+  "mapa-cijela",
+  "mapa-mala",
   "putovanje",
   "putovanje-solo",
   "uredi-putovanje",
+  "putovanje-bez-datuma",
+  "uredi-bez-datuma",
   "plan-putovanja",
   "trosak-iz-plana",
   "trosak",
@@ -95,6 +101,27 @@ function render(
       return <CostsScreen student={me} mine={myPlan} />;
     case "putovanja":
       return <TripsScreen student={me} mine={myPlan} home={valencia} />;
+    // Bare maps for design mockups (Kora's trip colours).
+    case "mapa-kartica":
+    case "mapa-cijela":
+    case "mapa-mala": {
+      const kora = [
+        { id: "porto", name: "Porto", lat: 41.1579, lng: -8.6291, colour: "#a8860f" },
+        { id: "madrid", name: "Madrid", lat: 40.4168, lng: -3.7038, colour: "#1f7a78" },
+        { id: "sevilla", name: "Sevilla", lat: 37.3891, lng: -5.9845, colour: "#c0452e" },
+      ];
+      const size = { "mapa-kartica": [350, 250], "mapa-cijela": [390, 844], "mapa-mala": [350, 150] }[screen as "mapa-mala"];
+      return (
+        <div id="mapa" style={{ width: size[0], margin: "0 -16px" }}>
+          <TripMap
+            trips={screen === "mapa-mala" ? kora.slice(1, 2) : kora}
+            home={valencia}
+            height={size[1]}
+            expandable={false}
+          />
+        </div>
+      );
+    }
     case "karta-putovanja":
       return <TripsScreen student={me} mine={myPlan} home={valencia} initialView="map" />;
     case "putovanje":
@@ -117,6 +144,10 @@ function render(
       return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="sevilla" planItems={sevillaPlan} prikaz="plan" home={valencia} placeSuggestions={[]} />;
     case "uredi-putovanje":
       return <TripEditScreen student={me} mine={myPlan} tripId="sevilla" home={valencia} />;
+    case "putovanje-bez-datuma":
+      return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="lisabon" planItems={[]} home={valencia} placeSuggestions={[]} />;
+    case "uredi-bez-datuma":
+      return <TripEditScreen student={me} mine={myPlan} tripId="lisabon" home={valencia} />;
     case "trosak": {
       const details = costDetails(myPlan.plan, me.id, "c1")!;
       return (

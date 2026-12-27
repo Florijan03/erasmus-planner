@@ -100,10 +100,10 @@ export function canDeleteCost(cost: Cost, viewerId: string): boolean {
 }
 
 // The months of the stay a Cost counts in. A Trip's Costs all count in the
-// month the Trip starts.
+// month the Trip starts, and in none while it has no dates.
 function costMonths(cost: Cost, months: MonthKey[], trips: Map<string, Trip>): MonthKey[] {
   if (cost.tripId) {
-    const start = trips.get(cost.tripId)?.startsOn.slice(0, 7);
+    const start = trips.get(cost.tripId)?.startsOn?.slice(0, 7);
     return start && months.includes(start) ? [start] : [];
   }
   const r = cost.recurrence;
@@ -134,7 +134,9 @@ export function overview(plan: StayPlan, viewerId: string): Overview {
     if (amount === null) continue;
 
     const counted = costMonths(cost, months, trips);
-    if (counted.length === 0) outsideStay.push(cost.id);
+    // A Trip without dates counts nowhere yet, and isn't outside the stay.
+    const undated = cost.tripId && !trips.get(cost.tripId)!.startsOn;
+    if (counted.length === 0 && !undated) outsideStay.push(cost.id);
     for (const m of counted) perMonth.set(m, perMonth.get(m)! + amount);
     costs.push({ cost, myAmount: amount, months: counted, total: amount * counted.length });
   }
@@ -187,7 +189,7 @@ export function monthView(plan: StayPlan, viewerId: string, month: MonthKey): Mo
       counted: lines.some((line) => line.cost.tripId === trip.id),
     }))
     .filter((t) => t.counted)
-    .sort((a, b) => (a.trip.startsOn < b.trip.startsOn ? -1 : 1))
+    .sort((a, b) => ((a.trip.startsOn ?? "") < (b.trip.startsOn ?? "") ? -1 : 1))
     .map(({ trip, total }) => ({ trip, total }));
 
   const total =
@@ -197,7 +199,7 @@ export function monthView(plan: StayPlan, viewerId: string, month: MonthKey): Mo
 
 export type TripView = {
   trip: Trip;
-  month: MonthKey; // the month the Trip's Costs count in
+  month: MonthKey | null; // the month the Trip's Costs count in; none without dates
   categories: CategoryGroup[];
   total: Cents; // the whole Trip
   myTotal: Cents; // my part of it
@@ -226,7 +228,7 @@ export function tripView(plan: StayPlan, viewerId: string, tripId: string): Trip
 
   return {
     trip,
-    month: trip.startsOn.slice(0, 7),
+    month: trip.startsOn?.slice(0, 7) ?? null,
     categories: byCategory(lines),
     total: lines.reduce((sum, line) => sum + wholeAmount(line.cost), 0),
     myTotal: lines.reduce((sum, line) => sum + line.myAmount, 0),

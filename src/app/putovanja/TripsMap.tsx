@@ -41,7 +41,7 @@ export function TripsMap({
           {list.map((trip) => (
             <li key={trip.id}>
               <button type="button" onClick={() => openTrip(trip.id)}>
-                <i style={{ background: trip.colour }} aria-hidden />
+                <i style={{ backgroundColor: trip.colour }} aria-hidden />
                 <span>
                   {trip.name}
                   <small>{trip.dates}</small>

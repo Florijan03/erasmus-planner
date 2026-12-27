@@ -1,6 +1,11 @@
 // Line icons for the main places of the app, shared by the tab bar and Više.
 export const NAV_ICONS = {
-  plan: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
+  plan: (
+    <>
+      <circle cx="12" cy="13.5" r="7.5" />
+      <path d="M12 6V3.5M12 5.5c1.5-2 3.8-2.6 5.5-2-1 2-3.2 2.8-5.5 2z" />
+    </>
+  ),
   costs: <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />,
   trips: <path d="M3 12l18-8-8 18-2-8-8-2z" />,
   admin: (

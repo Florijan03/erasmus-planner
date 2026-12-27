@@ -27,22 +27,25 @@ type Props = {
 };
 
 // The months of the stay as a row of equal oranges, each with its total
-// under it. No month is chosen at first; tapping one makes it the big orange
-// and shows its Costs by Category right below, and tapping it again closes it.
+// under it. No month is chosen at first; tapping one lifts it, gives it its
+// leaf, pales the others and shows its Costs by Category right below;
+// tapping it again closes it.
 export function MonthExplorer({ plan, viewerId, months, categoryNames }: Props) {
   const { lang, t } = useI18n();
   const [selected, setSelected] = useState<MonthKey | null>(null);
   const view = selected ? monthView(plan, viewerId, selected) : null;
   const colours = tripColours(liveTrips(plan));
   const kindOf = (id: string) => plan.categories?.find((c) => c.id === id)?.kind;
+  // Bars are against the month's biggest Category or Trip, so the order reads.
+  const biggest = view
+    ? Math.max(1, ...view.categories.map((c) => c.total), ...view.trips.map((tr) => tr.total))
+    : 1;
 
   return (
     <>
       <div className={styles.grove} role="group" aria-label={t.month.group}>
         {months.map(({ month, total }) => {
           const on = month === selected;
-          // Only the chosen month is big; the others are all the same size.
-          const size = on ? 58 : 42;
           return (
             <button
               key={month}
@@ -51,7 +54,7 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames }: Props) 
               aria-pressed={on}
               onClick={() => setSelected(on ? null : month)}
             >
-              <Orange size={size} leaf={on} dim={!!selected && !on} />
+              <Orange size={46} leaf={on} dim={!!selected && !on} />
               <b>{monthShortName(month, lang)}</b>
               <small className="num">{formatWholeEuros(total, lang)}</small>
             </button>
@@ -79,9 +82,10 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames }: Props) 
                   <span className={styles.row}>
                     <span>{categoryNames[category.categoryId] ?? t.other}</span>
                     <b className="num">{formatMoney(category.total, lang)}</b>
+                    <svg className={styles.chevron} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 6 6 6-6 6" /></svg>
                   </span>
                   <span className={styles.bar}>
-                    <i style={{ width: `${(category.total / view.total) * 100}%` }} />
+                    <i style={{ width: `${(category.total / biggest) * 100}%` }} />
                   </span>
                 </summary>
                 <ul className={styles.costs}>
@@ -111,11 +115,15 @@ export function MonthExplorer({ plan, viewerId, months, categoryNames }: Props) 
           {view.trips.map(({ trip, total }) => (
             <TripButton key={trip.id} tripId={trip.id} className={styles.tripRow} style={colours.get(trip.id)}>
               <span className={styles.row}>
-                <span>{t.month.tripLabel(trip.name)}</span>
+                <span className={styles.tripName}>
+                  <i className={styles.tileMark} aria-hidden />
+                  {t.month.tripLabel(trip.name)}
+                </span>
                 <b className="num">{formatMoney(total, lang)}</b>
+                <svg className={styles.chevron} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 6 6 6-6 6" /></svg>
               </span>
               <span className={styles.bar}>
-                <i style={{ width: `${(total / view.total) * 100}%` }} />
+                <i style={{ width: `${(total / biggest) * 100}%` }} />
               </span>
             </TripButton>
           ))}

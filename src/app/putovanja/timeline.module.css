@@ -1,78 +1,91 @@
-/* The stay as one line from arrival to departure: months as markers on it,
-   Trips as stops, and the free weekends between them. */
+/* The stay as one line from arrival to departure: months as rings on it,
+   Trips as tiles in their own colour, and the free weekends between them. */
 .timeline {
   position: relative;
   list-style: none;
-  margin: 18px 0 0;
+  margin: 22px 0 0;
   padding: 0 0 0 28px;
 }
 
 .timeline::before {
   content: "";
   position: absolute;
-  left: 9px;
-  top: 8px;
-  bottom: 8px;
+  left: 7px;
+  top: 10px;
+  bottom: 10px;
   width: 2px;
   background: var(--rule);
 }
 
 .month {
   position: relative;
-  padding-bottom: 14px;
+  padding-bottom: 18px;
 }
 
-/* A month's marker: a small square tile on the line. */
+/* A month: a small ring on the line. */
 .month::before {
   content: "";
   position: absolute;
-  left: -24px;
-  top: 7px;
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  background: var(--tile);
+  left: -26px;
+  top: 8px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--tile);
+  background: var(--bg);
 }
 
 .month h2 {
-  margin: 0 0 8px;
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 22px;
-  line-height: 1.2;
+  font-size: 23px;
+  line-height: 1.15;
   color: var(--tile);
 }
 
-.month h2 small {
-  font-family: var(--font-text);
-  font-size: 13px;
+.free {
+  margin: 2px 0 0;
   color: var(--soft);
+  font-size: 13.5px;
 }
 
-/* A Trip: a stop on the line, marked in its own colour. */
+/* A Trip: a card, with its colour tile on the line. */
 .stop {
   position: relative;
   display: grid;
   gap: 2px;
-  margin-bottom: 8px;
-  padding: 12px 14px;
+  margin-top: 12px;
+  padding: 14px 16px;
   background: var(--card);
-  border: 1px solid var(--rule);
   border-radius: 14px;
   color: var(--ink);
   text-decoration: none;
 }
 
-.stop::before {
+.stop::before,
+.stop::after {
   content: "";
   position: absolute;
-  left: -27px;
-  top: 16px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--trip, var(--orange));
-  border: 3px solid var(--bg);
+  top: 20px;
+}
+
+.stop::before {
+  left: -30px;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--trip, var(--tile));
+  box-shadow: 0 0 0 3px var(--bg);
+}
+
+.stop::after {
+  left: -23.5px;
+  top: 26.5px;
+  width: 5px;
+  height: 5px;
+  rotate: 45deg;
+  background: #fff;
 }
 
 .stopHead {
@@ -85,17 +98,31 @@
 .stopHead b {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 21px;
+  font-size: 23px;
   line-height: 1.1;
+}
+
+.stopHead :global(.num) {
+  font-weight: 600;
 }
 
 .stop small {
   color: var(--soft);
-  font-size: 13px;
+  font-size: 13.5px;
 }
 
-.free {
-  margin: 0;
-  color: var(--soft);
-  font-size: 13px;
+/* Trips without dates, at the end: a grey square instead of a ring, and
+   cards with a quiet edge. */
+.undated::before {
+  border-radius: 2px;
+  border-color: var(--soft);
+}
+
+.undated h2 {
+  color: var(--ink);
+}
+
+.undated .stop {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--rule);
 }

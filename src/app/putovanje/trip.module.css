@@ -144,29 +144,31 @@
 
 fieldset.who {
   display: grid;
-  gap: 8px;
+  gap: 4px;
   margin: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  background: var(--card);
+  padding: 0;
+  border: 0;
 }
 
 fieldset.who legend {
-  padding: 0 4px;
-  font-size: 12px;
-  color: var(--soft);
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 fieldset.who label {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 500;
 }
 
 fieldset.who input {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   flex: none;
   accent-color: var(--tile);
 }
@@ -192,7 +194,7 @@ fieldset.who input {
 }
 
 section.who {
-  margin-top: 26px;
+  margin-top: 22px;
 }
 
 .whoList {
@@ -308,35 +310,39 @@ section.who {
   font-size: 14px;
 }
 
-/* My part beside the whole Trip, with a bar of how much is mine. */
+/* My part beside the whole Trip, with a bar of how much is mine in the
+   Trip's colour. */
 .split {
   display: grid;
   gap: 8px;
-  margin-top: 14px;
-  padding: 14px 16px;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 16px;
+  margin-top: 18px;
 }
 
 .two {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.right {
+  text-align: right;
 }
 
 .two small,
 .split > small {
   display: block;
+  margin-top: 4px;
   color: var(--soft);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .two b {
+  display: block;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 30px;
-  line-height: 1.05;
+  font-size: 34px;
+  line-height: 1;
 }
 
 .two .whole {
@@ -345,16 +351,17 @@ section.who {
 
 .share {
   display: block;
-  height: 10px;
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--tile) 16%, transparent);
+  height: 8px;
+  margin-top: 8px;
+  border-radius: 4px;
+  background: var(--track);
   overflow: hidden;
 }
 
 .share i {
   display: block;
   height: 100%;
-  background: var(--orange);
+  background: var(--trip, var(--orange));
 }
 
 .list {
@@ -373,8 +380,12 @@ section.who {
 .list .static {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
-  padding: 11px 0;
+  min-height: 58px;
+  padding: 9px 0;
+  font-size: 16px;
+  font-weight: 500;
   border-bottom: 1px solid var(--rule);
   color: var(--ink);
   text-decoration: none;
@@ -384,49 +395,36 @@ section.who {
   display: block;
   margin-top: 2px;
   color: var(--soft);
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 400;
 }
 
-.notMine {
+.list :global(.num) {
+  flex: none;
+  font-weight: 600;
+}
+
+.noteIcon {
+  margin-left: 6px;
+  vertical-align: -2px;
   color: var(--soft);
 }
 
-/* Who pays: a small tag before the Category. */
-.tag {
-  display: inline-block;
-  margin-right: 6px;
-  padding: 1px 7px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  background: var(--rule);
-  color: var(--ink);
+.whoLine {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
 }
 
-.tag.shared {
-  background: color-mix(in srgb, var(--tile) 16%, transparent);
-  color: var(--tile);
+.whoLine small {
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 400;
 }
 
-.tag.perPerson {
-  background: color-mix(in srgb, var(--orange) 22%, transparent);
-  color: var(--ink);
-}
-
-/* A Cost with a note: a thin orange edge along the row. */
-.hasNote {
-  position: relative;
-}
-
-.hasNote::before {
-  content: "";
-  position: absolute;
-  left: -10px;
-  top: 12px;
-  bottom: 12px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--orange);
+.list :global(.num).notMine {
+  color: var(--soft);
+  font-weight: 500;
 }
 
 /* Where the Trip goes. */
@@ -434,10 +432,9 @@ section.who {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 4px 0 0;
-  color: var(--tile);
+  margin: 6px 0 0;
+  color: var(--soft);
   font-size: 14px;
-  font-weight: 600;
 }
 
 .placeFrom {
@@ -445,4 +442,19 @@ section.who {
   color: var(--tile);
   font-size: 13px;
   font-weight: 600;
+}
+
+/* A Trip without dates: say so, with the way to set them. */
+.noDates {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.noDates a {
+  margin-left: auto;
+  color: var(--tile);
+  font-weight: 600;
+  text-decoration: none;
 }

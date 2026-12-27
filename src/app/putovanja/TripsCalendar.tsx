@@ -7,6 +7,7 @@ import {
   calendarMonth,
   formatDate,
   formatMoney,
+  isDated,
   monthName,
   type IsoDate,
   type MonthKey,
@@ -15,7 +16,7 @@ import { useI18n } from "@/i18n/I18n";
 import styles from "./calendar.module.css";
 import { tripColours } from "@/components/tripColor";
 
-export type CalendarTrip = { id: string; name: string; startsOn: IsoDate; endsOn: IsoDate; myTotal: number };
+export type CalendarTrip = { id: string; name: string; startsOn: IsoDate | null; endsOn: IsoDate | null; myTotal: number };
 
 // The Trips page: the list, a month calendar with every Trip drawn across
 // its days, or the map. The list and the map are made on the server and
@@ -42,7 +43,7 @@ export function TripsView({
 
   return (
     <>
-      <div className={styles.switch} role="tablist" aria-label={t.trips.view}>
+      <div className={`segmented ${styles.switch}`} role="tablist" aria-label={t.trips.view}>
         {(
           [
             ["list", t.trips.list],
@@ -85,10 +86,13 @@ function TripsCalendar({
 }) {
   const { lang, t } = useI18n();
   const [month, setMonth] = useState(initialMonth);
-  const weeks = calendarMonth(month, trips);
+  // Trips without dates aren't on the calendar, only listed under it.
+  const dated = trips.filter(isDated);
+  const undated = trips.filter((trip) => !isDated(trip));
+  const weeks = calendarMonth(month, dated);
   const byId = new Map(trips.map((trip) => [trip.id, trip]));
   const colours = tripColours(trips);
-  const thisMonth = trips.filter((trip) => trip.startsOn.slice(0, 7) <= month && trip.endsOn.slice(0, 7) >= month);
+  const thisMonth = dated.filter((trip) => trip.startsOn.slice(0, 7) <= month && trip.endsOn.slice(0, 7) >= month);
 
   return (
     <section className={styles.calendar} aria-label={t.trips.calendarLabel}>
@@ -151,9 +155,8 @@ function TripsCalendar({
         </div>
       ))}
 
-      {thisMonth.length === 0 ? (
-        <p className={styles.none}>{t.trips.noneThisMonth}</p>
-      ) : (
+      {thisMonth.length === 0 && <p className={styles.none}>{t.trips.noneThisMonth}</p>}
+      {thisMonth.length + undated.length > 0 && (
         <ul className={styles.list}>
           {thisMonth.map((trip) => (
             <li key={trip.id}>
@@ -163,6 +166,17 @@ function TripsCalendar({
                   <small>
                     {formatDate(trip.startsOn, lang)} – {formatDate(trip.endsOn, lang)}
                   </small>
+                </span>
+                <span className="num">{formatMoney(trip.myTotal, lang)}</span>
+              </Link>
+            </li>
+          ))}
+          {undated.map((trip) => (
+            <li key={trip.id} className={styles.undated}>
+              <Link href={`/putovanje/${trip.id}`} style={colours.get(trip.id)}>
+                <span>
+                  <b>{t.trips.undatedTrip(trip.name)}</b>
+                  <small>{t.trips.notOnCalendar}</small>
                 </span>
                 <span className="num">{formatMoney(trip.myTotal, lang)}</span>
               </Link>

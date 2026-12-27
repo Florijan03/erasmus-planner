@@ -234,22 +234,28 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
             />
             <b>€</b>
           </span>
-          <div className={styles.effect} aria-live="polite">
-            {cents === null ? (
-              <span className={styles.muted}>{f.effectEmpty}</span>
-            ) : !line ? (
-              <span className={styles.muted}>{f.previewNotMine}</span>
-            ) : line.months.length === 0 ? (
-              <span className={styles.warn}>{f.previewOutside}</span>
-            ) : (
-              <>
-                {shared && <span>{f.effectYourPart(formatMoney(line.myAmount, lang))}</span>}
-                {!trip && recurrence === "monthly" && <span>{f.effectMonths(line.months.length)}</span>}
-                <span>{trip ? f.effectTrip(formatMoney(line.total, lang)) : f.effectWholeStay(formatMoney(line.total, lang))}</span>
-              </>
-            )}
-          </div>
         </div>
+        <p className={styles.effect} aria-live="polite">
+          {cents === null ? (
+            <span>{f.effectEmpty}</span>
+          ) : !line ? (
+            <span>{f.previewNotMine}</span>
+          ) : line.months.length === 0 ? (
+            <span className={styles.warn}>{f.previewOutside}</span>
+          ) : (
+            <>
+              {shared && (
+                <span>
+                  {f.yourPartWord} <b className="num">{formatMoney(line.myAmount, lang)}</b>
+                </span>
+              )}
+              {!trip && recurrence === "monthly" && <span>{f.effectMonths(line.months.length)}</span>}
+              <span>
+                <b className="num">{formatMoney(line.total, lang)}</b> {trip ? f.forTripWord : f.forStayWord}
+              </span>
+            </>
+          )}
+        </p>
 
         {!trip && (
           <>
@@ -360,7 +366,8 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
             {shared && (
               <div className={styles.split}>
                 <input type="hidden" name="splitMode" value={splitMode} />
-                <div className={styles.modes} role="radiogroup" aria-label={f.howSplit}>
+                <span className={styles.splitLabel}>{f.howSplit}</span>
+                <div className="segmented" role="radiogroup" aria-label={f.howSplit}>
                   {(
                     [
                       ["equal", f.equal],

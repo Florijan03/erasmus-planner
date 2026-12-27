@@ -34,39 +34,43 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
     <I18nProvider lang={lang}>
       <Topbar student={student} />
 
-      <div className="hero overview-hero">
-        <div className="hero-text">
-          <h1 className="title">{stay.city}</h1>
-          <p>
-            {formatDate(stay.arrivesOn, lang)} – {formatDate(stay.departsOn, lang)}
-            <br />
-            {t.overview.months(plan.months.length)}
-          </p>
-          <div className="stay-summary">
-            <div>
-              <small>{t.overview.averageLabel}</small>
-              <b className="num">{formatWholeEuros(plan.averagePerMonth, lang)}</b>
-            </div>
-            <Link href="/putovanja">
-              <small>{t.menu.trips}</small>
-              <b>{t.overview.tripsLink(liveTrips(mine.plan).length)} ›</b>
-            </Link>
-          </div>
-        </div>
+      {/* The stay, then what it comes to: the total in the big orange, the
+          average and the Trips beside it. */}
+      <h1 className="title city">{stay.city}</h1>
+      <p className="sub">
+        {formatDate(stay.arrivesOn, lang)} – {formatDate(stay.departsOn, lang)} · {t.overview.months(plan.months.length)}
+      </p>
+      <div className="stay-hero">
         <div className="fruit">
-          <Orange size={150} leaf />
+          <Orange size={178} leaf />
           <div className="fruit-label">
             <small>{t.overview.youNeed}</small>
             <b className="num">{formatWholeEuros(plan.total, lang)}</b>
+            <small>{t.overview.forStay}</small>
           </div>
+        </div>
+        <div className="stay-side">
+          <div>
+            <b className="big num">{formatWholeEuros(plan.averagePerMonth, lang)}</b>
+            <span className="meta">{t.overview.perMonth}</span>
+          </div>
+          <Link href="/putovanja" className="stay-link">
+            {t.overview.tripsLink(liveTrips(mine.plan).length)} ›
+          </Link>
         </div>
       </div>
 
       {plan.outsideStay.length > 0 && (
         <Link href={outsideOnTripsOnly ? "/putovanja" : "/troskovi"} className="outside-notice">
-          {t.overview.outside(plan.outsideStay.length)}
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
+            <path d="M12 3.5 21 19.5H3z" />
+            <path d="M12 10v4.5M12 17.2v.3" strokeLinecap="round" />
+          </svg>
+          <span>{t.overview.outside(plan.outsideStay.length)}</span>
         </Link>
       )}
+
+      <h2 className="section-title">{t.overview.monthsTitle}</h2>
 
       <CostSheetProvider plan={mine.plan} viewerId={student.id} students={mine.stay.students} query="?od=pregled">
         <MonthExplorer
