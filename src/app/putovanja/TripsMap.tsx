@@ -12,11 +12,11 @@ import styles from "./tripsMap.module.css";
 // offers a new Trip there.
 export function TripsMap({
   trips,
-  unplaced,
+  list,
   home,
 }: {
   trips: MapTrip[];
-  unplaced: { id: string; name: string }[]; // Trips without a place yet
+  list: { id: string; name: string; colour: string; dates: string; total: string; placed: boolean }[]; // every Trip
   home: MapPlace | null;
 }) {
   const { t } = useI18n();
@@ -34,18 +34,28 @@ export function TripsMap({
       </div>
       <p className={styles.note}>{trips.length === 0 ? m.empty : m.placeHint}</p>
 
-      {unplaced.length > 0 && (
-        <section className={styles.unplaced}>
-          <h2>{m.noPlace}</h2>
-          <ul>
-            {unplaced.map((trip) => (
-              <li key={trip.id}>
-                <span>{trip.name}</span>
-                <Link href={`/putovanje/${trip.id}`}>{m.addPlace} ›</Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {/* Every Trip under the map, in its colour; a Trip not on the map yet
+          offers adding its place (its screen asks). */}
+      {list.length > 0 && (
+        <ul className={styles.list}>
+          {list.map((trip) => (
+            <li key={trip.id}>
+              <button type="button" onClick={() => openTrip(trip.id)}>
+                <i style={{ background: trip.colour }} aria-hidden />
+                <span>
+                  {trip.name}
+                  <small>{trip.dates}</small>
+                </span>
+                <b className="num">{trip.total}</b>
+              </button>
+              {!trip.placed && (
+                <Link href={`/putovanje/${trip.id}`} className={styles.addPlace}>
+                  {m.noPlace} · {m.addPlace} ›
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
 
       {place && (

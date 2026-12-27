@@ -131,7 +131,14 @@ export function TripsScreen({
                 lng: trip.place!.lng,
                 colour: String((colours.get(trip.id) as Record<string, string>)["--trip"]),
               }))}
-            unplaced={trips.filter(({ trip }) => !trip.place).map(({ trip }) => ({ id: trip.id, name: trip.name }))}
+            list={trips.map(({ trip, myTotal }) => ({
+              id: trip.id,
+              name: trip.name,
+              colour: String((colours.get(trip.id) as Record<string, string>)["--trip"]),
+              dates: `${formatDate(trip.startsOn, lang)} – ${formatDate(trip.endsOn, lang)}`,
+              total: formatMoney(myTotal, lang),
+              placed: !!trip.place,
+            }))}
             home={home}
           />
         }
