@@ -93,22 +93,12 @@
   color: var(--tile);
 }
 
-.icon.orange {
-  background: color-mix(in srgb, var(--orange) 22%, transparent);
-  color: var(--ink);
-}
 
 .icon.dashed {
   background: transparent;
   border: 1px dashed var(--tile);
 }
 
-.back {
-  justify-self: start;
-  min-height: 40px;
-  color: var(--tile);
-  font-weight: 600;
-}
 
 @keyframes rise {
   from {

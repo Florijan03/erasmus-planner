@@ -157,7 +157,7 @@ export function TripsScreen({
         list={timeline}
       />
 
-      <AddSheet trips={trips.map(({ trip }) => ({ id: trip.id, name: trip.name }))} />
+      <AddSheet />
       </CostSheetProvider>
     </I18nProvider>
   );

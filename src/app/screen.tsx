@@ -81,7 +81,7 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
         />
       </CostSheetProvider>
 
-      <AddSheet trips={liveTrips(mine.plan).map(({ id, name }) => ({ id, name }))} />
+      <AddSheet />
     </I18nProvider>
   );
 }

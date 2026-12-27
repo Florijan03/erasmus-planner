@@ -5,7 +5,7 @@ import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
 import type { Student } from "@/lib/auth";
 import type { MyPlan } from "@/lib/my-plan";
-import { formatMoney, liveTrips, overview } from "@/plan";
+import { formatMoney, overview } from "@/plan";
 import { CostsList } from "./CostsList";
 import styles from "./costs.module.css";
 
@@ -33,7 +33,7 @@ export function CostsScreen({ student, mine }: { student: Student; mine: MyPlan 
         />
       </CostSheetProvider>
 
-      <AddSheet trips={liveTrips(mine.plan).map(({ id, name }) => ({ id, name }))} />
+      <AddSheet />
     </I18nProvider>
   );
 }
