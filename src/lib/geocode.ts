@@ -5,7 +5,7 @@ import { placesFromNominatim, type Language, type Place } from "@/plan";
 // Finding places by name with OpenStreetMap's Nominatim, from the server
 // (its usage policy: an identifying User-Agent, at most one request a second;
 // this app asks only when a Trip is saved or a place is looked up).
-const USER_AGENT = "erasmus-planer/1.0 (+https://erasmus-planer.vercel.app)";
+const USER_AGENT = "erasmus-planer/1.0 (+https://erasmus-planner.vercel.app)";
 
 export async function searchPlaces(query: string, lang: Language): Promise<Place[]> {
   const q = query.trim();
