@@ -54,8 +54,9 @@ export const tripCategories: CategoryWithOwner[] = [
 ];
 
 const trips: Trip[] = [
-  { id: "sevilla", createdBy: me.id, name: "Sevilla", startsOn: "2026-11-13", endsOn: "2026-11-15", participantIds: [me.id, friend.id] },
-  { id: "madrid", createdBy: me.id, name: "Madrid", startsOn: "2026-10-30", endsOn: "2026-11-02", participantIds: [me.id] },
+  { id: "sevilla", createdBy: me.id, name: "Sevilla", startsOn: "2026-11-13", endsOn: "2026-11-15", participantIds: [me.id, friend.id], place: { name: "Sevilla", country: "Španjolska", lat: 37.3891, lng: -5.9845 } },
+  { id: "madrid", createdBy: me.id, name: "Madrid", startsOn: "2026-10-30", endsOn: "2026-11-02", participantIds: [me.id], place: { name: "Madrid", country: "Španjolska", lat: 40.4168, lng: -3.7038 } },
+  { id: "porto", createdBy: me.id, name: "Porto", startsOn: "2026-12-04", endsOn: "2026-12-07", participantIds: [me.id, friend.id], place: { name: "Porto", country: "Portugal", lat: 41.1579, lng: -8.6291 } },
   { id: "ibiza", createdBy: me.id, name: "Ibiza", startsOn: "2026-09-18", endsOn: "2026-09-20", participantIds: [me.id], deletedAt: "2026-12-20T10:00:00Z", deletedBy: me.id },
 ];
 
@@ -141,3 +142,7 @@ export const sevillaPlan: PlanItem[] = [
   { id: "p5", tripId: "sevilla", createdBy: me.id, kind: "try", name: "Flamenco u Triani", note: null, url: "https://www.instagram.com/casadelflamenco", status: "want" },
   { id: "p6", tripId: "sevilla", createdBy: me.id, kind: "other", name: "Ponijeti punjač za vlak", note: null, url: null, status: "done" },
 ];
+
+
+// Home on the map: the Erasmus Stay's city.
+export const valencia = { name: "Valencia", country: "Španjolska", lat: 39.4699, lng: -0.3763 };

@@ -23,7 +23,12 @@ export default function NewTripPage({ searchParams }: PageProps<"/putovanje/novo
 
 async function NewTrip({ searchParams }: Pick<PageProps<"/putovanje/novo">, "searchParams">) {
   const student = await getCurrentStudent();
-  const [stay, { greska }] = await Promise.all([getMyStay(student.id), searchParams]);
+  const [stay, { greska, mjesto, lat, lng }] = await Promise.all([getMyStay(student.id), searchParams]);
+  // ?mjesto=&lat=&lng=: a place tapped on the map; the Trip goes there.
+  const place =
+    typeof mjesto === "string" && mjesto.trim() && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng))
+      ? { name: mjesto.trim().slice(0, 200), lat: Number(lat), lng: Number(lng) }
+      : undefined;
   if (!stay) redirect("/");
   const t = dictionary(student.language);
   const error = typeof greska === "string" ? t.trip.errors[greska] : undefined;
@@ -38,7 +43,14 @@ async function NewTrip({ searchParams }: Pick<PageProps<"/putovanje/novo">, "sea
         </p>
       )}
       <Fresh>
-        <TripForm action={createTrip} stay={stay} viewerId={student.id} lang={student.language} submitLabel={t.trip.create} />
+        <TripForm
+          action={createTrip}
+          stay={stay}
+          viewerId={student.id}
+          lang={student.language}
+          submitLabel={t.trip.create}
+          place={place}
+        />
       </Fresh>
     </I18nProvider>
   );

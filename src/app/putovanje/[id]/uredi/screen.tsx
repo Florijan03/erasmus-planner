@@ -4,7 +4,9 @@ import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
 import type { Student } from "@/lib/auth";
 import type { MyPlan } from "@/lib/my-plan";
-import { canDeleteTrip, liveTrips } from "@/plan";
+import { canDeleteTrip, liveTrips, placeLabel, type Place } from "@/plan";
+import { tripColour } from "@/components/tripColor";
+import { PlaceRow } from "../../PlaceQuestion";
 import { changeParticipants, copyTrip, deleteTrip, updateTrip } from "../../actions";
 import { TripForm } from "../../TripForm";
 import styles from "../../trip.module.css";
@@ -15,12 +17,14 @@ export function TripEditScreen({
   student,
   mine,
   tripId,
+  home,
   greska,
   obavijest,
 }: {
   student: Student;
   mine: MyPlan;
   tripId: string;
+  home: Place | null;
   greska?: string;
   obavijest?: string;
 }) {
@@ -56,6 +60,14 @@ export function TripEditScreen({
       <Fresh>
         <TripForm action={updateTrip} stay={mine.stay} trip={trip} viewerId={student.id} lang={lang} submitLabel={t.save} />
       </Fresh>
+
+      <PlaceRow
+        tripId={trip.id}
+        tripName={trip.name}
+        label={trip.place ? placeLabel(trip.place) : null}
+        home={home}
+        colour={tripColour(liveTrips(mine.plan), trip.id)}
+      />
 
       <section className={styles.who}>
         <h2>{t.trip.whoGoes}</h2>

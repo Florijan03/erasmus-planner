@@ -1,0 +1,123 @@
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 25px;
+  line-height: 1.15;
+}
+
+.hint {
+  margin: 0;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.mini {
+  margin: 2px 0;
+}
+
+.search {
+  border: 2px solid var(--tile);
+}
+
+.results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 40dvh;
+  overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+}
+
+.results li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.results button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 14px;
+  text-align: left;
+}
+
+.results button[aria-selected="true"] {
+  background: color-mix(in srgb, var(--tile) 12%, transparent);
+}
+
+.results small {
+  display: block;
+  color: var(--soft);
+  font-size: 12.5px;
+}
+
+.results b {
+  color: var(--tile);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.actions > * {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  border-radius: 13px;
+  border: 1px solid var(--rule);
+  background: var(--card);
+  color: var(--tile);
+  font-weight: 600;
+}
+
+.actions .primary,
+.actions .wide {
+  grid-column: 1 / -1;
+}
+
+.actions .primary {
+  min-height: 50px;
+  background: var(--tile);
+  border-color: var(--tile);
+  color: var(--on-tile);
+}
+
+.actions :disabled {
+  opacity: 0.55;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+}
+
+.row small {
+  display: block;
+  color: var(--soft);
+  font-size: 12.5px;
+}
+
+.row > button {
+  color: var(--tile);
+  font-weight: 600;
+  min-height: 40px;
+}

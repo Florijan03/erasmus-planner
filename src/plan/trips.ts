@@ -1,4 +1,5 @@
 import type { IsoDate } from "./months";
+import type { Place } from "./places";
 
 // A journey away from the host city, with its own dates and its own Costs.
 export type Trip = {
@@ -10,7 +11,14 @@ export type Trip = {
   participantIds: string[]; // everyone on the Trip, its creator included
   deletedAt?: string | null; // in the Bin since
   deletedBy?: string | null;
+  place?: Place | null; // where it goes, for the map
+  placeSkipped?: boolean; // a Participant chose "no place"
 };
+
+// A Trip whose place hasn't been confirmed or skipped yet: opening it asks.
+export function needsPlace(trip: Trip): boolean {
+  return !trip.place && !trip.placeSkipped;
+}
 
 // Any Participant can edit a Trip; only its creator can delete it.
 export function canEditTrip(trip: Trip, viewerId: string): boolean {

@@ -13,6 +13,7 @@ export function TripForm({
   viewerId,
   lang,
   submitLabel,
+  place,
 }: {
   action: (form: FormData) => Promise<void>;
   stay: ErasmusStay;
@@ -20,16 +21,25 @@ export function TripForm({
   viewerId: string;
   lang: Language;
   submitLabel: string;
+  place?: { name: string; lat: number; lng: number }; // picked on the map for a new Trip
 }) {
   const t = dictionary(lang).trip;
   const fellows = stay.students.filter((s) => s.id !== viewerId);
   return (
     <form action={action} className={styles.form}>
       {trip && <input type="hidden" name="tripId" value={trip.id} />}
+      {place && (
+        <>
+          <input type="hidden" name="placeName" value={place.name} />
+          <input type="hidden" name="placeLat" value={place.lat} />
+          <input type="hidden" name="placeLng" value={place.lng} />
+        </>
+      )}
       <label className={styles.field}>
         <span>{t.name}</span>
-        <input name="name" defaultValue={trip?.name} placeholder={t.namePlaceholder} required autoComplete="off" />
+        <input name="name" defaultValue={trip?.name ?? place?.name} placeholder={t.namePlaceholder} required autoComplete="off" />
       </label>
+      {place && <p className={styles.placeFrom}>{dictionary(lang).place.fromMap(place.name)}</p>}
       <DateRangeField
         min={stay.arrivesOn}
         max={stay.departsOn}

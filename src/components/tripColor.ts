@@ -13,3 +13,9 @@ export function tripColours(trips: { id: string; startsOn: string }[]): Map<stri
     }),
   );
 }
+
+// A Trip's colour as a CSS value, e.g. for its marker on the map.
+export function tripColour(trips: { id: string; startsOn: string }[], id: string): string {
+  const style = tripColours(trips).get(id) as Record<string, string> | undefined;
+  return style?.["--trip"] ?? "var(--tile)";
+}

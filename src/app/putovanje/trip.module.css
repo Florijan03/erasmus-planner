@@ -428,3 +428,21 @@ section.who {
   border-radius: 2px;
   background: var(--orange);
 }
+
+/* Where the Trip goes. */
+.place {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  color: var(--tile);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.placeFrom {
+  margin: -4px 0 0;
+  color: var(--tile);
+  font-size: 13px;
+  font-weight: 600;
+}

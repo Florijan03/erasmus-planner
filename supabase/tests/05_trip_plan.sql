@@ -7,7 +7,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 create temp table tap (n serial, line text);
-insert into tap (line) select plan(8);
+insert into tap (line) select plan(10);
 
 -- Made-up Students: Ana and Marko share a stay; Vanja is invited but not in
 -- it; Admin is the Admin.
@@ -80,6 +80,12 @@ insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000
 delete from public.costs where id = 'd0000000-0000-4000-8000-000000000009';
 insert into tap (line) select is((select cost_id::text from public.trip_plan_items where id = 'f0000000-0000-4000-8000-000000000001'), null,
   'and forgets it when the Cost is deleted for good');
+
+-- Where the Trip goes: anyone on it sets the place, and only as a whole.
+insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000000000002', $$with u as (update public.trips set place_name = 'Lisabon', place_country = 'Portugal', place_lat = 38.72, place_lng = -9.14 where id = 'e0000000-0000-4000-8000-000000000001' returning 1) select count(*)::text from u$$), '1',
+  'someone on the Trip sets where it goes');
+insert into tap (line) select matches(pg_temp.as_student('a0000000-0000-4000-8000-000000000002', $$with u as (update public.trips set place_lat = null where id = 'e0000000-0000-4000-8000-000000000001' returning 1) select count(*)::text from u$$), '^error: ',
+  'a place is never half saved');
 
 insert into tap (line) select * from finish();
 select line from tap order by n;

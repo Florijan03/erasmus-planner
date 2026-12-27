@@ -1,0 +1,68 @@
+"use client";
+
+import Link from "next/link";
+import { useLayoutEffect, useState } from "react";
+import { Sheet, useOpenTrip } from "@/components/CostSheet";
+import { TripMap, type MapPlace, type MapTrip } from "@/components/TripMap";
+import { useI18n } from "@/i18n/I18n";
+import styles from "./tripsMap.module.css";
+
+// The map in Putovanja: every Trip with a place, home in the Erasmus Stay's
+// city. Over the whole screen, a Trip opens its sheet and any other city
+// offers a new Trip there.
+export function TripsMap({
+  trips,
+  unplaced,
+  home,
+}: {
+  trips: MapTrip[];
+  unplaced: { id: string; name: string }[]; // Trips without a place yet
+  home: MapPlace | null;
+}) {
+  const { t } = useI18n();
+  const m = t.map;
+  const openTrip = useOpenTrip();
+  const [place, setPlace] = useState<MapPlace | null>(null);
+  useLayoutEffect(() => () => setPlace(null), []);
+  const newTrip = (p: MapPlace) =>
+    `/putovanje/novo?${new URLSearchParams({ mjesto: p.name, lat: p.lat.toFixed(5), lng: p.lng.toFixed(5) })}`;
+
+  return (
+    <>
+      <div className={styles.map}>
+        <TripMap trips={trips} home={home} hint={m.hint} onTrip={openTrip} onPlace={setPlace} />
+      </div>
+      <p className={styles.note}>{trips.length === 0 ? m.empty : m.placeHint}</p>
+
+      {unplaced.length > 0 && (
+        <section className={styles.unplaced}>
+          <h2>{m.noPlace}</h2>
+          <ul>
+            {unplaced.map((trip) => (
+              <li key={trip.id}>
+                <span>{trip.name}</span>
+                <Link href={`/putovanje/${trip.id}`}>{m.addPlace} ›</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {place && (
+        <Sheet label={place.name} onClose={() => setPlace(null)}>
+          <h2 className={styles.placeName}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+              <path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z" />
+              <circle cx="12" cy="10" r="2.2" />
+            </svg>
+            {place.name}
+          </h2>
+          <p className={styles.note}>{m.newTripHere(place.name)}</p>
+          <Link href={newTrip(place)} className={styles.addTrip} onClick={() => setPlace(null)}>
+            {m.addTrip}
+          </Link>
+        </Sheet>
+      )}
+    </>
+  );
+}

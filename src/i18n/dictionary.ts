@@ -162,6 +162,36 @@ const hr = {
     },
   },
 
+  map: {
+    tab: "Karta",
+    close: "Zatvori kartu",
+    hint: "Dodirni kartu za cijeli zaslon",
+    noPlace: "Bez mjesta na karti",
+    addPlace: "Dodaj mjesto",
+    empty: "Nijedno putovanje još nema mjesto na karti.",
+    placeHint: "Dodirni grad na karti za novo putovanje",
+    addTrip: "Dodaj putovanje",
+    newTripHere: (name: string) => `Novo putovanje: ${name}`,
+  },
+
+  place: {
+    label: "Mjesto",
+    ask: (label: string) => `Je li to ${label}?`,
+    askHint: (name: string) => `Prema nazivu „${name}”. Mjesto se sprema za kartu putovanja.`,
+    yes: "Da, to je to",
+    no: "Ne, upiši mjesto",
+    none: "Bez lokacije",
+    where: "Gdje je putovanje?",
+    search: "Upiši grad",
+    searching: "Tražim…",
+    noResults: "Ništa nije pronađeno. Pokušaj drukčije napisati.",
+    save: "Spremi mjesto",
+    change: "Promijeni",
+    unknown: "nije odabrano",
+    fromMap: (name: string) => `S karte: ${name}`,
+    failed: "Spremanje mjesta nije uspjelo. Pokušaj ponovno.",
+  },
+
   plan: {
     tabs: "Troškovi ili plan",
     tabCosts: "Troškovi",
@@ -709,6 +739,36 @@ const en: Dictionary = {
       "only-creator": "Only the person who added the cost can delete it.",
       delete: "Couldn't delete. Please try again.",
     },
+  },
+
+  map: {
+    tab: "Map",
+    close: "Close the map",
+    hint: "Tap the map to open it full screen",
+    noPlace: "Not on the map",
+    addPlace: "Add a place",
+    empty: "No trip has a place on the map yet.",
+    placeHint: "Tap a city on the map for a new trip",
+    addTrip: "Add a trip",
+    newTripHere: (name: string) => `A new trip to ${name}`,
+  },
+
+  place: {
+    label: "Place",
+    ask: (label: string) => `Is that ${label}?`,
+    askHint: (name: string) => `From the name “${name}”. The place is kept for the trips map.`,
+    yes: "Yes, that's it",
+    no: "No, type the place",
+    none: "No place",
+    where: "Where is the trip?",
+    search: "Type a city",
+    searching: "Searching…",
+    noResults: "Nothing found. Try spelling it differently.",
+    save: "Save the place",
+    change: "Change",
+    unknown: "not chosen",
+    fromMap: (name: string) => `From the map: ${name}`,
+    failed: "Saving the place didn't work. Try again.",
   },
 
   plan: {

@@ -78,6 +78,12 @@ export function CostButton({ costId, className, children }: { costId: string; cl
   );
 }
 
+// Opens a Trip's sheet, e.g. from its marker on the map.
+export function useOpenTrip() {
+  const open = useContext(Open);
+  return (tripId: string) => open({ kind: "trip", id: tripId });
+}
+
 // A row that opens its Trip in the sheet.
 export function TripButton({
   tripId,

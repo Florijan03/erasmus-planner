@@ -11,10 +11,15 @@ type TripRow = {
   trip_participants: { student_id: string }[];
   deleted_at: string | null;
   deleted_by: string | null;
+  place_name: string | null;
+  place_country: string | null;
+  place_lat: number | null;
+  place_lng: number | null;
+  place_skipped: boolean;
 };
 
 const TRIP_COLUMNS =
-  "id, created_by, name, starts_on, ends_on, deleted_at, deleted_by, trip_participants(student_id)";
+  "id, created_by, name, starts_on, ends_on, deleted_at, deleted_by, place_name, place_country, place_lat, place_lng, place_skipped, trip_participants(student_id)";
 
 function toTrip(row: TripRow): Trip {
   return {
@@ -26,6 +31,11 @@ function toTrip(row: TripRow): Trip {
     participantIds: row.trip_participants.map((p) => p.student_id),
     deletedAt: row.deleted_at,
     deletedBy: row.deleted_by,
+    place:
+      row.place_name && row.place_lat !== null && row.place_lng !== null
+        ? { name: row.place_name, country: row.place_country, lat: row.place_lat, lng: row.place_lng }
+        : null,
+    placeSkipped: row.place_skipped,
   };
 }
 

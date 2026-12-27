@@ -6,7 +6,8 @@ import { getMyStay } from "@/lib/stays";
 import { getTrip } from "@/lib/trips";
 import { createClient } from "@/lib/supabase/server";
 import { listCosts } from "@/lib/costs";
-import { checkTripDates, tripCostsToCopy } from "@/plan";
+import { countryAt } from "@/lib/geocode";
+import { checkTripDates, tripCostsToCopy, type Language } from "@/plan";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -30,10 +31,22 @@ async function tripFields(form: FormData, page: string) {
   return { stay, fields: { name, starts_on, ends_on } };
 }
 
+// A place picked on the map for a new Trip (?mjesto=…), carried by the form;
+// its country is looked up when missing.
+async function pickedPlace(form: FormData, lang: Language) {
+  const name = text(form, "placeName");
+  const lat = Number(text(form, "placeLat"));
+  const lng = Number(text(form, "placeLng"));
+  if (!name || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return {};
+  const country = text(form, "placeCountry") || (await countryAt(lat, lng, lang));
+  return { place_name: name.slice(0, 200), place_country: country, place_lat: lat, place_lng: lng };
+}
+
 // Creates a Trip with its creator and the chosen Students of the stay on it.
 export async function createTrip(form: FormData) {
   const { stay, fields } = await tripFields(form, "/putovanje/novo");
   const student = await getCurrentStudent();
+  const place = await pickedPlace(form, student.language);
   const stayStudents = stay.students.map((s) => s.id);
   const participantIds = [student.id, ...form.getAll("participantIds").map(String)].filter(
     (id, i, all) => all.indexOf(id) === i && stayStudents.includes(id),
@@ -42,7 +55,7 @@ export async function createTrip(form: FormData) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("trips")
-    .insert({ ...fields, stay_id: stay.id })
+    .insert({ ...fields, ...place, stay_id: stay.id })
     .select("id")
     .single();
   if (error) redirect("/putovanje/novo?greska=spremanje", RedirectType.replace);
@@ -60,8 +73,19 @@ export async function updateTrip(form: FormData) {
   const id = text(form, "tripId");
   const page = `/putovanje/${id}/uredi`;
   const { fields } = await tripFields(form, page);
+  // A new name may be a new place: the Trip asks where it goes again.
+  const before = await getTrip(id);
+  const renamed = before && before.name !== fields.name;
   const supabase = await createClient();
-  const { data, error } = await supabase.from("trips").update(fields).eq("id", id).select("id");
+  const { data, error } = await supabase
+    .from("trips")
+    .update(
+      renamed
+        ? { ...fields, place_name: null, place_country: null, place_lat: null, place_lng: null, place_skipped: false }
+        : fields,
+    )
+    .eq("id", id)
+    .select("id");
   if (error || data.length === 0) redirect(`${page}?greska=spremanje`, RedirectType.replace);
   redirect(`/putovanje/${id}?gotovo`, RedirectType.replace);
 }

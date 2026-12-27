@@ -17,23 +17,28 @@ import { tripColours } from "@/components/tripColor";
 
 export type CalendarTrip = { id: string; name: string; startsOn: IsoDate; endsOn: IsoDate; myTotal: number };
 
-// The Trips page: the list, or a month calendar with every Trip drawn across
-// its days. The list is rendered on the server and passed in.
+// The Trips page: the list, a month calendar with every Trip drawn across
+// its days, or the map. The list and the map are made on the server and
+// passed in.
 export function TripsView({
   list,
+  map,
+  initialView = "list",
   trips,
   firstMonth,
   lastMonth,
   initialMonth,
 }: {
   list: ReactNode;
+  map: ReactNode;
+  initialView?: "list" | "calendar" | "map";
   trips: CalendarTrip[];
   firstMonth: MonthKey;
   lastMonth: MonthKey;
   initialMonth: MonthKey;
 }) {
   const { t } = useI18n();
-  const [view, setView] = useState<"list" | "calendar">("list");
+  const [view, setView] = useState(initialView);
 
   return (
     <>
@@ -42,6 +47,7 @@ export function TripsView({
           [
             ["list", t.trips.list],
             ["calendar", t.trips.calendar],
+            ["map", t.map.tab],
           ] as const
         ).map(([value, label]) => (
           <button
@@ -57,6 +63,8 @@ export function TripsView({
       </div>
       {view === "list" ? (
         list
+      ) : view === "map" ? (
+        map
       ) : (
         <TripsCalendar trips={trips} firstMonth={firstMonth} lastMonth={lastMonth} initialMonth={initialMonth} />
       )}

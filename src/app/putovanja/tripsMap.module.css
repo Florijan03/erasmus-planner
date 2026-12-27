@@ -1,0 +1,72 @@
+.map {
+  margin-top: 14px;
+}
+
+.note {
+  margin: 8px 4px 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.unplaced h2 {
+  margin: 20px 4px 6px;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.unplaced ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+}
+
+.unplaced li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 0 14px;
+}
+
+.unplaced li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.unplaced a {
+  color: var(--tile);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.placeName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 28px;
+  color: var(--ink);
+}
+
+.placeName svg {
+  color: var(--tile);
+}
+
+.addTrip {
+  display: grid;
+  place-items: center;
+  min-height: 50px;
+  margin-top: 4px;
+  border-radius: 13px;
+  background: var(--tile);
+  color: var(--on-tile);
+  font-weight: 600;
+  text-decoration: none;
+}

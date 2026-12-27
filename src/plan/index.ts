@@ -76,6 +76,7 @@ export {
   checkTripDates,
   type Trip,
   type TripDateProblem,
+  needsPlace,
 } from "./trips";
 export { changeTripParticipants, type ParticipantChange } from "./trip-changes";
 export {
@@ -100,3 +101,4 @@ export {
   type PlanKind,
   type PlanStatus,
 } from "./tripPlan";
+export { placeLabel, placesFromNominatim, type Place } from "./places";

@@ -4,7 +4,8 @@ import { getCurrentStudent } from "@/lib/auth";
 import { listCategories } from "@/lib/categories";
 import { loadMyPlan } from "@/lib/my-plan";
 import { listPlanItems } from "@/lib/tripPlan";
-import { liveTrips } from "@/plan";
+import { cityPlace, searchPlaces } from "@/lib/geocode";
+import { liveTrips, needsPlace } from "@/plan";
 import { TripScreen } from "./screen";
 
 
@@ -27,7 +28,13 @@ async function Trip({ params, searchParams }: PageProps<"/putovanje/[id]">) {
     listPlanItems(id),
   ]);
   if (!mine) redirect("/");
-  if (!liveTrips(mine.plan).some((t) => t.id === id)) notFound();
+  const trip = liveTrips(mine.plan).find((t) => t.id === id);
+  if (!trip) notFound();
+  // Asked where it goes, with what its name finds, until someone answers.
+  const [home, placeSuggestions] = await Promise.all([
+    cityPlace(mine.stay.city),
+    needsPlace(trip) ? searchPlaces(trip.name, student.language) : [],
+  ]);
 
   return (
     <TripScreen
@@ -36,6 +43,8 @@ async function Trip({ params, searchParams }: PageProps<"/putovanje/[id]">) {
       tripCategories={tripCategories}
       tripId={id}
       planItems={planItems}
+      home={home}
+      placeSuggestions={placeSuggestions}
       prikaz={typeof prikaz === "string" ? prikaz : undefined}
       obavijest={typeof obavijest === "string" ? obavijest : undefined}
     />

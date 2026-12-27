@@ -1,0 +1,97 @@
+.wrap {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  isolation: isolate;
+}
+
+/* Over the whole screen, above the tab bar. */
+.full {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  border: 0;
+  border-radius: 0;
+}
+
+.map {
+  width: 100%;
+  height: 100%;
+  background: #dfe7f3;
+}
+
+.close {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 12px;
+  z-index: 1000;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 18px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.2);
+}
+
+/* MapLibre positions a marker's root itself (absolute), so the root sets
+   no position of its own. */
+.marker {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.marker i {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+}
+
+.label {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 50%;
+  translate: 0 -50%;
+  white-space: nowrap;
+  font: 700 12.5px/1.4 var(--font-text);
+  color: var(--ink);
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
+}
+
+.home {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--tile);
+  border: 2.5px solid #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+}
+
+.homeLabel {
+  left: 50%;
+  top: calc(100% + 10px);
+  translate: -50% 0;
+  color: var(--tile);
+}
+
+.hint {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 90%, transparent);
+  color: var(--soft);
+  font-size: 12px;
+  pointer-events: none;
+}

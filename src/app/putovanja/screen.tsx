@@ -12,11 +12,14 @@ import {
   monthName,
   stayMonths,
   tripView,
+  type Place,
   type TripView,
 } from "@/plan";
 import { AddSheet } from "@/components/AddSheet";
 import { tripColours } from "@/components/tripColor";
+import { CostSheetProvider } from "@/components/CostSheet";
 import { TripsView } from "./TripsCalendar";
+import { TripsMap } from "./TripsMap";
 import styles from "./timeline.module.css";
 
 function nights(trip: { startsOn: string; endsOn: string }) {
@@ -25,7 +28,17 @@ function nights(trip: { startsOn: string; endsOn: string }) {
 
 // Every Trip of the stay with my part of it: a timeline from arrival to
 // departure, with the free weekends between Trips, or a calendar.
-export function TripsScreen({ student, mine }: { student: Student; mine: MyPlan }) {
+export function TripsScreen({
+  student,
+  mine,
+  home,
+  initialView,
+}: {
+  student: Student;
+  mine: MyPlan;
+  home: Place | null;
+  initialView?: "list" | "calendar" | "map";
+}) {
   const lang = student.language;
   const t = dictionary(lang);
   const { stay } = mine;
@@ -97,6 +110,7 @@ export function TripsScreen({ student, mine }: { student: Student; mine: MyPlan 
 
   return (
     <I18nProvider lang={lang}>
+      <CostSheetProvider plan={mine.plan} viewerId={student.id} students={mine.stay.students}>
       <Topbar student={student} back={BACK_HOME} />
       <h1 className="title page-title">{t.trips.title}</h1>
       <p className="page-summary">
@@ -105,6 +119,22 @@ export function TripsScreen({ student, mine }: { student: Student; mine: MyPlan 
       </p>
 
       <TripsView
+        initialView={initialView}
+        map={
+          <TripsMap
+            trips={trips
+              .filter(({ trip }) => trip.place)
+              .map(({ trip }) => ({
+                id: trip.id,
+                name: trip.name,
+                lat: trip.place!.lat,
+                lng: trip.place!.lng,
+                colour: String((colours.get(trip.id) as Record<string, string>)["--trip"]),
+              }))}
+            unplaced={trips.filter(({ trip }) => !trip.place).map(({ trip }) => ({ id: trip.id, name: trip.name }))}
+            home={home}
+          />
+        }
         trips={trips.map(({ trip, myTotal }) => ({ ...trip, myTotal }))}
         firstMonth={firstMonth}
         lastMonth={lastMonth}
@@ -113,6 +143,7 @@ export function TripsScreen({ student, mine }: { student: Student; mine: MyPlan 
       />
 
       <AddSheet trips={trips.map(({ trip }) => ({ id: trip.id, name: trip.name }))} />
+      </CostSheetProvider>
     </I18nProvider>
   );
 }

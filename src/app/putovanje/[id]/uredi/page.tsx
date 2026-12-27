@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getCurrentStudent } from "@/lib/auth";
+import { cityPlace } from "@/lib/geocode";
 import { loadMyPlan } from "@/lib/my-plan";
 import { liveTrips } from "@/plan";
 import { TripEditScreen } from "./screen";
@@ -27,6 +28,7 @@ async function TripEdit({ params, searchParams }: PageProps<"/putovanje/[id]/ure
       student={student}
       mine={mine}
       tripId={id}
+      home={await cityPlace(mine.stay.city)}
       greska={typeof greska === "string" ? greska : undefined}
       obavijest={typeof obavijest === "string" ? obavijest : undefined}
     />

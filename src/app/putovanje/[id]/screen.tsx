@@ -11,11 +11,17 @@ import {
   tripView,
   type CostLine,
   type PlanItem,
+  liveTrips,
+  needsPlace,
+  placeLabel,
+  type Place,
 } from "@/plan";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
 import styles from "../trip.module.css";
 import { TripTabs } from "./TripTabs";
+import { AskForPlace } from "../PlaceQuestion";
+import { tripColour } from "@/components/tripColor";
 
 // One Trip: who goes, my part and the whole Trip, its Costs. Editing it is
 // behind "Uredi" top right (see uredi/).
@@ -25,6 +31,8 @@ export function TripScreen({
   tripCategories,
   tripId,
   planItems,
+  home,
+  placeSuggestions,
   prikaz,
   obavijest,
 }: {
@@ -33,6 +41,8 @@ export function TripScreen({
   tripCategories: CategoryWithOwner[];
   tripId: string;
   planItems: PlanItem[];
+  home: Place | null;
+  placeSuggestions: Place[];
   prikaz?: string;
   obavijest?: string;
 }) {
@@ -89,6 +99,24 @@ export function TripScreen({
           : `${formatDate(trip.startsOn, lang)} – ${formatDate(trip.endsOn, lang)}`}
         {!inStay && <span className="outside-tag"> · {t.trip.outsideStay}</span>}
       </p>
+      {trip.place && (
+        <p className={styles.place}>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+            <path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z" />
+            <circle cx="12" cy="10" r="2.2" />
+          </svg>
+          {placeLabel(trip.place)}
+        </p>
+      )}
+      {needsPlace(trip) && (
+        <AskForPlace
+          tripId={trip.id}
+          tripName={trip.name}
+          suggestions={placeSuggestions}
+          home={home}
+          colour={tripColour(liveTrips(mine.plan), trip.id)}
+        />
+      )}
 
       <div className={styles.split}>
         <div className={styles.two}>

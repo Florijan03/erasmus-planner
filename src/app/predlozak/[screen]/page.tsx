@@ -25,13 +25,14 @@ import { categoryUsage, costDetails, planKindCategory, stayMonths } from "@/plan
 import { builtInCategoryName } from "@/i18n/builtInCategories";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
-import { fixturesIn, sevillaPlan } from "../fixtures";
+import { fixturesIn, sevillaPlan, valencia } from "../fixtures";
 
 const SCREENS = [
   "pregled",
   "prazno",
   "troskovi",
   "putovanja",
+  "karta-putovanja",
   "putovanje",
   "putovanje-solo",
   "uredi-putovanje",
@@ -46,6 +47,7 @@ const SCREENS = [
   "postavke",
   "vise",
   "novo-putovanje",
+  "putovanje-s-karte",
   "izvoz",
   "kopija-troska",
   "excel",
@@ -91,9 +93,11 @@ function render(
     case "troskovi":
       return <CostsScreen student={me} mine={myPlan} />;
     case "putovanja":
-      return <TripsScreen student={me} mine={myPlan} />;
+      return <TripsScreen student={me} mine={myPlan} home={valencia} />;
+    case "karta-putovanja":
+      return <TripsScreen student={me} mine={myPlan} home={valencia} initialView="map" />;
     case "putovanje":
-      return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="sevilla" planItems={sevillaPlan} />;
+      return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="sevilla" planItems={sevillaPlan} home={valencia} placeSuggestions={[]} />;
     case "trosak-iz-plana": {
       const item = sevillaPlan.find((i) => i.id === "p4")!;
       const food = tripCategories.find((c) => c.name === builtInCategoryName(planKindCategory(item.kind)!, me.language));
@@ -109,9 +113,9 @@ function render(
       );
     }
     case "plan-putovanja":
-      return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="sevilla" planItems={sevillaPlan} prikaz="plan" />;
+      return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="sevilla" planItems={sevillaPlan} prikaz="plan" home={valencia} placeSuggestions={[]} />;
     case "uredi-putovanje":
-      return <TripEditScreen student={me} mine={myPlan} tripId="sevilla" />;
+      return <TripEditScreen student={me} mine={myPlan} tripId="sevilla" home={valencia} />;
     case "trosak": {
       const details = costDetails(myPlan.plan, me.id, "c1")!;
       return (
@@ -130,7 +134,11 @@ function render(
       );
     }
     case "putovanje-solo":
-      return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="madrid" planItems={[]} />;
+      return <TripScreen student={me} mine={withoutPlace(myPlan, "madrid")} tripCategories={tripCategories} tripId="madrid"
+          planItems={[]}
+          home={valencia}
+          placeSuggestions={[{ name: "Madrid", country: "Španjolska", lat: 40.4168, lng: -3.7038 }]}
+        />;
     case "novi-trosak":
       return (
         <>
@@ -183,12 +191,20 @@ function render(
         </>
       );
     case "novo-putovanje":
+    case "putovanje-s-karte":
       return (
         <>
           <Topbar student={me} back={BACK_TRIPS} />
           <h1 className="title page-title">{t.trip.newTitle}</h1>
           <Fresh>
-            <TripForm action={createTrip} stay={myPlan.stay} viewerId={me.id} lang={me.language} submitLabel={t.trip.create} />
+            <TripForm
+              action={createTrip}
+              stay={myPlan.stay}
+              viewerId={me.id}
+              lang={me.language}
+              submitLabel={t.trip.create}
+              place={screen === "putovanje-s-karte" ? { name: "Granada", lat: 37.1773, lng: -3.5986 } : undefined}
+            />
           </Fresh>
         </>
       );
@@ -203,4 +219,9 @@ function render(
         </ul>
       );
   }
+}
+
+// The preview plan with one Trip that has no place yet, so it asks.
+function withoutPlace<T extends { plan: { trips?: { id: string; place?: unknown }[] } }>(mine: T, tripId: string): T {
+  return { ...mine, plan: { ...mine.plan, trips: mine.plan.trips?.map((trip) => (trip.id === tripId ? { ...trip, place: null } : trip)) } };
 }
