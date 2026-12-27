@@ -1,5 +1,8 @@
 // PREVIEW ONLY: the app's screens with made-up data, for checking the design
 // without signing in. Exists only in development (`npm run dev`).
+import { TripInk } from "@/components/TripInk";
+import { tripColour } from "@/components/tripColor";
+import { liveTrips } from "@/plan";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -191,11 +194,11 @@ function render(
       );
     case "trosak-putovanja":
       return (
-        <>
-          <Topbar student={me} back={{ href: "/putovanje/sevilla", label: sevilla.name }} />
+        <TripInk colour={tripColour(liveTrips(myPlan.plan), sevilla.id)}>
+          <Topbar student={me} back={{ href: "/putovanje/sevilla", label: sevilla.name }} strip={tripColour(liveTrips(myPlan.plan), sevilla.id)} />
           <h1 className="title page-title">{t.costForm.tripTitle(sevilla.name)}</h1>
           <CostForm stay={stayForForm} categories={tripCategories} students={myPlan.stay.students} viewerId={me.id} trip={sevilla} />
-        </>
+        </TripInk>
       );
     case "kategorije":
       return <CategoriesScreen

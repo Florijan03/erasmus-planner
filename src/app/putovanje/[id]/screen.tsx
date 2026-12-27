@@ -1,4 +1,5 @@
 import { CostButton, CostSheetProvider } from "@/components/CostSheet";
+import { TripInk } from "@/components/TripInk";
 import { BACK_TRIPS, Topbar } from "@/components/Topbar";
 import type { Student } from "@/lib/auth";
 import type { CategoryWithOwner } from "@/lib/categories";
@@ -76,14 +77,16 @@ export function TripScreen({
   };
 
 
+  const colour = tripColour(liveTrips(mine.plan), trip.id);
   return (
     <I18nProvider lang={lang}>
+      <TripInk colour={colour}>
       <CostSheetProvider plan={mine.plan} viewerId={student.id} students={mine.stay.students} categories={tripCategories}>
       <Topbar
         student={student}
         back={BACK_TRIPS}
         action={{ href: `/putovanje/${trip.id}/uredi`, label: t.costView.edit }}
-        strip={tripColour(liveTrips(mine.plan), trip.id)}
+        strip={colour}
       />
 
       {/* The Trip, who goes, and my part against the whole Trip. */}
@@ -220,6 +223,7 @@ export function TripScreen({
         }
       />
     </CostSheetProvider>
+      </TripInk>
     </I18nProvider>
   );
 }

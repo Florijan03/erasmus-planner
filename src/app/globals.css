@@ -646,3 +646,22 @@ input[type="search"] {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* A Trip's screens in its colour (see TripInk), the tab bar too; lighter
+   on dark, so it still reads. */
+.trip-ink {
+  --tile: var(--trip);
+  --tile-b: var(--trip);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .trip-ink {
+    --tile: color-mix(in srgb, var(--trip) 62%, #fff);
+    --tile-b: color-mix(in srgb, var(--trip) 62%, #fff);
+  }
+}
+
+:root[data-theme="dark"] .trip-ink {
+  --tile: color-mix(in srgb, var(--trip) 62%, #fff);
+  --tile-b: color-mix(in srgb, var(--trip) 62%, #fff);
+}

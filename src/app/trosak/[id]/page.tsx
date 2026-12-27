@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { TripInk } from "@/components/TripInk";
 import { Suspense } from "react";
 import { BACK_COSTS, BACK_HOME, Topbar } from "@/components/Topbar";
 import { dictionary } from "@/i18n/dictionary";
@@ -34,13 +35,15 @@ async function Cost({ params, searchParams }: PageProps<"/trosak/[id]">) {
   const t = dictionary(student.language);
   const query = fromOverview ? "?od=pregled" : "";
 
+  const colour = trip ? tripColour(liveTrips(mine.plan), trip.id) : undefined;
   return (
     <I18nProvider lang={student.language}>
+      <TripInk colour={colour}>
       <Topbar
         student={student}
         back={trip ? { href: `/putovanje/${trip.id}`, label: trip.name } : fromOverview ? BACK_HOME : BACK_COSTS}
         action={details.canEdit ? { href: `/trosak/${cost.id}/uredi${query}`, label: t.costView.edit } : undefined}
-        strip={trip ? tripColour(liveTrips(mine.plan), trip.id) : undefined}
+        strip={colour}
       />
       <h1 className="title page-title">{cost.name}</h1>
       <CostScreen
@@ -51,6 +54,7 @@ async function Cost({ params, searchParams }: PageProps<"/trosak/[id]">) {
         stayMonths={stayMonths(mine.stay.arrivesOn, mine.stay.departsOn)}
         back={trip ? `/putovanje/${trip.id}` : fromOverview ? "/" : "/troskovi"}
       />
+      </TripInk>
     </I18nProvider>
   );
 }

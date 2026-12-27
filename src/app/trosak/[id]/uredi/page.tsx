@@ -1,4 +1,5 @@
 import { Fresh } from "@/components/Fresh";
+import { TripInk } from "@/components/TripInk";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Topbar } from "@/components/Topbar";
@@ -41,15 +42,17 @@ async function EditCost({ params, searchParams }: PageProps<"/trosak/[id]/uredi"
   if (!canEditCost(cost, student.id, trip ? [trip] : [])) notFound();
   const t = dictionary(student.language);
 
+  const colour = trip ? tripColour(trips.filter((x) => !x.deletedAt), trip.id) : undefined;
   return (
     <I18nProvider lang={student.language}>
+      <TripInk colour={colour}>
       <Topbar
         student={student}
         back={{
           href: `/trosak/${cost.id}${fromOverview ? "?od=pregled" : ""}`,
           label: cost.name || categories.find((c) => c.id === cost.categoryId)?.name || t.costForm.editTitle,
         }}
-        strip={trip ? tripColour(trips.filter((x) => !x.deletedAt), trip.id) : undefined}
+        strip={colour}
       />
       <h1 className="title page-title">{t.costForm.editTitle}</h1>
       <Fresh>
@@ -63,6 +66,7 @@ async function EditCost({ params, searchParams }: PageProps<"/trosak/[id]/uredi"
           trip={trip ?? undefined}
         />
       </Fresh>
+      </TripInk>
     </I18nProvider>
   );
 }

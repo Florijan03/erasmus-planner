@@ -1,4 +1,5 @@
 import { Fresh } from "@/components/Fresh";
+import { TripInk } from "@/components/TripInk";
 import { Topbar } from "@/components/Topbar";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
@@ -40,12 +41,14 @@ export function TripEditScreen({
     return mine.stay.students.find((s) => s.id === id)?.name ?? t.otherStudent;
   };
 
+  const colour = tripColour(liveTrips(mine.plan), trip.id);
   return (
     <I18nProvider lang={lang}>
+      <TripInk colour={colour}>
       <Topbar
         student={student}
         back={{ href: `/putovanje/${trip.id}`, label: trip.name }}
-        strip={tripColour(liveTrips(mine.plan), trip.id)}
+        strip={colour}
       />
       <h1 className="title page-title">{t.trip.edit}</h1>
 
@@ -155,6 +158,7 @@ export function TripEditScreen({
 
 
 
+      </TripInk>
     </I18nProvider>
   );
 }

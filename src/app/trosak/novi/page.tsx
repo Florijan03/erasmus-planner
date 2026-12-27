@@ -1,4 +1,5 @@
 import { Fresh } from "@/components/Fresh";
+import { TripInk } from "@/components/TripInk";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { BACK_COSTS, Topbar } from "@/components/Topbar";
@@ -51,12 +52,14 @@ async function NewCost({ searchParams }: Pick<PageProps<"/trosak/novi">, "search
   const categoryId = kindCategory
     ? categories.find((c) => c.kind === "built-in" && c.name === builtInCategoryName(kindCategory, student.language))?.id
     : undefined;
+  const colour = trip ? tripColour(trips, trip.id) : undefined;
   return (
     <I18nProvider lang={student.language}>
+      <TripInk colour={colour}>
       <Topbar
         student={student}
         back={trip ? { href: `/putovanje/${trip.id}`, label: trip.name } : BACK_COSTS}
-        strip={trip ? tripColour(trips, trip.id) : undefined}
+        strip={colour}
       />
       <h1 className="title page-title">{copyOf ? f.copyTitle : trip ? f.tripTitle(trip.name) : f.newTitle}</h1>
       <Fresh>
@@ -74,6 +77,7 @@ async function NewCost({ searchParams }: Pick<PageProps<"/trosak/novi">, "search
           }
         />
       </Fresh>
+      </TripInk>
     </I18nProvider>
   );
 }
