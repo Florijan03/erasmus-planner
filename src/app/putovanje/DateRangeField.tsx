@@ -6,7 +6,9 @@ import {
   calendarMonth,
   formatDate,
   monthName,
+  overlappingTrips,
   pickRange,
+  tripsOnDay,
   type DateRange,
   type IsoDate,
 } from "@/plan";
@@ -20,17 +22,22 @@ function nights(range: DateRange) {
 
 // A Trip's departure and return, picked like on a booking site: one button
 // opens a calendar, the first tap is the departure, the second the return.
-// Only days within the Erasmus Stay can be picked.
+// Only days within the Erasmus Stay can be picked. The other Trips show on
+// the calendar in their colours, and picked dates that overlap one say so.
+export type OtherTrip = { id: string; name: string; startsOn: IsoDate; endsOn: IsoDate; colour: string };
+
 export function DateRangeField({
   min,
   max,
   defaultStart,
   defaultEnd,
+  otherTrips = [],
 }: {
   min: IsoDate;
   max: IsoDate;
   defaultStart?: IsoDate;
   defaultEnd?: IsoDate;
+  otherTrips?: OtherTrip[];
 }) {
   const { lang, t } = useI18n();
   const d = t.dates;
@@ -41,6 +48,9 @@ export function DateRangeField({
   const [month, setMonth] = useState((defaultStart ?? min).slice(0, 7));
   const weeks = calendarMonth(month, []);
   const complete = !!range?.end;
+  const span = (trip: OtherTrip) => `${trip.name} (${formatDate(trip.startsOn, lang)} – ${formatDate(trip.endsOn, lang)})`;
+  const overlaps = complete ? overlappingTrips({ start: range!.start, end: range!.end! }, otherTrips) : [];
+  const monthTrips = otherTrips.filter((trip) => trip.startsOn.slice(0, 7) <= month && month <= trip.endsOn.slice(0, 7));
 
   const label = !range
     ? d.choose
@@ -68,6 +78,11 @@ export function DateRangeField({
       {/* What the form sends; the server checks the dates again. */}
       <input type="hidden" name="startsOn" value={complete ? range!.start : ""} />
       <input type="hidden" name="endsOn" value={complete ? range!.end! : ""} />
+      {overlaps.length > 0 && (
+        <p className={styles.overlap} role="status">
+          {d.overlaps(overlaps.map(span).join(", "))}
+        </p>
+      )}
 
       {open && (
         <div className={styles.panel}>
@@ -106,18 +121,25 @@ export function DateRangeField({
                 const isStart = range?.start === day.date;
                 const isEnd = range?.end === day.date;
                 const between = !!range?.end && day.date > range.start && day.date < range.end;
+                const taken = tripsOnDay(otherTrips, day.date);
                 return (
                   <button
                     key={day.date}
                     type="button"
                     disabled={disabled}
                     aria-pressed={isStart || isEnd}
-                    aria-label={formatDate(day.date, lang)}
+                    aria-label={
+                      taken.length
+                        ? d.dayWithTrips(formatDate(day.date, lang), taken.map((trip) => trip.name).join(", "))
+                        : formatDate(day.date, lang)
+                    }
+                    style={taken.length ? ({ "--c": taken[0].colour } as React.CSSProperties) : undefined}
                     className={[
                       styles.day,
                       between ? styles.between : "",
                       isStart ? styles.start : "",
                       isEnd ? styles.end : "",
+                      taken.length ? styles.taken : "",
                     ].join(" ")}
                     onClick={() => setRange(pickRange(range, day.date))}
                   >
@@ -127,6 +149,17 @@ export function DateRangeField({
               }),
             )}
           </div>
+          {monthTrips.length > 0 && (
+            <div className={styles.legend}>
+              <small>{d.otherTrips}</small>
+              {monthTrips.map((trip) => (
+                <span key={trip.id}>
+                  <i style={{ background: trip.colour }} aria-hidden />
+                  {span(trip)}
+                </span>
+              ))}
+            </div>
+          )}
           <div className={styles.footer}>
             <span>
               {!range ? d.tapStart : complete ? d.nights(nights(range)) + d.again : d.tapEnd}

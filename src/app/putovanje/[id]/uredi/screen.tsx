@@ -5,7 +5,7 @@ import { I18nProvider } from "@/i18n/I18n";
 import type { Student } from "@/lib/auth";
 import type { MyPlan } from "@/lib/my-plan";
 import { canDeleteTrip, liveTrips, placeLabel, type Place } from "@/plan";
-import { tripColour } from "@/components/tripColor";
+import { otherTrips, tripColour } from "@/components/tripColor";
 import { PlaceRow } from "../../PlaceQuestion";
 import { changeParticipants, copyTrip, deleteTrip, updateTrip } from "../../actions";
 import { TripForm } from "../../TripForm";
@@ -58,7 +58,15 @@ export function TripEditScreen({
       )}
 
       <Fresh>
-        <TripForm action={updateTrip} stay={mine.stay} trip={trip} viewerId={student.id} lang={lang} submitLabel={t.save} />
+        <TripForm
+          action={updateTrip}
+          stay={mine.stay}
+          trip={trip}
+          viewerId={student.id}
+          lang={lang}
+          submitLabel={t.save}
+          otherTrips={otherTrips(mine.plan.trips ?? [], trip.id)}
+        />
       </Fresh>
 
       <PlaceRow

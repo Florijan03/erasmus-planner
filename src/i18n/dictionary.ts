@@ -379,6 +379,9 @@ const hr = {
     tapEnd: "Sad dodirni dan povratka",
     again: " · dodirni za novi odabir",
     done: "Gotovo",
+    otherTrips: "Ostala putovanja ovaj mjesec",
+    overlaps: (trips: string) => `Preklapa se s: ${trips}`,
+    dayWithTrips: (date: string, trips: string) => `${date}, putovanje ${trips}`,
   },
 
   categories: {
@@ -958,6 +961,9 @@ const en: Dictionary = {
     tapEnd: "Now tap the return day",
     again: " · tap to choose again",
     done: "Done",
+    otherTrips: "Other trips this month",
+    overlaps: (trips: string) => `Overlaps with: ${trips}`,
+    dayWithTrips: (date: string, trips: string) => `${date}, trip ${trips}`,
   },
 
   categories: {

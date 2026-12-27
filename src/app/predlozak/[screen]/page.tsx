@@ -9,6 +9,7 @@ import { CategoriesScreen } from "@/app/kategorije/screen";
 import { ExportScreen } from "@/app/izvoz/screen";
 import { SettingsScreen } from "@/app/postavke/screen";
 import { Fresh } from "@/components/Fresh";
+import { otherTrips } from "@/components/tripColor";
 import { TripEditScreen } from "@/app/putovanje/[id]/uredi/screen";
 import { CostScreen } from "@/app/trosak/[id]/CostScreen";
 import { MoreScreen } from "@/app/vise/screen";
@@ -204,6 +205,7 @@ function render(
               lang={me.language}
               submitLabel={t.trip.create}
               place={screen === "putovanje-s-karte" ? { name: "Granada", lat: 37.1773, lng: -3.5986 } : undefined}
+              otherTrips={otherTrips(myPlan.plan.trips ?? [])}
             />
           </Fresh>
         </>

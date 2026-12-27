@@ -107,3 +107,16 @@ export function freeWeekends(
   }
   return free;
 }
+
+type Dated = { startsOn: IsoDate; endsOn: IsoDate };
+
+// The Trips that take in a day, their first and last day included.
+export function tripsOnDay<T extends Dated>(trips: T[], date: IsoDate): T[] {
+  return trips.filter((trip) => trip.startsOn <= date && date <= trip.endsOn);
+}
+
+// The Trips a range of dates overlaps: those it shares a night with. Coming
+// back the day the next Trip leaves is no overlap.
+export function overlappingTrips<T extends Dated>(range: { start: IsoDate; end: IsoDate }, trips: T[]): T[] {
+  return trips.filter((trip) => range.start < trip.endsOn && trip.startsOn < range.end);
+}

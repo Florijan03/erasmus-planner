@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { BACK_TRIPS, Topbar } from "@/components/Topbar";
 import { getCurrentStudent } from "@/lib/auth";
 import { getMyStay } from "@/lib/stays";
+import { listTrips } from "@/lib/trips";
+import { otherTrips } from "@/components/tripColor";
 import { createTrip } from "../actions";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
@@ -30,6 +32,7 @@ async function NewTrip({ searchParams }: Pick<PageProps<"/putovanje/novo">, "sea
       ? { name: mjesto.trim().slice(0, 200), lat: Number(lat), lng: Number(lng) }
       : undefined;
   if (!stay) redirect("/");
+  const trips = await listTrips(stay.id);
   const t = dictionary(student.language);
   const error = typeof greska === "string" ? t.trip.errors[greska] : undefined;
 
@@ -50,6 +53,7 @@ async function NewTrip({ searchParams }: Pick<PageProps<"/putovanje/novo">, "sea
           lang={student.language}
           submitLabel={t.trip.create}
           place={place}
+          otherTrips={otherTrips(trips)}
         />
       </Fresh>
     </I18nProvider>

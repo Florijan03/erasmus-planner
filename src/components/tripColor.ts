@@ -19,3 +19,15 @@ export function tripColour(trips: { id: string; startsOn: string }[], id: string
   const style = tripColours(trips).get(id) as Record<string, string> | undefined;
   return style?.["--trip"] ?? "var(--tile)";
 }
+
+// The other Trips with their colours, for the calendar when picking a
+// Trip's dates (without the Trip being edited).
+export function otherTrips(
+  trips: { id: string; name: string; startsOn: string; endsOn: string; deletedAt?: string | null }[],
+  exceptId?: string,
+) {
+  const live = trips.filter((trip) => !trip.deletedAt);
+  return live
+    .filter((trip) => trip.id !== exceptId)
+    .map((trip) => ({ id: trip.id, name: trip.name, startsOn: trip.startsOn, endsOn: trip.endsOn, colour: tripColour(live, trip.id) }));
+}

@@ -1,7 +1,7 @@
 import { dictionary } from "@/i18n/dictionary";
 import type { ErasmusStay } from "@/lib/stays";
 import type { Language, Trip } from "@/plan";
-import { DateRangeField } from "./DateRangeField";
+import { DateRangeField, type OtherTrip } from "./DateRangeField";
 import styles from "./trip.module.css";
 
 // Name and dates of a Trip; the dates are limited to the Erasmus Stay. A new
@@ -14,6 +14,7 @@ export function TripForm({
   lang,
   submitLabel,
   place,
+  otherTrips,
 }: {
   action: (form: FormData) => Promise<void>;
   stay: ErasmusStay;
@@ -22,6 +23,7 @@ export function TripForm({
   lang: Language;
   submitLabel: string;
   place?: { name: string; lat: number; lng: number }; // picked on the map for a new Trip
+  otherTrips?: OtherTrip[]; // shown on the calendar, to see the dates don't overlap
 }) {
   const t = dictionary(lang).trip;
   const fellows = stay.students.filter((s) => s.id !== viewerId);
@@ -45,6 +47,7 @@ export function TripForm({
         max={stay.departsOn}
         defaultStart={trip?.startsOn}
         defaultEnd={trip?.endsOn}
+        otherTrips={otherTrips}
       />
       {!trip && fellows.length > 0 && (
         <fieldset className={styles.who}>

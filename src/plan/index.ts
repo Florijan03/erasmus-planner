@@ -88,6 +88,8 @@ export {
   type CalendarWeek,
   type DateRange,
   type TripBar,
+  overlappingTrips,
+  tripsOnDay,
 } from "./calendar";
 export {
   linkHost,
