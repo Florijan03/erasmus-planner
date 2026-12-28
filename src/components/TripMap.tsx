@@ -2,6 +2,7 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapLibreMap, StyleSpecification } from "maplibre-gl";
+import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/I18n";
 import styles from "./TripMap.module.css";
@@ -79,6 +80,13 @@ export function TripMap({
   }, [full]);
   // Not found still over the whole screen when coming back to Putovanja.
   useLayoutEffect(() => () => setFull(false), []);
+  // Nor over a Trip or a new Trip opened from it, beside it on a computer.
+  const pathname = usePathname();
+  const [shownAt, setShownAt] = useState(pathname);
+  if (shownAt !== pathname) {
+    setShownAt(pathname);
+    setFull(false);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -106,8 +114,11 @@ export function TripMap({
         el.innerHTML = `<i></i><b class="${styles.label}">${trip.name.replace(/</g, "&lt;")}</b>`; // a tile in the Trip's colour
         el.addEventListener("click", (e) => {
           e.stopPropagation();
-          if (onTrip) onTrip(trip.id);
-          else if (expandable) setFull(true);
+          if (onTrip) {
+            // The map steps aside for the Trip opened from it.
+            setFull(false);
+            onTrip(trip.id);
+          } else if (expandable) setFull(true);
         });
         new maplibregl.Marker({ element: el }).setLngLat([trip.lng, trip.lat]).addTo(m);
       }

@@ -30,7 +30,15 @@ export function TripsMap({
   return (
     <>
       <div className={styles.map}>
-        <TripMap trips={trips} home={home} hint={m.hint} onTrip={openTrip} onPlace={setPlace} />
+        {/* Built again when a Trip or its place changes, so a new one shows at once. */}
+        <TripMap
+          key={JSON.stringify([trips, home])}
+          trips={trips}
+          home={home}
+          hint={m.hint}
+          onTrip={openTrip}
+          onPlace={setPlace}
+        />
       </div>
       <p className={styles.note}>{trips.length === 0 ? m.empty : m.placeHint}</p>
 
