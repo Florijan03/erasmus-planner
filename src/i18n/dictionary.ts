@@ -99,6 +99,8 @@ const hr = {
     sheetTick: "Dodirni kad uplatiš svoj dio.",
     sheetUntick: "Dodirni ponovno da poništiš.",
     sheetOthers: "Ostali mjeseci imaju svoju kvačicu.",
+    legendPaid: "plaćeno",
+    legendNeeded: "potrebno",
   },
 
   offline: "Bez interneta: vidiš zadnje učitano stanje. Promjene se ne mogu spremiti dok se ne spojiš.",
@@ -734,6 +736,8 @@ const en: Dictionary = {
     sheetTick: "Tap once you have paid your part.",
     sheetUntick: "Tap again to undo.",
     sheetOthers: "Every other month has its own tick.",
+    legendPaid: "paid",
+    legendNeeded: "needed",
   },
 
   offline: "No internet: you're seeing the last loaded version. Changes can't be saved until you're back online.",

@@ -21,15 +21,15 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.month svg {
+.month .fruit {
   transition: transform 0.18s ease-out;
 }
 
-.on svg {
+.on .fruit {
   transform: translateY(-8px);
 }
 
-.month:active svg {
+.month:active .fruit {
   scale: 0.94;
 }
 
@@ -86,12 +86,29 @@
   color: var(--card);
 }
 
-.on .badge {
-  transform: translateY(-8px);
+/* The ring: a groove, and the paid part in green from the top. */
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 6px; /* centred on the orange, 34px down its box */
+  translate: -50% 0;
+  overflow: visible;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  rotate: -90deg;
+}
+
+.ring circle:first-child {
+  stroke: var(--track);
+}
+
+.ring circle + circle {
+  stroke: var(--paid);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .month svg {
+  .month .fruit {
     transition: none;
   }
 }

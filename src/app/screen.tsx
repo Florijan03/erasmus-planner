@@ -77,7 +77,20 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
         </section>
 
         <section className="overview-months">
-          <h2 className="section-title">{t.overview.monthsTitle}</h2>
+          {/* The months' legend: the ring is what is paid, the red figure what is still needed. */}
+          <div className="months-head">
+            <h2 className="section-title">{t.overview.monthsTitle}</h2>
+            <p className="months-legend">
+              <span>
+                <i className="legend-paid" aria-hidden />
+                {t.paid.legendPaid}
+              </span>
+              <span>
+                <i className="legend-needed" aria-hidden />
+                {t.paid.legendNeeded}
+              </span>
+            </p>
+          </div>
 
           <CostSheetProvider plan={mine.plan} viewerId={student.id} students={mine.stay.students} query="?od=pregled">
             <MonthExplorer

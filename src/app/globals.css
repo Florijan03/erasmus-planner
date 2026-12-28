@@ -670,6 +670,43 @@ input[type="search"] {
   line-height: 1.1;
 }
 
+/* "Mjeseci" with its legend beside it. */
+.months-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.months-legend {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  color: var(--soft);
+  font-size: 12.5px;
+}
+
+.months-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.months-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.legend-paid {
+  background: var(--paid);
+}
+
+.legend-needed {
+  background: var(--due);
+}
+
 /* Read out by screen readers, not shown. */
 .sr-only {
   position: absolute;
@@ -855,7 +892,7 @@ input[type="search"] {
     font-size: 72px;
   }
 
-  body:has(.deskbar) .overview-months > .section-title:first-child {
+  body:has(.deskbar) .overview-months > .months-head:first-child .section-title {
     margin-top: 6px;
   }
 }
