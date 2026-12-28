@@ -9,6 +9,7 @@ type CostRow = {
   amount_cents: number;
   category_id: string;
   note: string | null;
+  url: string | null;
   recurrence: "monthly" | "one_off";
   start_month: string | null;
   end_month: string | null;
@@ -24,7 +25,7 @@ type CostRow = {
 };
 
 const COST_COLUMNS =
-  "id, created_by, name, amount_cents, category_id, note, recurrence, start_month, end_month, month, trip_id, sharing, is_private, deleted_at, deleted_by, deleted_with, split_mode, cost_shares(student_id, value)";
+  "id, created_by, name, amount_cents, category_id, note, url, recurrence, start_month, end_month, month, trip_id, sharing, is_private, deleted_at, deleted_by, deleted_with, split_mode, cost_shares(student_id, value)";
 
 function toCost(row: CostRow): Cost {
   return {
@@ -35,6 +36,7 @@ function toCost(row: CostRow): Cost {
     amount: row.amount_cents,
     categoryId: row.category_id,
     note: row.note,
+    url: row.url,
     tripId: row.trip_id,
     sharing: row.sharing === "per_person" ? "per-person" : row.sharing,
     isPrivate: row.is_private,

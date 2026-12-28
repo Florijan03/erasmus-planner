@@ -29,7 +29,7 @@ export default function NewCostPage({ searchParams }: PageProps<"/trosak/novi">)
 
 // ?putovanje=<id> adds the Cost to that Trip; ?kopija=<id> starts from
 // another Cost's values (on the same Trip, if it has one); ?stavka=<id>
-// starts from a Trip plan item's name and note (turned into a Cost).
+// starts from a Trip plan item's name, note and link (turned into a Cost).
 async function NewCost({ searchParams }: Pick<PageProps<"/trosak/novi">, "searchParams">) {
   const { putovanje, kopija, stavka } = await searchParams;
   const item = typeof stavka === "string" ? await getPlanItem(stavka) : null;
@@ -72,7 +72,7 @@ async function NewCost({ searchParams }: Pick<PageProps<"/trosak/novi">, "search
           copyOf={copyOf ?? undefined}
           prefill={
             item && item.tripId === trip?.id
-              ? { name: item.name, note: item.note ?? undefined, categoryId, planItemId: item.id }
+              ? { name: item.name, note: item.note ?? undefined, url: item.url ?? undefined, categoryId, planItemId: item.id }
               : undefined
           }
         />

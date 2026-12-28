@@ -32,7 +32,7 @@ type Props = {
   viewerId: string;
   cost?: Cost;
   copyOf?: Cost; // a new Cost starting from another one's values
-  prefill?: { name?: string; note?: string; categoryId?: string; planItemId?: string }; // e.g. from a Trip plan item
+  prefill?: { name?: string; note?: string; url?: string; categoryId?: string; planItemId?: string }; // e.g. from a Trip plan item
   trip?: Trip; // a Trip's Cost: one-off, in the Trip's start month
   returnTo?: "/"; // where to go after saving, when not the usual list
 };
@@ -81,6 +81,7 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
   const [endMonth, setEndMonth] = useState(r?.kind === "monthly" ? (r.endMonth ?? "") : "");
   const [month, setMonth] = useState(r?.kind === "one-off" ? r.month : (stay.months[0] ?? ""));
   const [note, setNote] = useState(from?.note ?? prefill?.note ?? "");
+  const [url, setUrl] = useState(from?.url ?? prefill?.url ?? "");
 
   // On a shared Trip a Cost is Shared by default; elsewhere it is Personal.
   const sharedTrip = !!trip && trip.participantIds.length > 1;
@@ -469,6 +470,21 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
             </small>
           )}
         </fieldset>
+
+        <label className={styles.field}>
+          <span>
+            {f.link} <small>{t.optional}</small>
+          </span>
+          <input
+            name="url"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder={f.linkPlaceholder}
+            inputMode="url"
+            autoCapitalize="off"
+            autoComplete="off"
+          />
+        </label>
 
         <label className={styles.field}>
           <span>

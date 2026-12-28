@@ -11,6 +11,7 @@ import {
   canEditCost,
   canPlaceInCategory,
   checkSplit,
+  normaliseLink,
   parseAmount,
   type Split,
   type SplitMode,
@@ -126,11 +127,15 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
     return { error: "category-hidden" };
   }
 
+  const url = normaliseLink(text(form, "url"));
+  if (url === undefined) return { error: "link" };
+
   const fields = {
     name,
     amount_cents: amount,
     category_id: category.id,
     note: text(form, "note") || null,
+    url,
     recurrence,
     start_month: startMonth,
     end_month: endMonth,

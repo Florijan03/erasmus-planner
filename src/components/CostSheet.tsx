@@ -9,6 +9,7 @@ import {
   costDetails,
   describeRecurrence,
   formatMoney,
+  linkHost,
   liveTrips,
   tripView,
   type CostDetails,
@@ -18,7 +19,7 @@ import {
   tripNights,
 } from "@/plan";
 import { CategoryIcon } from "./CategoryIcon";
-import { BinIcon, ChevronUpIcon, CopyIcon, NoteIcon, PencilIcon } from "./Icons";
+import { BinIcon, ChevronUpIcon, CopyIcon, ExternalIcon, LinkIcon, NoteIcon, PencilIcon } from "./Icons";
 import { tripColours } from "./tripColor";
 import { useDragToClose } from "./useDragToClose";
 import styles from "./CostSheet.module.css";
@@ -231,6 +232,8 @@ function CostFacts({
         </div>
       )}
 
+      {cost.url && <CostLink url={cost.url} label={v.link} />}
+
       {cost.note && (
         <p className={styles.note}>
           <NoteIcon className={styles.noteIcon} label={v.note} />
@@ -238,6 +241,18 @@ function CostFacts({
         </p>
       )}
     </>
+  );
+}
+
+// The Cost's link as a row that opens the site, on the sheet and on the
+// Cost's screen.
+export function CostLink({ url, label, className }: { url: string; label: string; className?: string }) {
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className={`${styles.link} ${className ?? ""}`} aria-label={`${label}: ${linkHost(url)}`}>
+      <LinkIcon className={styles.noteIcon} />
+      <span>{linkHost(url)}</span>
+      <ExternalIcon size={16} className={styles.linkOut} />
+    </a>
   );
 }
 

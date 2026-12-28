@@ -26,6 +26,7 @@ export type Cost = {
   deletedBy?: string | null;
   deletedWith?: "trip" | "category" | null; // went to the Bin together with its Trip or Category
   note?: string | null;
+  url?: string | null; // a web address, e.g. the booking or the listing
 };
 
 export type StayPlan = {

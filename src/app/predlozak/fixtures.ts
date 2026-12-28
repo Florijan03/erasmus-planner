@@ -74,6 +74,7 @@ const costs: Cost[] = [
     sharing: "shared",
     split: { mode: "percent", shares: [{ studentId: me.id, value: 6000 }, { studentId: friend.id, value: 4000 }] },
     note: "Uplata do 5. u mjesecu, IBAN stanodavca je u mailu.",
+    url: "https://www.idealista.com/inmueble/104829311/",
   }),
   cost("Polog za stan", 70000, "stanovanje", { recurrence: { kind: "one-off", month: "2026-09" } }),
   cost("", 22000, "namirnice", { named: false }),

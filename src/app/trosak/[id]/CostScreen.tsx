@@ -1,7 +1,7 @@
 "use client";
 
 import { CategoryIcon } from "@/components/CategoryIcon";
-import { CostActions } from "@/components/CostSheet";
+import { CostActions, CostLink } from "@/components/CostSheet";
 import { NoteIcon } from "@/components/Icons";
 import { useLeave } from "@/components/NavHistory";
 import { useI18n } from "@/i18n/I18n";
@@ -103,6 +103,8 @@ export function CostScreen({
           </p>
         </section>
       )}
+
+      {cost.url && <CostLink url={cost.url} label={v.link} className={styles.link} />}
 
       {cost.note && (
         <p className={styles.note}>

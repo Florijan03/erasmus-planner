@@ -7,7 +7,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 create temp table tap (n serial, line text);
-insert into tap (line) select plan(16);
+insert into tap (line) select plan(18);
 
 -- Made-up Students: Ana and Marko share a stay; Vanja is invited but not in
 -- it; Admin is the Admin.
@@ -102,6 +102,12 @@ insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000
   'a Trip can be saved without dates');
 insert into tap (line) select matches(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$with i as (insert into public.trips (stay_id, name, starts_on) values ('b0000000-0000-4000-8000-000000000001', 'Lisabon', '2026-10-01') returning 1) select count(*)::text from i$$), '^error: ',
   'but not with only one date');
+
+-- A Cost's link is a web address.
+insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$with i as (insert into public.costs (stay_id, name, amount_cents, category_id, recurrence, url) values ('b0000000-0000-4000-8000-000000000001', 'Let', 9000, 'c0000000-0000-4000-8000-000000000001', 'monthly', 'https://www.ryanair.com') returning 1) select count(*)::text from i$$), '1',
+  'a Cost can carry a link');
+insert into tap (line) select matches(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$with i as (insert into public.costs (stay_id, name, amount_cents, category_id, recurrence, url) values ('b0000000-0000-4000-8000-000000000001', 'Let', 9000, 'c0000000-0000-4000-8000-000000000001', 'monthly', 'javascript:alert(1)') returning 1) select count(*)::text from i$$), '^error: ',
+  'but only a web address');
 
 insert into tap (line) select * from finish();
 select line from tap order by n;

@@ -121,6 +121,7 @@ export function CostsList({
                       <span className={styles.nameLine}>
                         {line.cost.name}
                         {line.cost.note && <svg className={styles.noteIcon} viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={t.costView.hasNote}><path d="M6 3.5h9l3.5 3.5v13.5H6z" /><path d="M9 11h6M9 14.5h6M9 18h3.5" /></svg>}
+                        {line.cost.url && <svg className={styles.noteIcon} viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={t.costView.hasLink}><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>}
                       </span>
                       <small>
                         {describeRecurrence(line.cost.recurrence, lang)}

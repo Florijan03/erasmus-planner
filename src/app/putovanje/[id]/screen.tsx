@@ -187,6 +187,7 @@ export function TripScreen({
                         <span>
                           {line.cost.name}
                           {line.cost.note && <span className="sr-only"> · {t.costView.hasNote}</span>}
+                          {line.cost.url && <span className="sr-only"> · {t.costView.hasLink}</span>}
                           {line.cost.note && <NoteIcon size={14} className={styles.noteIcon} />}
                           <small>
                             {whoPays(line)} · {names.get(category.categoryId) ?? t.other}

@@ -139,7 +139,7 @@ function render(
           students={myPlan.stay.students}
           viewerId={me.id}
           trip={myPlan.plan.trips!.find((tr) => tr.id === "sevilla")}
-          prefill={{ name: item.name, note: item.note ?? undefined, categoryId: food?.id }}
+          prefill={{ name: item.name, note: item.note ?? undefined, url: item.url ?? undefined, categoryId: food?.id }}
         />
       );
     }

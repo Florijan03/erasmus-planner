@@ -149,6 +149,14 @@
   background: var(--orange);
 }
 
+.link {
+  background: var(--card);
+}
+
+.link + .note {
+  margin-top: 8px;
+}
+
 .note {
   display: flex;
   gap: 10px;
