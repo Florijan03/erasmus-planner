@@ -36,15 +36,14 @@ const Check = () => (
 // The months of the stay as a row of equal oranges, each with its total
 // under it. No month is chosen at first; tapping one lifts it, gives it its
 // leaf, pales the others and shows its Costs by Category right below;
-// tapping it again closes it. Once anything is ticked as paid, each month
-// reads like a small bill: what it costs, what is paid and what is still to pay.
+// tapping it again closes it. Each month reads like a small bill: what it
+// costs, what is paid and what is still to pay.
 export function MonthExplorer({ plan: given, viewerId, categoryNames }: Props) {
   const { lang, t } = useI18n();
   const p = t.paid;
   const plan = usePaidPlan(given);
   const [selected, setSelected] = useState<MonthKey | null>(null);
   const stay = overview(plan, viewerId);
-  const anyPaid = stay.paid > 0;
   const view = selected ? monthView(plan, viewerId, selected) : null;
   const colours = tripColours(liveTrips(plan));
   const kindOf = (id: string) => plan.categories?.find((c) => c.id === id)?.kind;
@@ -87,7 +86,7 @@ export function MonthExplorer({ plan: given, viewerId, categoryNames }: Props) {
               </span>
               <b>{monthShortName(month, lang)}</b>
               <small className="num">{formatWholeEuros(total, lang)}</small>
-              {anyPaid && total > 0 && (
+              {total > 0 && (
                 <small className={done ? `num ${styles.settled}` : `num ${styles.due}`}>
                   {done ? p.done : p.still(formatWholeEuros(total - paid, lang))}
                 </small>
@@ -107,7 +106,7 @@ export function MonthExplorer({ plan: given, viewerId, categoryNames }: Props) {
             </h2>
             <b className="num">{money(view.total)}</b>
           </div>
-          {anyPaid && view.total > 0 && (
+          {view.total > 0 && (
             <div className={styles.bill}>
               <PaidBar total={view.total} paid={view.paid} />
               <p>
@@ -139,7 +138,7 @@ export function MonthExplorer({ plan: given, viewerId, categoryNames }: Props) {
                       <svg className={styles.chevron} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 6 6 6-6 6" /></svg>
                     </span>
                     {bar(category.total, category.paid)}
-                    {anyPaid && category.paid > 0 && (
+                    {category.paid > 0 && (
                       <small className={styles.sub}>
                         {left === 0 ? (
                           <span className={styles.settled}>✓ {p.done}</span>
