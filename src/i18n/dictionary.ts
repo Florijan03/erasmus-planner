@@ -299,6 +299,7 @@ const hr = {
     shown: (n: number, of: number) => `Prikazano ${n} od ${of} · za cijeli boravak `,
     reset: "Poništi",
     empty: "Još nema troškova. Dodaj prvi plavim gumbom +.",
+    emptyDesk: "Još nema troškova. Dodaj prvi gumbom „Dodaj” gore desno.",
     noMatch: "Nijedan trošak ne odgovara traženju.",
     noCategory: "Bez vidljive kategorije",
     sharedTotal: (amount: string) => ` · zajednički od ${amount}`,
@@ -359,6 +360,7 @@ const hr = {
         ? "Jedan zajednički trošak imao je posebnu podjelu i sada je opet podijeljen jednako."
         : `${n} zajednička troška imala su posebnu podjelu i sada su opet podijeljena jednako.`,
     empty: "Još nema troškova. Dodaj prijevoz, smještaj, hranu… plavim gumbom +.",
+    emptyDesk: "Još nema troškova. Dodaj prijevoz, smještaj, hranu… gumbom iznad.",
     labelShared: "zajednički · tvoj udio",
     labelPerPerson: (amount: string) => `po osobi · ${amount} svatko`,
     labelTheirs: (name: string) => `osobni · ${name}`,
@@ -913,6 +915,7 @@ const en: Dictionary = {
     shown: (n: number, of: number) => `Showing ${n} of ${of} · for the whole stay `,
     reset: "Clear",
     empty: "No costs yet. Add the first with the blue + button.",
+    emptyDesk: "No costs yet. Add the first with “Add” at the top right.",
     noMatch: "No cost matches your search.",
     noCategory: "No visible category",
     sharedTotal: (amount: string) => ` · shared of ${amount}`,
@@ -973,6 +976,7 @@ const en: Dictionary = {
         ? "One shared cost had a custom split and is now split equally again."
         : `${n} shared costs had a custom split and are now split equally again.`,
     empty: "No costs yet. Add travel, accommodation, food… with the blue + button.",
+    emptyDesk: "No costs yet. Add travel, accommodation, food… with the button above.",
     labelShared: "shared · your share",
     labelPerPerson: (amount: string) => `per person · ${amount} each`,
     labelTheirs: (name: string) => `personal · ${name}`,

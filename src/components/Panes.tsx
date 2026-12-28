@@ -1,7 +1,7 @@
 "use client";
 
 import { useSelectedLayoutSegments } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 
 const FORMS = new Set(["novi", "novo", "uredi"]);
 
@@ -34,10 +34,27 @@ export function Panes(props: Props) {
 function ChosenPanes({ kind, list, shown, children }: Props) {
   const segments = useSelectedLayoutSegments();
   const at = shown ?? (segments.length <= 1 ? "index" : FORMS.has(segments[segments.length - 1]) ? "form" : "detail");
+
+  // A form's dialog closes, as its back link does, on a click beside it or
+  // on Escape (on a computer; on a phone the form is its own screen).
+  const closeForm = () => {
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
+    const back = [...document.querySelectorAll<HTMLElement>(".pane-main .topbar .back")].find((a) => a.offsetParent);
+    back?.click();
+  };
+  useEffect(() => {
+    if (at !== "form") return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeForm();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [at]);
+
   return (
     <div className="panes" data-kind={kind} data-at={at}>
       <div className="pane-list">{list}</div>
-      <div className="pane-main">{children}</div>
+      <div className="pane-main" onClick={at === "form" ? (e) => e.target === e.currentTarget && closeForm() : undefined}>
+        {children}
+      </div>
     </div>
   );
 }

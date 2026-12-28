@@ -177,7 +177,10 @@ export function TripScreen({
           <section className={styles.section}>
             {dates === null && <p className={styles.hint}>{t.trip.noDatesCosts}</p>}
             {view.categories.length === 0 ? (
-              <p className={styles.hint}>{t.trip.empty}</p>
+              <p className={styles.hint}>
+                <span className="phone-only">{t.trip.empty}</span>
+                <span className="desk-only">{t.trip.emptyDesk}</span>
+              </p>
             ) : (
               <ul className={styles.list}>
                 {view.categories.flatMap((category) =>

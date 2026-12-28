@@ -103,7 +103,10 @@ export function CostsList({
       )}
 
       {lines.length === 0 ? (
-        <p className={styles.hint}>{c.empty}</p>
+        <p className={styles.hint}>
+          <span className="phone-only">{c.empty}</span>
+          <span className="desk-only">{c.emptyDesk}</span>
+        </p>
       ) : groups.length === 0 ? (
         <p className={styles.hint}>{c.noMatch}</p>
       ) : (
