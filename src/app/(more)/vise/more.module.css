@@ -94,6 +94,8 @@
 
 /* The page open beside the menu on a computer (see Panes). */
 .row[aria-current] {
+  margin: 0 -12px;
+  padding: 0 12px;
   border-radius: 12px;
   background: var(--card);
   box-shadow: inset 3px 0 0 var(--tile);
