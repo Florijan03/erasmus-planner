@@ -59,7 +59,7 @@ describe("the Erasmus Stay overview", () => {
 
   it("adds up my Costs per month and for the whole stay", () => {
     const result = overview({ ...stay, costs: [monthly(35000), oneOff(70000, "2026-09")] }, ME);
-    expect(result.months[0]).toEqual({ month: "2026-09", total: 105000 });
+    expect(result.months[0]).toEqual({ month: "2026-09", total: 105000, paid: 0 });
     expect(result.total).toBe(5 * 35000 + 70000);
   });
 

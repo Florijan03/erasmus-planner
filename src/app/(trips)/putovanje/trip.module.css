@@ -481,3 +481,19 @@ section.who {
 .datesForm :global(.btn):disabled {
   opacity: 0.45;
 }
+
+/* A Cost I have paid: struck through and quieter. */
+.paid > button > span:first-child,
+.paid > button > :global(.num) {
+  color: var(--soft);
+  text-decoration: line-through;
+}
+
+/* With the paid circle in front, the rule runs under the whole row. */
+.list > li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.list > li > button {
+  border-bottom: 0;
+}

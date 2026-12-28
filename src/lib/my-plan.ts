@@ -4,6 +4,7 @@ import type { Student } from "./auth";
 import { dictionary } from "@/i18n/dictionary";
 import { listBinnedCategories, listCategories, type CategoryWithOwner } from "./categories";
 import { listCosts } from "./costs";
+import { listPayments } from "./payments";
 import { getMyStay, type ErasmusStay } from "./stays";
 import { listTrips } from "./trips";
 
@@ -24,7 +25,7 @@ export async function loadMyPlan(student: Student): Promise<MyPlan | null> {
     listBinnedCategories(student.language),
   ]);
   if (!stay) return null;
-  const [costs, trips] = await Promise.all([listCosts(stay.id), listTrips(stay.id)]);
+  const [costs, trips, payments] = await Promise.all([listCosts(stay.id), listTrips(stay.id), listPayments()]);
   const names = new Map([...categories, ...tripCategories, ...binnedCategories].map((c) => [c.id, c.name]));
   const categoryName = (id: string) => names.get(id) ?? dictionary(student.language).other;
   return {
@@ -35,6 +36,7 @@ export async function loadMyPlan(student: Student): Promise<MyPlan | null> {
       trips,
       categories: [...categories, ...binnedCategories],
       costs: nameUnnamedCosts(costs, categoryName),
+      payments,
     },
     categories,
     categoryName,

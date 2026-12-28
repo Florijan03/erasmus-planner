@@ -1,0 +1,112 @@
+/* The paid circle: a 44px target around a 26px ring, like a Trip's plan. */
+.tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px -4px -6px -8px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tick > span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.75px solid var(--trip, var(--tile));
+  color: var(--on-tile);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.tick svg {
+  opacity: 0;
+}
+
+.on > span {
+  border-color: var(--paid);
+  background: var(--paid);
+  color: var(--card);
+}
+
+.on svg {
+  opacity: 1;
+  color: var(--card);
+}
+
+.tick:active > span {
+  scale: 0.92;
+}
+
+.tick:focus-visible {
+  outline: none;
+}
+
+.tick:focus-visible > span {
+  outline: 2px solid var(--tile);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tick > span {
+    transition: none;
+  }
+}
+
+/* What is paid of a whole: a green part in a groove. */
+.ledger {
+  display: block;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.ledger i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--paid);
+}
+
+/* A list row with the circle in front. */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.item > :last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.room {
+  flex: none;
+  width: 32px;
+}
+
+/* A Trip's paid part, above its Costs. */
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.progress > span:first-child {
+  flex: 1;
+}
+
+/* In a list whose rows are buttons, the circle keeps its own size. */
+.item > .tick {
+  display: grid;
+  width: 44px;
+  min-height: 44px;
+  margin-left: 0;
+  padding: 0;
+  border: 0;
+}

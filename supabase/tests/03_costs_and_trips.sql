@@ -7,7 +7,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 create temp table tap (n serial, line text);
-insert into tap (line) select plan(18);
+insert into tap (line) select plan(23);
 
 -- Made-up Students: Ana and Marko share a stay; Vanja is invited but not in
 -- it; Admin is the Admin.
@@ -108,6 +108,18 @@ insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000
   'a Cost can carry a link');
 insert into tap (line) select matches(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$with i as (insert into public.costs (stay_id, name, amount_cents, category_id, recurrence, url) values ('b0000000-0000-4000-8000-000000000001', 'Let', 9000, 'c0000000-0000-4000-8000-000000000001', 'monthly', 'javascript:alert(1)') returning 1) select count(*)::text from i$$), '^error: ',
   'but only a web address');
+
+-- What a Student paid: only their own ticks, and only of Costs they can see.
+insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$with i as (insert into public.cost_payments (cost_id, month) values ('d0000000-0000-4000-8000-000000000001', '2026-10') returning 1) select count(*)::text from i$$), '1',
+  'a Student ticks a month of their Cost as paid');
+insert into tap (line) select matches(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$with i as (insert into public.cost_payments (cost_id, month) values ('d0000000-0000-4000-8000-000000000001', '2026-10') returning 1) select count(*)::text from i$$), '^error: ',
+  'but only once');
+insert into tap (line) select matches(pg_temp.as_student('a0000000-0000-4000-8000-000000000002', $$with i as (insert into public.cost_payments (cost_id, month) values ('d0000000-0000-4000-8000-000000000001', '2026-10') returning 1) select count(*)::text from i$$), '^error: ',
+  'nobody ticks a Cost they cannot see');
+insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000000000002', $$select count(*)::text from public.cost_payments$$), '0',
+  'nor sees what others paid');
+insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$with d as (delete from public.cost_payments where cost_id = 'd0000000-0000-4000-8000-000000000001' returning 1) select count(*)::text from d$$), '1',
+  'and a tick can be taken back');
 
 insert into tap (line) select * from finish();
 select line from tap order by n;

@@ -78,7 +78,7 @@ describe("a Trip in my numbers", () => {
   it("shows Trips as their own row in the Month view, apart from the Categories", () => {
     const october = monthView(plan, ME, "2026-10");
     expect(october.categories.map((c) => c.categoryId)).toEqual(["stanovanje"]);
-    expect(october.trips).toEqual([{ trip: madrid, total: 20000 }]);
+    expect(october.trips).toEqual([{ trip: madrid, total: 20000, paid: 0 }]);
     expect(october.total).toBe(55000);
     expect(monthView(plan, ME, "2026-11").trips).toEqual([]);
   });
@@ -89,7 +89,7 @@ describe("a Trip in my numbers", () => {
 
   it("never counts another Student's personal Trip", () => {
     expect(monthView(plan, ME, "2026-12").trips).toEqual([]);
-    expect(monthView(plan, FRIEND, "2026-12").trips).toEqual([{ trip: friendsTrip, total: 15000 }]);
+    expect(monthView(plan, FRIEND, "2026-12").trips).toEqual([{ trip: friendsTrip, total: 15000, paid: 0 }]);
   });
 });
 

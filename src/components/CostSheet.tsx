@@ -16,17 +16,21 @@ import {
   type StayPlan,
   formatTripDates,
   isDated,
+  isPaid,
+  monthName,
   tripNights,
+  type MonthKey,
 } from "@/plan";
 import { CategoryIcon } from "./CategoryIcon";
 import { BinIcon, ChevronUpIcon, CopyIcon, ExternalIcon, LinkIcon, NoteIcon, PencilIcon } from "./Icons";
+import { PaidTick, usePaidPlan } from "./Payments";
 import { tripColours } from "./tripColor";
 import { useDragToClose } from "./useDragToClose";
 import styles from "./CostSheet.module.css";
 
 type Student = { id: string; name: string };
 type Category = { id: string; name: string; kind: string };
-type Opened = { kind: "cost" | "trip"; id: string } | null;
+type Opened = { kind: "cost" | "trip"; id: string; month?: MonthKey } | null; // a Cost opened from a month knows it
 const Open = createContext<(opened: Opened) => void>(() => {});
 
 // Tapping a Cost or a Trip first shows it in a sheet from the bottom. Pulled
@@ -49,6 +53,7 @@ export function CostSheetProvider({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  plan = usePaidPlan(plan);
   const [opened, setOpened] = useState<Opened>(null);
   const open = (next: Opened) => {
     if (next && openBeside && window.matchMedia("(min-width: 1024px)").matches) {
@@ -71,6 +76,7 @@ export function CostSheetProvider({
           students={students}
           categories={categories ?? plan.categories ?? []}
           costId={opened.id}
+          month={opened.month}
           query={query}
           onClose={close}
         />
@@ -83,11 +89,21 @@ export function CostSheetProvider({
 }
 
 // A row that opens its Cost in the sheet.
-export function CostButton({ costId, className, children }: { costId: string; className?: string; children: React.ReactNode }) {
+export function CostButton({
+  costId,
+  month,
+  className,
+  children,
+}: {
+  costId: string;
+  month?: MonthKey; // the month it was opened from, for its paid circle
+  className?: string;
+  children: React.ReactNode;
+}) {
   const open = useContext(Open);
   const shown = useParams().id === costId; // open beside the list (see Panes)
   return (
-    <button type="button" className={className} aria-current={shown || undefined} onClick={() => open({ kind: "cost", id: costId })}>
+    <button type="button" className={className} aria-current={shown || undefined} onClick={() => open({ kind: "cost", id: costId, month })}>
       {children}
     </button>
   );
@@ -327,12 +343,37 @@ export function CostActions({
   );
 }
 
+// Whether my part of the Cost is paid, with the same circle as in the month:
+// a Monthly Cost for the month it was opened from, any other Cost once.
+function PaidRow({ details, month, plan }: { details: CostDetails; month?: MonthKey; plan: StayPlan }) {
+  const { lang, t } = useI18n();
+  const p = t.paid;
+  const { cost, myAmount, months } = details;
+  const monthly = cost.recurrence.kind === "monthly" && !cost.tripId;
+  const at = monthly ? month : months[0];
+  if (!myAmount || !at) return null;
+  const paid = isPaid(plan, cost, at); // the provider's plan, with what is paid right now
+  return (
+    <>
+      <div className={paid ? `${styles.paidRow} ${styles.paidOn}` : styles.paidRow}>
+        <PaidTick cost={cost} month={at} name={cost.name} plan={plan} />
+        <div>
+          <b>{monthly ? p.sheetMonth(monthName(at, lang)) : p.sheetOnce}</b>
+          <small>{paid ? p.sheetUntick : p.sheetTick}</small>
+        </div>
+      </div>
+      {monthly && <small className={styles.paidNote}>{p.sheetOthers}</small>}
+    </>
+  );
+}
+
 function CostSheet({
   plan,
   viewerId,
   students,
   categories,
   costId,
+  month,
   query,
   onClose,
 }: {
@@ -341,6 +382,7 @@ function CostSheet({
   students: Student[];
   categories: Category[];
   costId: string;
+  month?: MonthKey;
   query: string;
   onClose: () => void;
 }) {
@@ -357,6 +399,7 @@ function CostSheet({
       onExpand={() => router.push(`/trosak/${costId}${query}`)}
     >
       <CostFacts details={details} students={students} categories={categories} viewerId={viewerId} />
+      <PaidRow details={details} month={month} plan={plan} />
       <CostActions
         details={details}
         editHref={`/trosak/${costId}/uredi${query}`}

@@ -1,5 +1,7 @@
 import { CostButton, CostSheetProvider } from "@/components/CostSheet";
+import { PaidItem, PaymentsProvider } from "@/components/Payments";
 import { TripInk } from "@/components/TripInk";
+import { TripPaid } from "@/components/TripPaid";
 import { BACK_TRIPS, Topbar } from "@/components/Topbar";
 import type { Student } from "@/lib/auth";
 import type { CategoryWithOwner } from "@/lib/categories";
@@ -81,6 +83,7 @@ export function TripScreen({
   return (
     <I18nProvider lang={lang}>
       <TripInk colour={colour}>
+      <PaymentsProvider plan={mine.plan}>
       <CostSheetProvider plan={mine.plan} viewerId={student.id} students={mine.stay.students} categories={tripCategories}>
       <Topbar
         student={student}
@@ -182,6 +185,8 @@ export function TripScreen({
                 <span className="desk-only">{t.trip.emptyDesk}</span>
               </p>
             ) : (
+              <>
+              {inStay && <TripPaid plan={mine.plan} viewerId={student.id} tripId={trip.id} />}
               <ul className={styles.list}>
                 {view.categories.flatMap((category) =>
                   category.costs.map((line) => {
@@ -201,14 +206,23 @@ export function TripScreen({
                         </span>
                       </>
                     );
+                    // My Costs get the paid circle; it counts once the Trip is in the stay.
                     return (
-                      <li key={line.cost.id}>
-                        <CostButton costId={line.cost.id}>{body}</CostButton>
-                      </li>
+                      <PaidItem
+                        key={line.cost.id}
+                        cost={line.cost}
+                        month={inStay ? view.month : null}
+                        mine={line.myAmount > 0}
+                        plan={mine.plan}
+                        paidClassName={styles.paid}
+                      >
+                        <CostButton costId={line.cost.id} month={view.month ?? undefined}>{body}</CostButton>
+                      </PaidItem>
                     );
                   }),
                 )}
               </ul>
+              </>
             )}
           </section>
 
@@ -228,6 +242,7 @@ export function TripScreen({
         }
       />
     </CostSheetProvider>
+      </PaymentsProvider>
       </TripInk>
     </I18nProvider>
   );

@@ -148,3 +148,17 @@ export const sevillaPlan: PlanItem[] = [
 
 // Home on the map: the Erasmus Stay's city.
 export const valencia = { name: "Valencia", country: "Španjolska", lat: 39.4699, lng: -0.3763 };
+
+// The same plan with some Costs ticked as paid: all of September, part of October.
+export const paidPlan: MyPlan = {
+  ...myPlan,
+  plan: {
+    ...myPlan.plan,
+    payments: [
+      ...["c1", "c3", "c4", "c5", "c7", "c8"].map((costId) => ({ costId, month: "2026-09" })),
+      ...["c2", "c6", "c9", "c11", "c19"].map((costId) => ({ costId, month: null })),
+      { costId: "c1", month: "2026-10" },
+      { costId: "c10", month: "2026-10" },
+    ],
+  },
+};

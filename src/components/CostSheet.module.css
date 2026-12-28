@@ -437,3 +437,35 @@
     font-weight: 600;
   }
 }
+
+/* Paid or not, with the month's circle. */
+.paidRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 4px;
+  padding: 8px 12px 8px 10px;
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.paidRow b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.paidRow small,
+.paidNote {
+  color: var(--soft);
+  font-size: 12.5px;
+}
+
+.paidOn {
+  background: color-mix(in srgb, var(--paid) 14%, var(--bg));
+}
+
+.paidNote {
+  display: block;
+  margin: 6px 4px 12px;
+}

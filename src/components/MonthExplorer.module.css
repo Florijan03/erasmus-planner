@@ -53,6 +53,43 @@
   font-weight: 600;
 }
 
+/* What is still to pay, in a warm red; what is paid, in leaf green. */
+.month small.due,
+.due {
+  color: var(--due);
+  font-weight: 700;
+}
+
+.month small.settled,
+.settled {
+  color: var(--paid);
+  font-weight: 600;
+}
+
+/* A month paid in full: a green tick on its orange. */
+.fruit {
+  position: relative;
+  display: block;
+}
+
+.badge {
+  position: absolute;
+  right: -4px;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  background: var(--paid);
+  color: var(--card);
+}
+
+.on .badge {
+  transform: translateY(-8px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .month svg {
     transition: none;
@@ -91,6 +128,28 @@
 
 .hint {
   color: var(--soft);
+}
+
+/* The month's bill: paid against the whole, and what is still to pay. */
+.bill {
+  margin: 8px 0 6px;
+}
+
+.bill p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0 0;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+/* Paid and still to pay under a Category or a Trip. */
+.sub {
+  display: block;
+  margin-top: 5px;
+  color: var(--soft);
+  font-size: 12.5px;
 }
 
 .category {
@@ -144,10 +203,18 @@
 }
 
 .bar i {
-  display: block;
+  display: flex;
   height: 100%;
+  overflow: hidden;
   border-radius: 2px;
   background: var(--orange);
+}
+
+/* The part of it that is paid. */
+.bar i b {
+  display: block;
+  height: 100%;
+  background: var(--paid);
 }
 
 /* The Costs of an opened Category, each on a soft card. */
@@ -161,19 +228,22 @@
   margin-top: 8px;
 }
 
-.costs a,
-.costs button {
-  width: 100%;
-  text-align: left;
+/* A Cost on a soft card: its paid circle, then the part that opens it. */
+.costs .cost {
   display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  text-decoration: none;
+  align-items: center;
+  padding-left: 10px;
+  border-radius: 12px;
+  background: var(--card);
 }
 
-/* A Cost: its Category's icon, the name level with it, the amount, and the
-   note under the name. */
-.costs .cost {
+/* Its Category's icon, the name level with it, the amount, and the note
+   under the name. */
+.costs .costBody {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  text-decoration: none;
   display: grid;
   grid-template-columns: 36px 1fr auto;
   grid-template-areas:
@@ -182,9 +252,7 @@
   align-items: center;
   column-gap: 12px;
   row-gap: 2px;
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--card);
+  padding: 12px 12px 12px 6px;
 }
 
 .costIcon {
@@ -217,10 +285,29 @@
   font-weight: 500;
 }
 
-.cost > .num {
+.costAmount {
   grid-area: amount;
+  text-align: right;
   font-weight: 600;
   font-size: 15px;
+}
+
+.costAmount small {
+  display: block;
+  color: var(--paid);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+/* A paid Cost: struck through and quieter. */
+.paid .costName,
+.paid .costAmount .num {
+  color: var(--soft);
+  text-decoration: line-through;
+}
+
+.paid .costIcon {
+  opacity: 0.55;
 }
 
 .costNote {

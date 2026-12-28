@@ -18,6 +18,8 @@
   --on-tile: #ffffff;
   --card: #fffdf8;
   --danger: #b3261e;
+  --paid: #2f6b3a; /* what is ticked as paid */
+  --due: #b23a26; /* what is still to pay */
   /* The two blues and the white dot of the tile pattern. */
   --tile-a: #1f4e8c;
   --tile-b: #3f71b4;
@@ -73,6 +75,8 @@
     --on-tile: #0f141c;
     --card: #20232a;
     --danger: #ff8a80;
+    --paid: #6fb27c;
+    --due: #f08a72;
     --tile-a: #2b4f86;
     --tile-b: #3c67a8;
     --tile-dot: #0f141c;
@@ -97,6 +101,8 @@
   --on-tile: #0f141c;
   --card: #20232a;
   --danger: #ff8a80;
+  --paid: #6fb27c;
+  --due: #f08a72;
   --tile-a: #2b4f86;
   --tile-b: #3c67a8;
   --tile-dot: #0f141c;
@@ -609,6 +615,24 @@ input[type="search"] {
   gap: 22px;
   padding-top: 18px;
   min-width: 0;
+}
+
+/* What is paid so far, under the average (see StayPaid). */
+.stay-paid {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -12px 0 0;
+  color: var(--paid);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.stay-paid i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--paid);
 }
 
 .big {

@@ -35,7 +35,23 @@ export type StayPlan = {
   trips?: Trip[];
   categories?: Category[]; // needed only for the Bin and deleting Categories
   costs: Cost[];
+  payments?: Payment[]; // what the viewing Student has paid
 };
+
+// A Cost ticked as paid by the viewing Student: a Monthly Cost for one month,
+// a One-off Cost (every Trip Cost too) once, with no month.
+export type Payment = { costId: string; month: MonthKey | null };
+
+// The month a payment of a Cost is kept under when it counts in `month`.
+export function paymentMonth(cost: Cost, month: MonthKey): MonthKey | null {
+  return !cost.tripId && cost.recurrence.kind === "monthly" ? month : null;
+}
+
+// Whether the viewing Student has paid their part of a Cost in a month it counts in.
+export function isPaid(plan: StayPlan, cost: Cost, month: MonthKey): boolean {
+  const kept = paymentMonth(cost, month);
+  return (plan.payments ?? []).some((p) => p.costId === cost.id && p.month === kept);
+}
 
 export type CostLine = {
   cost: Cost;
@@ -46,8 +62,9 @@ export type CostLine = {
 
 export type Overview = {
   total: Cents;
+  paid: Cents; // of the total, what the Student has ticked as paid
   averagePerMonth: Cents; // the total spread over the stay's months
-  months: { month: MonthKey; total: Cents }[];
+  months: { month: MonthKey; total: Cents; paid: Cents }[];
   costs: CostLine[];
   outsideStay: string[]; // ids of Costs that fall in no month of the stay
 };
@@ -125,6 +142,7 @@ export function overview(plan: StayPlan, viewerId: string): Overview {
   const months = stayMonths(plan.arrivesOn, plan.departsOn);
   const trips = new Map(liveTrips(plan).map((t) => [t.id, t]));
   const perMonth = new Map(months.map((m) => [m, 0]));
+  const paidPerMonth = new Map(months.map((m) => [m, 0]));
   const costs: CostLine[] = [];
   const outsideStay: string[] = [];
 
@@ -138,15 +156,19 @@ export function overview(plan: StayPlan, viewerId: string): Overview {
     // A Trip without dates counts nowhere yet, and isn't outside the stay.
     const undated = cost.tripId && !trips.get(cost.tripId)!.startsOn;
     if (counted.length === 0 && !undated) outsideStay.push(cost.id);
-    for (const m of counted) perMonth.set(m, perMonth.get(m)! + amount);
+    for (const m of counted) {
+      perMonth.set(m, perMonth.get(m)! + amount);
+      if (isPaid(plan, cost, m)) paidPerMonth.set(m, paidPerMonth.get(m)! + amount);
+    }
     costs.push({ cost, myAmount: amount, months: counted, total: amount * counted.length });
   }
 
   const total = costs.reduce((sum, line) => sum + line.total, 0);
   return {
     total,
+    paid: [...paidPerMonth.values()].reduce((sum, paid) => sum + paid, 0),
     averagePerMonth: months.length ? Math.round(total / months.length) : 0,
-    months: months.map((month) => ({ month, total: perMonth.get(month)! })),
+    months: months.map((month) => ({ month, total: perMonth.get(month)!, paid: paidPerMonth.get(month)! })),
     costs,
     outsideStay,
   };
@@ -172,30 +194,36 @@ function byCategory(lines: CostLine[]): CategoryGroup[] {
 export type MonthView = {
   month: MonthKey;
   total: Cents;
-  categories: CategoryGroup[];
-  trips: { trip: Trip; total: Cents }[]; // the "Putovanja" row
+  paid: Cents;
+  categories: (CategoryGroup & { paid: Cents })[];
+  trips: { trip: Trip; total: Cents; paid: Cents }[]; // the "Putovanja" row
 };
 
 // One month of the viewing Student's plan: their Erasmus Stay Costs by
 // Category, and the Trips that start this month as their own row.
 export function monthView(plan: StayPlan, viewerId: string, month: MonthKey): MonthView {
   const lines = overview(plan, viewerId).costs.filter((line) => line.months.includes(month));
-  const categories = byCategory(lines.filter((line) => !line.cost.tripId));
+  const paidOf = (group: CostLine[]) =>
+    group.filter((line) => isPaid(plan, line.cost, month)).reduce((sum, line) => sum + line.myAmount, 0);
+  const categories = byCategory(lines.filter((line) => !line.cost.tripId)).map((c) => ({ ...c, paid: paidOf(c.costs) }));
   const trips = liveTrips(plan)
-    .map((trip) => ({
-      trip,
-      total: lines
-        .filter((line) => line.cost.tripId === trip.id)
-        .reduce((sum, line) => sum + line.myAmount, 0),
-      counted: lines.some((line) => line.cost.tripId === trip.id),
-    }))
+    .map((trip) => {
+      const own = lines.filter((line) => line.cost.tripId === trip.id);
+      return { trip, total: own.reduce((sum, line) => sum + line.myAmount, 0), paid: paidOf(own), counted: own.length > 0 };
+    })
     .filter((t) => t.counted)
     .sort((a, b) => ((a.trip.startsOn ?? "") < (b.trip.startsOn ?? "") ? -1 : 1))
-    .map(({ trip, total }) => ({ trip, total }));
+    .map(({ trip, total, paid }) => ({ trip, total, paid }));
 
-  const total =
-    categories.reduce((sum, c) => sum + c.total, 0) + trips.reduce((sum, t) => sum + t.total, 0);
-  return { month, total, categories, trips };
+  const sum = (parts: { total: Cents; paid: Cents }[], key: "total" | "paid") =>
+    parts.reduce((all, part) => all + part[key], 0);
+  return {
+    month,
+    total: sum(categories, "total") + sum(trips, "total"),
+    paid: sum(categories, "paid") + sum(trips, "paid"),
+    categories,
+    trips,
+  };
 }
 
 export type TripView = {
@@ -204,6 +232,7 @@ export type TripView = {
   categories: CategoryGroup[];
   total: Cents; // the whole Trip
   myTotal: Cents; // my part of it
+  myPaid: Cents; // of my part, what I have ticked as paid
 };
 
 // A Trip's Costs by Category, its total and the viewing Student's part. It
@@ -233,6 +262,9 @@ export function tripView(plan: StayPlan, viewerId: string, tripId: string): Trip
     categories: byCategory(lines),
     total: lines.reduce((sum, line) => sum + wholeAmount(line.cost), 0),
     myTotal: lines.reduce((sum, line) => sum + line.myAmount, 0),
+    myPaid: lines
+      .filter((line) => (plan.payments ?? []).some((p) => p.costId === line.cost.id && p.month === null))
+      .reduce((sum, line) => sum + line.myAmount, 0),
   };
 }
 

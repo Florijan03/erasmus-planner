@@ -33,10 +33,12 @@ import { I18nProvider } from "@/i18n/I18n";
 import { DeskBarView } from "@/components/DeskBarView";
 import { PanePickView } from "@/components/PanePick";
 import { Panes } from "@/components/Panes";
-import { fixturesIn, sevillaPlan, valencia } from "../fixtures";
+import { fixturesIn, paidPlan, sevillaPlan, valencia } from "../fixtures";
 
 const SCREENS = [
   "pregled",
+  "pregled-placeno",
+  "putovanje-placeno",
   "prazno",
   "troskovi",
   "putovanja",
@@ -143,6 +145,10 @@ function render(
   switch (screen as (typeof SCREENS)[number]) {
     case "pregled":
       return <OverviewScreen student={me} mine={myPlan} />;
+    case "pregled-placeno":
+      return <OverviewScreen student={me} mine={{ ...myPlan, plan: { ...myPlan.plan, payments: paidPlan.plan.payments } }} />;
+    case "putovanje-placeno":
+      return <TripScreen student={me} mine={{ ...myPlan, plan: { ...myPlan.plan, payments: paidPlan.plan.payments } }} tripCategories={tripCategories} tripId="madrid" planItems={[]} home={valencia} placeSuggestions={[]} />;
     case "prazno":
       return <OverviewScreen student={{ ...me, isAdmin: false }} mine={null} />;
     case "troskovi":

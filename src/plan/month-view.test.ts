@@ -53,6 +53,6 @@ describe("the Month view", () => {
   });
 
   it("is empty for a month without Costs", () => {
-    expect(monthView({ ...stay, costs: [] }, ME, "2026-09")).toEqual({ month: "2026-09", total: 0, categories: [], trips: [] });
+    expect(monthView({ ...stay, costs: [] }, ME, "2026-09")).toEqual({ month: "2026-09", total: 0, paid: 0, categories: [], trips: [] });
   });
 });

@@ -4,6 +4,8 @@ import { CostSheetProvider } from "@/components/CostSheet";
 import { Orange } from "@/components/Orange";
 import { Topbar } from "@/components/Topbar";
 import { MonthExplorer } from "@/components/MonthExplorer";
+import { PaymentsProvider } from "@/components/Payments";
+import { StayNeed, StayPaid } from "@/components/StayFigures";
 import type { Student } from "@/lib/auth";
 import type { MyPlan } from "@/lib/my-plan";
 import { I18nProvider } from "@/i18n/I18n";
@@ -34,6 +36,7 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
     <I18nProvider lang={lang}>
       <Topbar student={student} />
 
+      <PaymentsProvider plan={mine.plan}>
       <div className="overview">
         <section className="overview-stay">
           {/* The stay, then what it comes to: the total in the big orange, the
@@ -47,9 +50,7 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
             <div className="fruit">
               <Orange size={178} leaf />
               <div className="fruit-label">
-                <small>{t.overview.youNeed}</small>
-                <b className="num">{formatWholeEuros(plan.total, lang)}</b>
-                <small>{t.overview.forStay}</small>
+                <StayNeed plan={mine.plan} viewerId={student.id} />
               </div>
             </div>
             <div className="stay-side">
@@ -57,6 +58,7 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
                 <b className="big num">{formatWholeEuros(plan.averagePerMonth, lang)}</b>
                 <span className="meta">{t.overview.perMonth}</span>
               </div>
+              <StayPaid plan={mine.plan} viewerId={student.id} />
               <Link href="/putovanja" className="stay-link">
                 {t.overview.tripsLink(liveTrips(mine.plan).length)} ›
               </Link>
@@ -81,12 +83,12 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
             <MonthExplorer
               plan={mine.plan}
               viewerId={student.id}
-              months={plan.months}
               categoryNames={Object.fromEntries(categories.map((c) => [c.id, c.name]))}
             />
           </CostSheetProvider>
         </section>
       </div>
+      </PaymentsProvider>
 
       <AddSheet />
     </I18nProvider>
