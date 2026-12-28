@@ -15,6 +15,7 @@
 
   .bar :global(.strip) {
     margin: 0;
+    background-color: var(--desk-strip, var(--tile-a));
   }
 }
 

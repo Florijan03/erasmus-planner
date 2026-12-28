@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Student } from "@/lib/auth";
 import { dictionary, type Dictionary } from "@/i18n/dictionary";
+import { DeskStrip } from "./DeskStrip";
 import { Menu } from "./Menu";
 import { BackLink } from "./NavHistory";
 import { TabBar } from "./TabBar";
@@ -43,7 +44,12 @@ export function Topbar({
   );
   return (
     <>
-      {strip && <div className="strip" style={{ "--strip": strip } as React.CSSProperties} aria-hidden />}
+      {strip && (
+        <>
+          <div className="strip" style={{ "--strip": strip } as React.CSSProperties} aria-hidden />
+          <DeskStrip colour={strip} />
+        </>
+      )}
       <div className={back ? "topbar" : "topbar root"}>
         {back ? (
           back.web ? (

@@ -842,3 +842,21 @@ input[type="search"] {
     max-width: 640px;
   }
 }
+
+@media (min-width: 1024px) {
+  /* Beside the list there is no need to go back to it: only "Uredi" stays,
+     and a Trip's band of tiles colours the bar across the top instead (see
+     DeskStrip). */
+  body:has(.deskbar) .panes[data-at="detail"] > .pane-main .topbar {
+    justify-content: flex-end;
+  }
+
+  body:has(.deskbar) .panes[data-at="detail"] > .pane-main .topbar .back,
+  body:has(.deskbar) .panes[data-at="detail"] > .pane-main .strip {
+    display: none;
+  }
+
+  body:has(.deskbar) .panes[data-at="detail"] > .pane-main > .page:has(.strip) {
+    padding-top: 8px;
+  }
+}
