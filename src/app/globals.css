@@ -509,8 +509,17 @@ input[type="search"] {
   .page::before,
   .topbar,
   .tabbar,
-  .add-cost {
-    display: none;
+  .add-cost,
+  .deskbar,
+  .pane-list {
+    display: none !important;
+  }
+
+  .panes,
+  .pane-main {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
   }
 }
 
@@ -664,4 +673,172 @@ input[type="search"] {
 :root[data-theme="dark"] .trip-ink {
   --tile: color-mix(in srgb, var(--trip) 62%, #fff);
   --tile-b: color-mix(in srgb, var(--trip) 62%, #fff);
+}
+
+/* On a computer (with the bar across the top, see DeskBar): no tab bar, +
+   or ≡ menu, no second band of tiles, and screens get a wider column. */
+.desk-only {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .desk-only {
+    display: revert;
+  }
+
+  .phone-only {
+    display: none !important;
+  }
+
+  body:has(.deskbar) {
+    --tabbar: 0px;
+  }
+
+  body:has(.deskbar) .tabbar,
+  body:has(.deskbar) .add-cost,
+  body:has(.deskbar) .topbar .only-web,
+  body:has(.deskbar) .topbar.root {
+    display: none;
+  }
+
+  body:has(.deskbar) .page::before {
+    display: none;
+  }
+
+  body:has(.deskbar) .page {
+    max-width: 760px;
+    min-height: 0;
+    padding: 8px 40px 64px;
+  }
+
+  body:has(.deskbar) .page .strip {
+    margin: -8px -40px 8px;
+  }
+}
+
+/* Troškovi, Putovanja and Više (see Panes). On a phone, one side at a time. */
+.panes[data-at="index"] > .pane-main,
+.panes:not([data-at="index"]) > .pane-list {
+  display: none;
+}
+
+.pane-pick {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 14px;
+  min-height: 60vh;
+  color: var(--soft);
+  text-align: center;
+}
+
+.pane-pick p {
+  max-width: 32ch;
+  margin: 0;
+  font-size: 16px;
+}
+
+@media (min-width: 1024px) {
+  body:has(.deskbar) .panes {
+    display: grid;
+    grid-template-columns: 460px minmax(0, 1fr);
+    height: calc(100dvh - 81px);
+  }
+
+  body:has(.deskbar) .panes[data-kind="more"] {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+
+  body:has(.deskbar) .panes > .pane-list,
+  body:has(.deskbar) .panes > .pane-main {
+    display: block;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  body:has(.deskbar) .pane-list {
+    border-right: 1px solid var(--rule);
+  }
+
+  body:has(.deskbar) .pane-list > .page {
+    max-width: none;
+    padding: 4px 28px 48px;
+  }
+
+  body:has(.deskbar) .pane-list .topbar {
+    display: none;
+  }
+
+  body:has(.deskbar) .pane-main > .page {
+    max-width: 900px;
+    margin: 0;
+    padding: 8px 56px 64px;
+  }
+
+  /* A Trip's band of tiles runs across the whole right side. */
+  body:has(.deskbar) .pane-main {
+    position: relative;
+  }
+
+  body:has(.deskbar) .pane-main .strip {
+    position: absolute;
+    inset: 0 0 auto;
+    margin: 0;
+  }
+
+  body:has(.deskbar) .pane-main > .page:has(.strip) {
+    padding-top: 24px;
+  }
+
+  /* A form (new or edit) is a dialog over the list. */
+  body:has(.deskbar) .panes[data-at="form"] > .pane-main {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    padding: 48px 24px;
+    background: rgb(16 20 26 / 0.42);
+  }
+
+  body:has(.deskbar) .panes[data-at="form"] > .pane-main > .page {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 8px 40px 40px;
+    border-radius: 22px;
+    background: var(--bg);
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.3);
+    overflow: hidden;
+  }
+
+  body:has(.deskbar) .panes[data-at="form"] > .pane-main > .page {
+    position: relative;
+  }
+}
+
+/* The overview on a computer: the stay on the left, the months beside it. */
+@media (min-width: 1024px) {
+  body:has(.deskbar) .page:has(.overview) {
+    max-width: 1280px;
+  }
+
+  body:has(.deskbar) .overview {
+    display: grid;
+    grid-template-columns: 500px minmax(0, 1fr);
+    gap: 72px;
+    padding-top: 24px;
+  }
+
+  body:has(.deskbar) .overview .city {
+    font-size: 72px;
+  }
+
+  body:has(.deskbar) .overview-months > .section-title:first-child {
+    margin-top: 6px;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* A Trip's form has one column: a narrower dialog. */
+  body:has(.deskbar) .panes[data-kind="trips"][data-at="form"] > .pane-main > .page {
+    max-width: 640px;
+  }
 }

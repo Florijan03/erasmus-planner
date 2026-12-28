@@ -14,6 +14,7 @@ import {
 } from "@/plan";
 import { useI18n } from "@/i18n/I18n";
 import styles from "./calendar.module.css";
+import { CurrentLink } from "@/components/CurrentLink";
 import { tripColours } from "@/components/tripColor";
 
 export type CalendarTrip = { id: string; name: string; startsOn: IsoDate | null; endsOn: IsoDate | null; myTotal: number };
@@ -160,7 +161,7 @@ function TripsCalendar({
         <ul className={styles.list}>
           {thisMonth.map((trip) => (
             <li key={trip.id}>
-              <Link href={`/putovanje/${trip.id}`} style={colours.get(trip.id)}>
+              <CurrentLink href={`/putovanje/${trip.id}`} style={colours.get(trip.id)}>
                 <span>
                   <b>{trip.name}</b>
                   <small>
@@ -168,18 +169,18 @@ function TripsCalendar({
                   </small>
                 </span>
                 <span className="num">{formatMoney(trip.myTotal, lang)}</span>
-              </Link>
+              </CurrentLink>
             </li>
           ))}
           {undated.map((trip) => (
             <li key={trip.id} className={styles.undated}>
-              <Link href={`/putovanje/${trip.id}`} style={colours.get(trip.id)}>
+              <CurrentLink href={`/putovanje/${trip.id}`} style={colours.get(trip.id)}>
                 <span>
                   <b>{t.trips.undatedTrip(trip.name)}</b>
                   <small>{t.trips.notOnCalendar}</small>
                 </span>
                 <span className="num">{formatMoney(trip.myTotal, lang)}</span>
-              </Link>
+              </CurrentLink>
             </li>
           ))}
         </ul>

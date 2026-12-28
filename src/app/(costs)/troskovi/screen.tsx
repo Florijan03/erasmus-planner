@@ -25,7 +25,7 @@ export function CostsScreen({ student, mine }: { student: Student; mine: MyPlan 
         <b className="num">{formatMoney(plan.total, lang)}</b>
       </p>
 
-      <CostSheetProvider plan={mine.plan} viewerId={student.id} students={mine.stay.students}>
+      <CostSheetProvider plan={mine.plan} viewerId={student.id} students={mine.stay.students} openBeside>
         <CostsList
           lines={plan.costs}
           categories={mine.categories.map((c) => ({ id: c.id, name: c.name }))}

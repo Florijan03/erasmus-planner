@@ -15,19 +15,19 @@ export type Student = {
 };
 
 // The single place that decides who the current Student is, looked up once per
-// request. Redirects to sign-in when there is no session or the email isn't invited.
-export const getCurrentStudent = cache(async (): Promise<Student> => {
+// request: null when there is no session or the email isn't invited.
+export const findCurrentStudent = cache(async (): Promise<Student | null | "not-invited"> => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims.sub;
-  if (!userId) redirect("/prijava");
+  if (!userId) return null;
 
   const { data: student } = await supabase
     .from("students")
     .select("id, email, display_name, language, is_admin")
     .eq("id", userId)
     .maybeSingle();
-  if (!student) redirect("/prijava?greska=nije-pozvan");
+  if (!student) return "not-invited";
 
   return {
     id: student.id,
@@ -38,6 +38,14 @@ export const getCurrentStudent = cache(async (): Promise<Student> => {
     isAdmin: student.is_admin,
   };
 });
+
+// The current Student, or off to sign-in.
+export async function getCurrentStudent(): Promise<Student> {
+  const student = await findCurrentStudent();
+  if (!student) redirect("/prijava");
+  if (student === "not-invited") redirect("/prijava?greska=nije-pozvan");
+  return student;
+}
 
 // For the admin page and its actions. Everyone else is sent to the overview.
 // (Row Level Security enforces the same rule in the database.)

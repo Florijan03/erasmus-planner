@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, DM_Serif_Display } from "next/font/google";
+import { Suspense } from "react";
+import { DeskBar } from "@/components/DeskBar";
 import { ArrivedAfterSaving, NavHistory } from "@/components/NavHistory";
 import { OfflineSupport } from "@/components/OfflineSupport";
 import { THEME_SCRIPT } from "@/components/theme";
@@ -45,6 +47,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <OfflineSupport />
         <NavHistory />
         <ArrivedAfterSaving />
+        <Suspense>
+          <DeskBar />
+        </Suspense>
         {children}
       </body>
     </html>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CurrentLink } from "@/components/CurrentLink";
 import { NAV_ICONS, NavIcon } from "@/components/NavIcon";
 import { BACK_HOME, Topbar } from "@/components/Topbar";
 import { dictionary } from "@/i18n/dictionary";
@@ -11,13 +12,13 @@ export function MoreScreen({ student }: { student: Student }) {
   const t = dictionary(student.language);
   const m = t.menu;
   const row = (href: string, label: string, icon: React.ReactNode) => (
-    <Link href={href} className={styles.row}>
+    <CurrentLink href={href} className={styles.row}>
       <span className={styles.icon}>
         <NavIcon>{icon}</NavIcon>
       </span>
       <span className={styles.label}>{label}</span>
       <span className={styles.chevron} aria-hidden />
-    </Link>
+    </CurrentLink>
   );
 
   return (

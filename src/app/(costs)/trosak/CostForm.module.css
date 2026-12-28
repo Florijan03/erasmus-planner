@@ -477,3 +477,27 @@
 .categoryGrid .newCategory small {
   color: var(--soft);
 }
+
+.colMain,
+.colSide {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 40px;
+  }
+
+  .form > :not(.colMain, .colSide) {
+    grid-column: 1 / -1;
+  }
+
+  .form .actions {
+    justify-self: end;
+    min-width: 260px;
+  }
+}

@@ -44,6 +44,12 @@ const hr = {
     app: "Aplikacija",
   },
 
+  panes: {
+    cost: "Odaberi trošak s popisa lijevo.",
+    trip: "Odaberi putovanje lijevo, na vremenskoj crti, u kalendaru ili na karti.",
+    more: "Odaberi s izbornika lijevo.",
+  },
+
   overview: {
     loading: "Učitavam tvoj plan…",
     stayYear: (years: string) => `Erasmus boravak · ${years}`,
@@ -265,6 +271,7 @@ const hr = {
     binning: "Premještam…",
     each: (amount: string) => `${amount} svatko`,
     pullUp: "povuci gore za sve detalje",
+    openPage: "Otvori cijelu stranicu",
     yourPartLabel: "Tvoj dio",
     forStayLabel: "Za boravak",
     wholeCost: "Cijeli trošak",
@@ -651,6 +658,12 @@ const en: Dictionary = {
     app: "App",
   },
 
+  panes: {
+    cost: "Pick a cost from the list on the left.",
+    trip: "Pick a trip on the left, on the timeline, the calendar or the map.",
+    more: "Pick from the menu on the left.",
+  },
+
   overview: {
     loading: "Loading your plan…",
     stayYear: (years: string) => `Erasmus stay · ${years}`,
@@ -872,6 +885,7 @@ const en: Dictionary = {
     binning: "Moving…",
     each: (amount: string) => `${amount} each`,
     pullUp: "pull up for all the details",
+    openPage: "Open the full page",
     yourPartLabel: "Your part",
     forStayLabel: "For the stay",
     wholeCost: "Whole cost",

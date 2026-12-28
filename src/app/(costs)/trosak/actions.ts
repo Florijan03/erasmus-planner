@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getCurrentStudent } from "@/lib/auth";
 import { listCategories } from "@/lib/categories";
 import { getCost } from "@/lib/costs";
@@ -184,6 +185,8 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
   // Back to the Trip; otherwise a new Cost shows up on the overview and an
   // edited one back where it was opened (the overview or the list).
   const backToOverview = text(form, "returnTo") === "/";
+  // The lists beside it on a computer (see Panes) show the change too.
+  revalidatePath("/", "layout");
   return { done: tripId ? `/putovanje/${tripId}` : existing && !backToOverview ? "/troskovi" : "/" };
 }
 
@@ -197,5 +200,6 @@ export async function deleteCost(id: string): Promise<CostFormState> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("bin_cost", { cost: id });
   if (error) return { error: "delete" };
+  revalidatePath("/", "layout");
   return { done: cost.tripId ? `/putovanje/${cost.tripId}` : "/troskovi" };
 }

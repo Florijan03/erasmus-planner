@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
-import { deleteCost } from "@/app/trosak/actions";
+import { deleteCost } from "@/app/(costs)/trosak/actions";
 import { useI18n } from "@/i18n/I18n";
 import {
   costDetails,
@@ -37,6 +37,7 @@ export function CostSheetProvider({
   students,
   categories,
   query = "",
+  openBeside = false,
   children,
 }: {
   plan: StayPlan;
@@ -44,14 +45,23 @@ export function CostSheetProvider({
   students: Student[];
   categories?: Category[]; // the Trip Categories on a Trip; else the plan's
   query?: string; // added to a Cost's links, e.g. "?od=pregled"
+  openBeside?: boolean; // on a computer, open the Cost's or Trip's screen beside the list instead (see Panes)
   children: React.ReactNode;
 }) {
+  const router = useRouter();
   const [opened, setOpened] = useState<Opened>(null);
+  const open = (next: Opened) => {
+    if (next && openBeside && window.matchMedia("(min-width: 1024px)").matches) {
+      router.push(next.kind === "cost" ? `/trosak/${next.id}` : `/putovanje/${next.id}`);
+    } else {
+      setOpened(next);
+    }
+  };
   // Closed again when Next.js hides the page.
   useLayoutEffect(() => () => setOpened(null), []);
   const close = () => setOpened(null);
   return (
-    <Open.Provider value={setOpened}>
+    <Open.Provider value={open}>
       {children}
       {opened?.kind === "cost" && (
         <CostSheet
@@ -75,8 +85,9 @@ export function CostSheetProvider({
 // A row that opens its Cost in the sheet.
 export function CostButton({ costId, className, children }: { costId: string; className?: string; children: React.ReactNode }) {
   const open = useContext(Open);
+  const shown = useParams().id === costId; // open beside the list (see Panes)
   return (
-    <button type="button" className={className} onClick={() => open({ kind: "cost", id: costId })}>
+    <button type="button" className={className} aria-current={shown || undefined} onClick={() => open({ kind: "cost", id: costId })}>
       {children}
     </button>
   );
@@ -125,6 +136,7 @@ export function Sheet({
   onExpand?: () => void;
   children: React.ReactNode;
 }) {
+  const { t } = useI18n();
   const sheet = useRef<HTMLDivElement>(null);
   const dragHandle = useDragToClose(onClose, onExpand);
   useEffect(() => {
@@ -142,8 +154,12 @@ export function Sheet({
           <span className={styles.grab} aria-hidden />
           {onExpand && hint && (
             <button type="button" className={styles.pullHint} onClick={onExpand}>
-              <ChevronUpIcon size={14} />
-              {hint}
+              {/* On a computer there is nothing to pull: a plain link. */}
+              <span className={`phone-only ${styles.pullText}`}>
+                <ChevronUpIcon size={14} />
+                {hint}
+              </span>
+              <span className="desk-only">{t.costView.openPage}</span>
             </button>
           )}
           {head}

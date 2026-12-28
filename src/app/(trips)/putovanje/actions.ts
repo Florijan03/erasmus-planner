@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
 import { getCurrentStudent } from "@/lib/auth";
 import { getMyStay } from "@/lib/stays";
@@ -66,6 +67,7 @@ export async function createTrip(form: FormData) {
     .from("trip_participants")
     .insert(participantIds.map((student_id) => ({ trip_id: data.id, student_id })));
   if (participantsError) redirect(`/putovanje/${data.id}?greska=sudionici`, RedirectType.replace);
+  revalidatePath("/", "layout"); // the Trips beside it on a computer (see Panes)
   redirect(`/putovanje/${data.id}`, RedirectType.replace);
 }
 
@@ -89,6 +91,7 @@ export async function updateTrip(form: FormData) {
     .eq("id", id)
     .select("id");
   if (error || data.length === 0) redirect(`${page}?greska=spremanje`, RedirectType.replace);
+  revalidatePath("/", "layout"); // the Trips beside it on a computer (see Panes)
   redirect(`/putovanje/${id}?gotovo`, RedirectType.replace);
 }
 
@@ -99,6 +102,7 @@ export async function deleteTrip(form: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.rpc("bin_trip", { trip: id });
   if (error) redirect(`/putovanje/${id}/uredi?greska=spremanje`, RedirectType.replace);
+  revalidatePath("/", "layout"); // the Trips beside it on a computer (see Panes)
   redirect("/putovanja?gotovo", RedirectType.replace);
 }
 
@@ -124,6 +128,7 @@ export async function changeParticipants(form: FormData) {
   });
   // Who goes is changed on the edit screen, which stays open.
   if (error) redirect(`/putovanje/${id}/uredi?greska=sudionici`, RedirectType.replace);
+  revalidatePath("/", "layout"); // the Trips beside it on a computer (see Panes)
   if (change === "leave") redirect("/putovanja?gotovo", RedirectType.replace);
   redirect(reset ? `/putovanje/${id}/uredi?obavijest=${reset}` : `/putovanje/${id}/uredi`, RedirectType.replace);
 }
@@ -179,6 +184,7 @@ export async function copyTrip(form: FormData) {
       if (sharesError) redirect(`/putovanje/${copy.id}?greska=kopiranje`, RedirectType.replace);
     }
   }
+  revalidatePath("/", "layout"); // the Trips beside it on a computer (see Panes)
   redirect(`/putovanje/${copy.id}?obavijest=kopija`, RedirectType.replace);
 }
 
@@ -199,5 +205,6 @@ export async function setTripDates(_: DatesState, form: FormData): Promise<Dates
   const supabase = await createClient();
   const { data, error } = await supabase.from("trips").update({ starts_on, ends_on }).eq("id", id).select("id");
   if (error || data.length === 0) return { error: "spremanje" };
+  revalidatePath("/", "layout"); // the Trips beside it on a computer (see Panes)
   redirect(`/putovanje/${id}`, RedirectType.replace);
 }

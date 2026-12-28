@@ -45,6 +45,6 @@ export async function saveTripPlace(tripId: string, place: Place | null): Promis
     .eq("id", tripId)
     .select("id");
   revalidatePath(`/putovanje/${tripId}`);
-  revalidatePath("/putovanja");
+  revalidatePath("/", "layout"); // the map beside it on a computer (see Panes)
   return !error && data.length > 0;
 }

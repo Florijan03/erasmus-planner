@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { BACK_HOME, Topbar } from "@/components/Topbar";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
@@ -21,6 +20,7 @@ import {
 import { AddSheet } from "@/components/AddSheet";
 import { tripColours } from "@/components/tripColor";
 import { CostSheetProvider } from "@/components/CostSheet";
+import { CurrentLink } from "@/components/CurrentLink";
 import { TripsView } from "./TripsCalendar";
 import { TripsMap } from "./TripsMap";
 import styles from "./timeline.module.css";
@@ -60,7 +60,7 @@ export function TripsScreen({
     return others.length ? t.trips.withPeople(others.join(", ")) : t.trips.onlyYou;
   };
   const stop = (v: TripView) => (
-    <Link key={v.trip.id} href={`/putovanje/${v.trip.id}`} className={styles.stop} style={colours.get(v.trip.id)}>
+    <CurrentLink key={v.trip.id} href={`/putovanje/${v.trip.id}`} className={styles.stop} style={colours.get(v.trip.id)}>
       <span className={styles.stopHead}>
         <b>{v.trip.name}</b>
         <span className="num">{formatMoney(v.myTotal, lang)}</span>
@@ -71,7 +71,7 @@ export function TripsScreen({
           : t.trip.noDates}
       </small>
       <small>{who(v)}</small>
-    </Link>
+    </CurrentLink>
   );
   const colours = tripColours(trips.map((v) => v.trip));
   const outside = trips.filter((v) => v.month && !months.includes(v.month));
@@ -118,7 +118,7 @@ export function TripsScreen({
 
   return (
     <I18nProvider lang={lang}>
-      <CostSheetProvider plan={mine.plan} viewerId={student.id} students={mine.stay.students}>
+      <CostSheetProvider plan={mine.plan} viewerId={student.id} students={mine.stay.students} openBeside>
       <Topbar student={student} back={BACK_HOME} />
       <h1 className="title page-title">{t.trips.title}</h1>
       <p className="page-summary">

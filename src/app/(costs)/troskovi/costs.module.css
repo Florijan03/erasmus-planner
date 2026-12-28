@@ -162,3 +162,14 @@
   font-weight: 600;
 }
 
+
+/* The Cost open beside the list on a computer (see Panes). */
+.costs [aria-current] {
+  width: calc(100% + 24px);
+  margin-inline: -12px;
+  padding-inline: 12px;
+  border-radius: 12px;
+  border-bottom-color: transparent;
+  background: var(--card);
+  box-shadow: inset 3px 0 0 var(--tile);
+}

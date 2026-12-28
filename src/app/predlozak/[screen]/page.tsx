@@ -7,29 +7,32 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { BinScreen } from "@/app/kos/screen";
-import { CategoriesScreen } from "@/app/kategorije/screen";
-import { ExportScreen } from "@/app/izvoz/screen";
-import { SettingsScreen } from "@/app/postavke/screen";
+import { BinScreen } from "@/app/(more)/kos/screen";
+import { CategoriesScreen } from "@/app/(more)/kategorije/screen";
+import { ExportScreen } from "@/app/(more)/izvoz/screen";
+import { SettingsScreen } from "@/app/(more)/postavke/screen";
 import { Fresh } from "@/components/Fresh";
 import { TripMap } from "@/components/TripMap";
 import { otherTrips } from "@/components/tripColor";
-import { TripEditScreen } from "@/app/putovanje/[id]/uredi/screen";
-import { CostScreen } from "@/app/trosak/[id]/CostScreen";
-import { MoreScreen } from "@/app/vise/screen";
-import { createTrip } from "@/app/putovanje/actions";
-import { TripForm } from "@/app/putovanje/TripForm";
-import { TripScreen } from "@/app/putovanje/[id]/screen";
-import { TripsScreen } from "@/app/putovanja/screen";
+import { TripEditScreen } from "@/app/(trips)/putovanje/[id]/uredi/screen";
+import { CostScreen } from "@/app/(costs)/trosak/[id]/CostScreen";
+import { MoreScreen } from "@/app/(more)/vise/screen";
+import { createTrip } from "@/app/(trips)/putovanje/actions";
+import { TripForm } from "@/app/(trips)/putovanje/TripForm";
+import { TripScreen } from "@/app/(trips)/putovanje/[id]/screen";
+import { TripsScreen } from "@/app/(trips)/putovanja/screen";
 import { OverviewScreen } from "@/app/screen";
-import { CostForm } from "@/app/trosak/CostForm";
-import { CostsScreen } from "@/app/troskovi/screen";
+import { CostForm } from "@/app/(costs)/trosak/CostForm";
+import { CostsScreen } from "@/app/(costs)/troskovi/screen";
 import { BACK_COSTS, BACK_TRIPS, Topbar } from "@/components/Topbar";
 import { buildReport, reportCsv } from "@/lib/report";
 import { categoryUsage, costDetails, planKindCategory, stayMonths } from "@/plan";
 import { builtInCategoryName } from "@/i18n/builtInCategories";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
+import { DeskBarView } from "@/components/DeskBarView";
+import { PanePickView } from "@/components/PanePick";
+import { Panes } from "@/components/Panes";
 import { fixturesIn, sevillaPlan, valencia } from "../fixtures";
 
 const SCREENS = [
@@ -63,15 +66,40 @@ const SCREENS = [
   "excel",
 ] as const;
 
+type Desk = ["costs" | "trips" | "more", string, "index" | "detail" | "form", string | null];
+const DESK: Record<string, Desk> = {
+  "desk-troskovi": ["costs", "troskovi", "index", null],
+  "desk-trosak": ["costs", "troskovi", "detail", "trosak"],
+  "desk-novi-trosak": ["costs", "troskovi", "form", "novi-trosak"],
+  "desk-zajednicki-trosak": ["costs", "troskovi", "form", "zajednicki-trosak"],
+  "desk-trosak-putovanja": ["costs", "troskovi", "form", "trosak-putovanja"],
+  "desk-putovanja": ["trips", "putovanja", "index", null],
+  "desk-putovanje": ["trips", "putovanja", "detail", "putovanje"],
+  "desk-plan": ["trips", "putovanja", "detail", "plan-putovanja"],
+  "desk-karta": ["trips", "karta-putovanja", "detail", "putovanje"],
+  "desk-bez-datuma": ["trips", "putovanja", "detail", "putovanje-bez-datuma"],
+  "desk-novo-putovanje": ["trips", "putovanja", "form", "novo-putovanje"],
+  "desk-uredi-putovanje": ["trips", "putovanja", "form", "uredi-putovanje"],
+  "desk-vise": ["more", "vise", "index", null],
+  "desk-kategorije": ["more", "vise", "detail", "kategorije"],
+  "desk-kos": ["more", "vise", "detail", "kos"],
+  "desk-izvoz": ["more", "vise", "detail", "izvoz"],
+  "desk-postavke": ["more", "vise", "detail", "postavke"],
+};
+const PICK = { costs: "cost", trips: "trip", more: "more" } as const;
+
 // ?jezik=en shows the screen in English.
 export default function PreviewPage({ params, searchParams }: PageProps<"/predlozak/[screen]">) {
   if (process.env.NODE_ENV !== "development") notFound();
   return (
-    <main className="page">
+    <>
+      <I18nProvider lang="hr">
+        <DeskBarView name="Ana" email="ana.horvat@gmail.com" isAdmin />
+      </I18nProvider>
       <Suspense fallback={null}>
         <Preview params={params} searchParams={searchParams} />
       </Suspense>
-    </main>
+    </>
   );
 }
 
@@ -80,7 +108,24 @@ async function Preview({ params, searchParams }: PageProps<"/predlozak/[screen]"
   const [{ screen }, { jezik }] = await Promise.all([params, searchParams]);
   const lang = jezik === "en" ? "en" : "hr";
   const { me, myPlan, stayCategories, tripCategories } = fixturesIn(lang);
-  return <I18nProvider lang={lang}>{render(screen, me, myPlan, stayCategories, tripCategories)}</I18nProvider>;
+  const screenOf = (name: string) => render(name, me, myPlan, stayCategories, tripCategories);
+  // desk-…: a screen as a computer shows it, beside its list (see Panes).
+  const desk = DESK[screen];
+  if (desk) {
+    const [kind, list, shown, main] = desk;
+    return (
+      <I18nProvider lang={lang}>
+        <Panes kind={kind} shown={shown} list={<main className="page">{screenOf(list)}</main>}>
+          <main className="page">{main ? screenOf(main) : <PanePickView what={PICK[kind]} lang={lang} />}</main>
+        </Panes>
+      </I18nProvider>
+    );
+  }
+  return (
+    <I18nProvider lang={lang}>
+      <main className="page">{screenOf(screen)}</main>
+    </I18nProvider>
+  );
 }
 
 function render(

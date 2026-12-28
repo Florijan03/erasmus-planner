@@ -1,0 +1,236 @@
+/* Only on a computer; a phone has the tab bar and the + instead. */
+.bar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .bar {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .bar :global(.strip) {
+    margin: 0;
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  height: 64px;
+  padding: 0 32px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--tile);
+  font-family: var(--font-display);
+  font-size: 23px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.logo svg {
+  margin-top: -6px;
+}
+
+.tabs {
+  display: flex;
+  align-self: stretch;
+  gap: 4px;
+}
+
+.tabs a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border-block: 3px solid transparent;
+  color: var(--soft);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tabs a:hover {
+  color: var(--ink);
+}
+
+.tabs a.on {
+  border-bottom-color: var(--tile);
+  color: var(--tile);
+  font-weight: 700;
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.anchor {
+  position: relative;
+}
+
+.row .add {
+  position: relative;
+  z-index: 32;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px 0 12px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+.me {
+  position: relative;
+  z-index: 32;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--soft);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: var(--on-orange);
+  font-family: var(--font-display);
+  font-size: 17px;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 31;
+  cursor: default;
+}
+
+.pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  z-index: 33;
+  width: 380px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.2), 0 0 0 1px var(--rule);
+}
+
+.pop h2 {
+  margin: 0 4px 8px;
+  color: var(--tile);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 28px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.choice:hover,
+.item:hover {
+  background: var(--bg);
+}
+
+.choice b {
+  display: block;
+  font-weight: 700;
+}
+
+.choice small {
+  color: var(--soft);
+  font-size: 13.5px;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--track);
+  color: var(--tile);
+}
+
+.dashed {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+}
+
+.menu {
+  width: 290px;
+  padding: 10px;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+  padding: 6px 8px 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.who b {
+  display: block;
+}
+
+.who small {
+  display: block;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 15.5px;
+  text-decoration: none;
+}
+
+.item svg {
+  color: var(--tile);
+}
+
+.item[aria-current="page"] {
+  background: var(--track);
+  font-weight: 700;
+}
+
+.signOut {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--rule);
+}
+
+.signOut .item,
+.signOut .item svg {
+  color: var(--danger);
+}
