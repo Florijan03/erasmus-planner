@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { TripInk } from "@/components/TripInk";
 import { Suspense } from "react";
@@ -45,7 +46,15 @@ async function Cost({ params, searchParams }: PageProps<"/trosak/[id]">) {
         action={details.canEdit ? { href: `/trosak/${cost.id}/uredi${query}`, label: t.costView.edit } : undefined}
         strip={colour}
       />
-      <h1 className="title page-title">{cost.name}</h1>
+      {/* On a computer "Uredi" sits on the title's line (the bar above is hidden there). */}
+      <div className="title-row">
+        <h1 className="title page-title">{cost.name}</h1>
+        {details.canEdit && (
+          <Link href={`/trosak/${cost.id}/uredi${query}`} className="desk-only title-edit">
+            {t.costView.edit}
+          </Link>
+        )}
+      </div>
       <CostScreen
         details={details}
         students={mine.stay.students}

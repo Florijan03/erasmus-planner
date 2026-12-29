@@ -207,7 +207,12 @@ function render(
       return (
         <>
           <Topbar student={me} back={BACK_COSTS} action={{ href: "/trosak/c1/uredi", label: t.costView.edit }} />
-          <h1 className="title page-title">{details.cost.name}</h1>
+          <div className="title-row">
+            <h1 className="title page-title">{details.cost.name}</h1>
+            <Link href="/trosak/c1/uredi" className="desk-only title-edit">
+              {t.costView.edit}
+            </Link>
+          </div>
           <CostScreen
             details={details}
             students={myPlan.stay.students}

@@ -839,9 +839,17 @@ input[type="search"] {
     padding: 8px 48px 64px; /* the same on both sides, on every screen */
   }
 
-  /* A Trip has "Uredi" on its title's line instead (see TripScreen). */
-  body:has(.deskbar) .pane-main > .page:has(.trip-head) .topbar {
+  /* An open screen needs no bar above its title (there is no going back
+     beside the list); "Uredi" sits on the title's line (Trip, Cost). */
+  body:has(.deskbar) .panes[data-at="detail"] > .pane-main .topbar {
     display: none;
+  }
+
+  body:has(.deskbar) .title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
   }
 
   /* A Trip's band of tiles runs across the whole right side. */
@@ -942,7 +950,7 @@ input[type="search"] {
 
   body:has(.deskbar) .pane-toggle {
     position: absolute;
-    top: 14px;
+    top: 23px; /* level with the list's title */
     right: 14px;
     z-index: 4;
     display: grid;
@@ -960,7 +968,7 @@ input[type="search"] {
 
   /* Brought back from the left edge of the open screen. */
   body:has(.deskbar) .pane-main > .pane-toggle {
-    top: 22px;
+    top: 16px; /* level with the open screen's title */
     left: 6px;
     right: auto;
   }
@@ -976,4 +984,12 @@ input[type="search"] {
   body:has(.deskbar) .panes[data-hidden] > .pane-main > .page {
     max-width: none;
   }
+}
+
+.title-edit {
+  flex: none;
+  color: var(--tile);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
 }

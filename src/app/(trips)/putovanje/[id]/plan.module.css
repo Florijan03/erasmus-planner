@@ -825,3 +825,8 @@
   position: sticky;
   top: 12px;
 }
+
+.menuUp {
+  top: auto;
+  bottom: calc(100% + 2px);
+}

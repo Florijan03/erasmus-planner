@@ -789,6 +789,7 @@ function ItemMenu({ item, tripId, onOpen }: { item: PlanItem; tripId: string; on
   const { t } = useI18n();
   const p = t.plan;
   const [open, setOpen] = useState(false);
+  const [up, setUp] = useState(false); // opens above when there's no room below on screen
   const [confirming, setConfirming] = useState(false);
   const [deleting, startDeleting] = useTransition();
   const box = useRef<HTMLDivElement>(null);
@@ -814,7 +815,10 @@ function ItemMenu({ item, tripId, onOpen }: { item: PlanItem; tripId: string; on
         className={styles.menuButton}
         aria-label={p.more(item.name)}
         aria-expanded={open}
-        onClick={() => {
+        onClick={(e) => {
+          // The room under it on screen, less the tab bar of the app on a phone.
+          const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tabbar")) || 0;
+          setUp(window.innerHeight - bar - e.currentTarget.getBoundingClientRect().bottom < 170);
           setOpen(!open);
           setConfirming(false);
         }}
@@ -822,7 +826,7 @@ function ItemMenu({ item, tripId, onOpen }: { item: PlanItem; tripId: string; on
         <Icon size={18}>{KIND_ICONS.other}</Icon>
       </button>
       {open && (
-        <div className={styles.menu} role="menu">
+        <div className={up ? `${styles.menu} ${styles.menuUp}` : styles.menu} role="menu">
           {!item.place && (
             <button type="button" role="menuitem" onClick={() => choose("place")}>
               <PinGlyph size={15} />

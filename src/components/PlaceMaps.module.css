@@ -3,6 +3,7 @@
   border-radius: 16px;
   overflow: hidden;
   background: #dfe7f3;
+  box-shadow: 0 0 0 1px var(--rule); /* a thin edge, so the map stands off the page */
 }
 
 /* A plan item: a round pin in its Trip's colour with its kind's sign. */
