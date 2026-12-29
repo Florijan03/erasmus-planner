@@ -517,3 +517,20 @@ section.who {
     margin-left: auto;
   }
 }
+
+/* Dates shorter than the plan: which days go, and where their items go. */
+.shorter {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--orange) 12%, transparent);
+  font-size: 14px;
+}
+
+.shorter svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--orange);
+}

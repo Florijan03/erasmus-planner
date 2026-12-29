@@ -19,6 +19,7 @@ export type PlanItem = {
   status: PlanStatus;
   costId?: string | null; // the Trip Cost it was turned into
   place?: PlanPlace | null; // where it is on the map, if anyone put it there
+  day?: number | null; // its day on the Trip (1 is the first), or none yet
 };
 
 export type PlanPlace = { lat: number; lng: number };

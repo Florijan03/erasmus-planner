@@ -9,6 +9,7 @@ export type Trip = {
   name: string;
   startsOn: IsoDate | null; // both empty until the dates are decided
   endsOn: IsoDate | null;
+  dayCount?: number | null; // without dates, how many days it is planned for
   participantIds: string[]; // everyone on the Trip, its creator included
   deletedAt?: string | null; // in the Bin since
   deletedBy?: string | null;

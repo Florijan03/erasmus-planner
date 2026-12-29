@@ -236,6 +236,56 @@
   font-weight: 400;
 }
 
+/* "Koliko dana?" under the tick, for a Trip without dates. */
+.howMany {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.howManyQ {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.stepper button {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--track);
+  color: var(--tile);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.stepper button:disabled {
+  opacity: 0.4;
+}
+
+.stepper output {
+  min-width: 92px;
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1;
+  text-align: center;
+}
+
+.howMany small {
+  display: block;
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: 13px;
+}
+
 /* In the "Odredi datume" sheet: the calendar flat on the sheet. */
 .inline {
   padding: 0;

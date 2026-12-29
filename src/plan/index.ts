@@ -112,4 +112,5 @@ export {
   type PlanPlace,
   type PlanStatus,
 } from "./tripPlan";
+export { dayLabel, itemsOutside, MAX_PLAN_DAYS, planDay, tripDayCount, tripDays, type PlanDay } from "./planDays";
 export { distanceKm, placeLabel, placesFromNominatim, spotsFromPhoton, tripsNear, type Place, type Spot } from "./places";

@@ -10,17 +10,28 @@ import { PinMap, PlanMap, type MapItem } from "@/components/PlaceMaps";
 import { useI18n } from "@/i18n/I18n";
 import {
   BOOKING,
+  dayLabel,
   linkHost,
   nextPlanStatus,
   PLAN_KINDS,
   planGroups,
   type PlanItem,
+  type PlanDay,
   type PlanKind,
   type PlanPlace,
   type PlanStatus,
   type Spot,
 } from "@/plan";
-import { addPlanPlace, deletePlanItem, lookHere, savePlanItem, setPlanPlace, setPlanStatus, type PlanFormState } from "../planActions";
+import {
+  addPlanPlace,
+  deletePlanItem,
+  lookHere,
+  savePlanItem,
+  setPlanDay,
+  setPlanPlace,
+  setPlanStatus,
+  type PlanFormState,
+} from "../planActions";
 import { Combo, PinGlyph, PinStep, SpotConfirm, Suggestions, useNearSearch } from "./PlacePicking";
 import styles from "./plan.module.css";
 
@@ -30,9 +41,23 @@ type Where = { near: PlanPlace | null; home: PlanPlace | null; colour: string };
 
 const VALENCIA: PlanPlace = { lat: 39.4699, lng: -0.3763 };
 
-function mapItems(items: PlanItem[], colour: string): MapItem[] {
+// The items with a place, as pins; `days` numbers each with its day and
+// draws those in no day hollow (the map of every day).
+function mapItems(items: PlanItem[], colour: string, days = false): MapItem[] {
   return items.flatMap((item) =>
-    item.place ? [{ id: item.id, name: item.name, kind: item.kind, status: item.status, colour, ...item.place }] : [],
+    item.place
+      ? [
+          {
+            id: item.id,
+            name: item.name,
+            kind: item.kind,
+            status: item.status,
+            colour,
+            ...(days ? { badge: item.day ?? undefined, loose: !item.day } : {}),
+            ...item.place,
+          },
+        ]
+      : [],
   );
 }
 
@@ -74,8 +99,13 @@ const LINK_ICON = (
   <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
 );
 
-// A Trip's plan by kind. The circle ticks an item off (it moves to the bottom
-// of its group, crossed out); the rest of the row opens the item.
+// Which part of the plan shows: every day, the items in no day yet, or one day.
+type DayPick = "all" | "none" | number;
+
+// A Trip's plan by day, and within a day by kind. The bar of days picks what
+// shows (beside Popis · Karta on a phone); the circle ticks an item off (it
+// moves to the bottom of its group, crossed out); the rest of the row opens
+// the item, and its ⋯ moves it to another day.
 export function TripPlan({
   items,
   costIds,
@@ -85,6 +115,8 @@ export function TripPlan({
   onAddingChange,
   where,
   initialOpen,
+  leftOut,
+  days,
 }: {
   items: PlanItem[];
   costIds: string[];
@@ -94,11 +126,13 @@ export function TripPlan({
   onAddingChange: (adding: boolean) => void;
   where: Where;
   initialOpen?: string; // an item opened from the map of every Trip
+  leftOut?: string; // items new dates left without a day ("id:day,…")
+  days: PlanDay[];
 }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const p = t.plan;
-  const [shown, setStatus] = useOptimistic(items, (list, change: { id: string; status: PlanStatus }) =>
-    list.map((item) => (item.id === change.id ? { ...item, status: change.status } : item)),
+  const [shown, change] = useOptimistic(items, (list, c: { id: string; patch: Partial<PlanItem> }) =>
+    list.map((item) => (item.id === c.id ? { ...item, ...c.patch } : item)),
   );
   const [, startTransition] = useTransition();
   const [openId, setOpenId] = useState<string | null>(null);
@@ -117,115 +151,318 @@ export function TripPlan({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per asked item
   }, [initialOpen]);
   const [view, setView] = useState<"list" | "map">("list");
+  const [pick, setPick] = useState<DayPick>(leftOut ? "none" : "all");
+  // New dates left some items without a day: their notice, with "Bez dana" open.
+  const [notice, setNotice] = useState(leftOut);
+  const [noticeFor, setNoticeFor] = useState(leftOut);
+  if (leftOut !== noticeFor) {
+    setNoticeFor(leftOut);
+    setNotice(leftOut);
+    if (leftOut) setPick("none");
+  }
+  const moved = (notice ?? "").split(",").flatMap((pair) => {
+    const [id, day] = pair.split(":");
+    const item = shown.find((i) => i.id === id);
+    return item ? [{ item, from: Number(day) }] : [];
+  });
+  const [toast, setToast] = useState<string | null>(null);
+  const [pulse, setPulse] = useState<DayPick | null>(null);
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => setToast(null), 2600);
+    return () => clearTimeout(id);
+  }, [toast]);
   const wide = useWide();
   // Closed when the Student leaves the Trip (e.g. turning an item into a
   // Cost), so it isn't found open on coming back.
   useLayoutEffect(() => () => setOpenId(null), []);
   const opened = shown.find((item) => item.id === openId);
   const done = shown.filter((item) => item.status === "done").length;
+  const label = (day: number | null) => (day ? dayLabel(days[day - 1] ?? { day, date: null }, lang) : p.noDay);
+  const inPick = (item: PlanItem) =>
+    pick === "all" || (pick === "none" ? !item.day : item.day === pick);
 
   const roomy = useRoomy() && wide;
   const open = (id: string, how?: "edit" | "place") => {
     setOpenId(id);
     setOpenHow(how);
   };
-  const mapView = <PlanMapView items={shown} tripId={tripId} where={where} onOpen={(id) => open(id)} />;
-  const listView = shown.length === 0 ? (
-        <p className={styles.empty}>{p.empty}</p>
-      ) : (
-        <>
-          {planGroups(shown).map((group) => (
-            <section key={group.kind} className={styles.group}>
-              <h2>
-                <span>
-                  <Icon>{KIND_ICONS[group.kind]}</Icon>
-                  {p.kinds[group.kind]}
-                </span>
-                <small>
-                  {group.done}/{group.total}
-                </small>
-              </h2>
-              <ul className={styles.list}>
-                {group.items.map((item) => {
-                  const isDone = item.status === "done";
-                  return (
-                    <li key={item.id} className={isDone ? styles.done : undefined}>
-                      <button
-                        type="button"
-                        className={styles.tick}
-                        aria-pressed={isDone}
-                        aria-label={isDone ? p.markUndone(item.name) : p.markDone(item.name)}
-                        onClick={() => changeStatus(item, nextPlanStatus(item.status))}
-                      >
-                        {isDone && (
-                          <Icon size={14}>
-                            <path d="M5 12.5l4.5 4.5L19 7.5" />
-                          </Icon>
-                        )}
-                      </button>
-                      <button type="button" className={styles.item} onClick={() => open(item.id)}>
-                        <b>{item.name}</b>
-                        {item.url && (
-                          <span className={styles.host}>
-                            <Icon size={13}>{LINK_ICON}</Icon>
-                            {linkHost(item.url)}
-                          </span>
-                        )}
-                      </button>
-                      {item.status === "booked" && <span className={styles.booked}>{p.booked}</span>}
-                      {item.status === "to_book" && <span className={styles.toBook}>{p.toBook}</span>}
-                      <ItemMenu item={item} tripId={tripId} onOpen={(how) => open(item.id, how)} />
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
-        </>
-      );
+
+  // The bar of days stays at the top while the plan scrolls; picking a day
+  // brings the plan's start back under it.
+  const top = useRef<HTMLDivElement>(null);
+  const chips = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const el = top.current;
+    if (!el) return;
+    const watch = new IntersectionObserver(([entry]) => setStuck(!entry.isIntersecting), {
+      root: el.closest(".pane-main"),
+    });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  useEffect(() => {
+    const bar = chips.current;
+    const on = bar?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (!bar || !on) return;
+    const left = on.getBoundingClientRect().left - bar.getBoundingClientRect().left + bar.scrollLeft;
+    if (left < bar.scrollLeft + 8 || left + on.offsetWidth > bar.scrollLeft + bar.clientWidth - 24)
+      bar.scrollTo({ left: Math.max(0, left - bar.clientWidth / 2 + on.offsetWidth / 2), behavior: "smooth" });
+  }, [pick]);
+  function choose(next: DayPick) {
+    setPick(next);
+    if (stuck) top.current?.scrollIntoView({ block: "start" });
+  }
+
+  function moveTo(item: PlanItem, day: number | null) {
+    if ((item.day ?? null) === day) return;
+    startTransition(async () => {
+      change({ id: item.id, patch: { day } });
+      await setPlanDay(item.id, tripId, day);
+    });
+    setToast(p.movedTo(item.name, label(day)));
+    setPulse(day ?? "none");
+  }
 
   function changeStatus(item: PlanItem, status: PlanStatus) {
     startTransition(async () => {
-      setStatus({ id: item.id, status });
+      change({ id: item.id, patch: { status } });
       await setPlanStatus(item.id, tripId, status);
     });
   }
 
+  function closeNotice() {
+    setNotice(undefined);
+    router.replace(`${window.location.pathname}?prikaz=plan`, { scroll: false });
+  }
+
+  const groups = (list: PlanItem[]) =>
+    planGroups(list).map((group) => (
+      <section key={group.kind} className={styles.group}>
+        <h2>
+          <span>
+            <Icon>{KIND_ICONS[group.kind]}</Icon>
+            {p.kinds[group.kind]}
+          </span>
+          <small>
+            {group.done}/{group.total}
+          </small>
+        </h2>
+        <ul className={styles.list}>
+          {group.items.map((item) => {
+            const isDone = item.status === "done";
+            return (
+              <li key={item.id} className={isDone ? styles.done : undefined}>
+                <button
+                  type="button"
+                  className={styles.tick}
+                  aria-pressed={isDone}
+                  aria-label={isDone ? p.markUndone(item.name) : p.markDone(item.name)}
+                  onClick={() => changeStatus(item, nextPlanStatus(item.status))}
+                >
+                  {isDone && (
+                    <Icon size={14}>
+                      <path d="M5 12.5l4.5 4.5L19 7.5" />
+                    </Icon>
+                  )}
+                </button>
+                <button type="button" className={styles.item} onClick={() => open(item.id)}>
+                  <b>{item.name}</b>
+                  {item.url && (
+                    <span className={styles.host}>
+                      <Icon size={13}>{LINK_ICON}</Icon>
+                      {linkHost(item.url)}
+                    </span>
+                  )}
+                </button>
+                {item.status === "booked" && <span className={styles.booked}>{p.booked}</span>}
+                {item.status === "to_book" && <span className={styles.toBook}>{p.toBook}</span>}
+                <ItemMenu
+                  item={item}
+                  tripId={tripId}
+                  days={days.map((d) => ({ day: d.day, label: label(d.day) }))}
+                  onOpen={(how) => open(item.id, how)}
+                  onMove={(day) => moveTo(item, day)}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ));
+
+  const ofDay = (day: number | null) => shown.filter((item) => (item.day ?? null) === day);
+  const listView =
+    shown.length === 0 ? (
+      <p className={styles.empty}>{p.empty}</p>
+    ) : pick === "all" ? (
+      // Every day one under the other, what is in no day at the end.
+      [...days.map((d) => d.day), null].map((day) => {
+        const list = ofDay(day);
+        return (
+          <section key={day ?? "none"} className={styles.dayPart}>
+            <h2 className={day ? styles.dayHead : `${styles.dayHead} ${styles.dayHeadNone}`}>
+              <span>{label(day)}</span>
+              {list.length > 0 && (
+                <small>
+                  {list.filter((i) => i.status === "done").length}/{list.length}
+                </small>
+              )}
+            </h2>
+            {list.length > 0 ? groups(list) : <p className={styles.dayEmpty}>{day ? p.dayEmptyShort : p.noDayEmptyShort}</p>}
+          </section>
+        );
+      })
+    ) : shown.some(inPick) ? (
+      groups(shown.filter(inPick))
+    ) : (
+      <p className={styles.dayEmptyBig}>
+        {pick === "none" ? (
+          p.noDayEmpty
+        ) : (
+          <>
+            {p.dayEmpty}
+            <br />
+            {p.dayEmptyHint}
+          </>
+        )}
+      </p>
+    );
+
+  const alert = !!notice && moved.some(({ item }) => !item.day);
+  const bar = (
+    <div className={styles.chips} ref={chips} role="group" aria-label={p.days}>
+      {(["all", "none", ...days.map((d) => d.day)] as DayPick[]).map((d) => (
+        <button
+          key={d}
+          type="button"
+          aria-pressed={pick === d}
+          className={[
+            d === "none" ? styles.chipNone : "",
+            d === "none" && alert ? styles.chipAlert : "",
+            pulse === d ? styles.chipPulse : "",
+          ].join(" ")}
+          onAnimationEnd={() => setPulse(null)}
+          onClick={() => choose(d)}
+        >
+          {d === "all" ? p.allDays : label(d === "none" ? null : d)}
+        </button>
+      ))}
+    </div>
+  );
+  const pickedDay = typeof pick === "number" ? pick : null;
+  const mapView = (
+    <PlanMapView
+      items={shown}
+      pick={pick}
+      legend={
+        pick === "all"
+          ? p.mapAll
+          : shown.some((i) => inPick(i) && i.place)
+            ? p.mapDay(label(pickedDay), shown.filter((i) => inPick(i) && i.place).length)
+            : p.mapDayEmpty
+      }
+      day={pickedDay}
+      tripId={tripId}
+      where={where}
+      beside={roomy}
+      onOpen={(id) => open(id)}
+      onAdded={(day) => setToast(p.addedTo(label(day)))}
+    />
+  );
+  const progress = shown.length > 0 && (
+    <div className={styles.progress}>
+      <span aria-hidden>
+        <i style={{ width: `${(done / shown.length) * 100}%` }} />
+      </span>
+      <small>{p.progress(done, shown.length)}</small>
+    </div>
+  );
+
   return (
     <>
-      {shown.length > 0 && (
-        <div className={styles.progress}>
-          <span aria-hidden>
-            <i style={{ width: `${(done / shown.length) * 100}%` }} />
-          </span>
-          <small>{p.progress(done, shown.length)}</small>
-        </div>
-      )}
       {/* With the whole width (a computer, the list of Trips put away) the
-          plan sits beside its map; else the list or the map, the map there
-          even before the first item, to start from a pin. */}
+          plan is on the left and its map down the right; else the list or
+          the map, the map there even before the first item, to start from a pin. */}
       {roomy ? (
-        <div className={styles.split}>
-          <div>{listView}</div>
-          <div className={styles.splitMap}>{mapView}</div>
+        <div className={styles.progressAdd}>
+          {progress || <span />}
+          <button type="button" className={`btn ${styles.deskAddButton}`} onClick={() => onAddingChange(true)}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            {p.add}
+          </button>
         </div>
       ) : (
-        <>
-          <div className={styles.views} role="group" aria-label={`${t.spot.list} · ${t.spot.map}`}>
-            {(["list", "map"] as const).map((v) => (
-              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
-                {v === "list" ? t.spot.list : t.spot.map}
-              </button>
-            ))}
+        progress
+      )}
+      <div ref={top} className={styles.stripTop} />
+      <div className={stuck ? `${styles.strip} ${styles.stuck}` : styles.strip}>
+        {roomy ? (
+          bar
+        ) : (
+          <div className={styles.stripRow}>
+            <div className={styles.views} role="group" aria-label={`${t.spot.list} · ${t.spot.map}`}>
+              {(["list", "map"] as const).map((v) => (
+                <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+                  {v === "list" ? t.spot.list : t.spot.map}
+                </button>
+              ))}
+            </div>
+            {bar}
           </div>
-          {view === "map" ? mapView : listView}
+        )}
+      </div>
+      {notice && moved.length > 0 && (
+        <div className={styles.leftOut} role="status">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5M12 8v.01" />
+          </svg>
+          <p>
+            {p.leftOut(
+              days.length,
+              moved.map(({ item }) => item.name),
+              [...new Set(moved.map(({ from }) => from))],
+            )}
+          </p>
+          <button type="button" aria-label={t.close} onClick={closeNotice}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+      )}
+      {roomy ? (
+        <>
+          {listView}
+          <div className={styles.beside}>
+            <div className={styles.besideMap}>{mapView}</div>
+          </div>
         </>
+      ) : view === "map" ? (
+        mapView
+      ) : (
+        listView
       )}
 
       {adding && (
         <Sheet label={p.newTitle} onClose={() => onAddingChange(false)}>
           <h2 className={styles.sheetTitle}>{p.newTitle}</h2>
-          <PlanForm tripId={tripId} where={where} faint={mapItems(shown, where.colour)} onDone={() => onAddingChange(false)} />
+          <PlanForm
+            tripId={tripId}
+            where={where}
+            days={days}
+            day={pickedDay}
+            faint={mapItems(shown, where.colour)}
+            onDone={(day) => {
+              onAddingChange(false);
+              setToast(p.addedTo(label(day)));
+              setPulse(day ?? "none");
+            }}
+          />
         </Sheet>
       )}
 
@@ -237,11 +474,27 @@ export function TripPlan({
           tripId={tripId}
           students={students}
           where={where}
+          days={days}
           faint={mapItems(shown.filter((i) => i.id !== opened.id), where.colour)}
           start={openHow}
           onStatus={(status) => changeStatus(opened, status)}
+          onDay={(day) => moveTo(opened, day)}
+          onSaved={(day) => {
+            if ((opened.day ?? null) !== day) {
+              setToast(p.movedTo(opened.name, label(day)));
+              setPulse(day ?? "none");
+            }
+          }}
           onClose={() => setOpenId(null)}
         />
+      )}
+      {toast && (
+        <div className={styles.toast} role="status">
+          <Icon size={16}>
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </Icon>
+          <span>{toast}</span>
+        </div>
       )}
     </>
   );
@@ -254,16 +507,20 @@ function PlanForm({
   tripId,
   item,
   where,
+  days,
+  day: startDay = null,
   faint = [],
   onDone,
 }: {
   tripId: string;
   item?: PlanItem;
   where?: Where;
+  days: PlanDay[];
+  day?: number | null; // a new item goes in the day being looked at
   faint?: MapItem[];
-  onDone: () => void;
+  onDone: (day: number | null) => void;
 }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const p = t.plan;
   const s = t.spot;
   const [kind, setKind] = useState<PlanKind>(item?.kind ?? "visit");
@@ -272,11 +529,12 @@ function PlanForm({
   const [place, setPlace] = useState<(PlanPlace & { label?: string }) | null>(null);
   const [looking, setLooking] = useState<Spot | null>(null);
   const [pinning, setPinning] = useState(false);
+  const [day, setDay] = useState<number | null>(item ? (item.day ?? null) : startDay);
   const finding = !item && !!where && kind === "visit" && !place && !looking;
   const search = useNearSearch(finding ? name : "", where?.near ?? null);
   const [state, save, saving] = useActionState(savePlanItem, {} as PlanFormState);
   useEffect(() => {
-    if (state.saved) onDone();
+    if (state.saved) onDone(day);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per save
   }, [state.saved]);
 
@@ -360,6 +618,14 @@ function PlanForm({
       )}
       <input name="url" defaultValue={item?.url ?? ""} placeholder={p.linkPlaceholder} aria-label={p.link} inputMode="url" autoComplete="off" />
       <textarea name="note" defaultValue={item?.note ?? ""} placeholder={p.notePlaceholder} aria-label={p.note} rows={2} />
+      <DayPicker
+        days={days}
+        value={day}
+        onChange={setDay}
+        hint={item ? p.dayHintEdit : p.dayHintNew}
+        label={(d) => (d ? dayLabel(days[d - 1], lang) : p.noDay)}
+      />
+      <input type="hidden" name="day" value={day ?? ""} />
       {/* To book or booked, or neither; a done item stays done unless one is picked. */}
       <input type="hidden" name="status" value={booking ?? (item?.status === "done" ? "done" : "want")} />
       <div className={styles.booking} role="group" aria-label={p.booking}>
@@ -390,9 +656,12 @@ function ItemSheet({
   tripId,
   students,
   where,
+  days,
   faint,
   start,
   onStatus,
+  onDay,
+  onSaved,
   onClose,
 }: {
   item: PlanItem;
@@ -400,12 +669,15 @@ function ItemSheet({
   tripId: string;
   students: Student[];
   where: Where;
+  days: PlanDay[];
   faint: MapItem[];
   start?: "edit" | "place"; // opened from its ⋯ menu straight into editing or its place
   onStatus: (status: PlanStatus) => void;
+  onDay: (day: number | null) => void; // moved to another day, there and then
+  onSaved: (day: number | null) => void; // edited, with the day it is in now
   onClose: () => void;
 }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const p = t.plan;
   const [editing, setEditing] = useState(start === "edit");
   const [confirming, setConfirming] = useState(false);
@@ -418,7 +690,15 @@ function ItemSheet({
         <>
           <h2 className={styles.sheetTitle}>{p.editTitle}</h2>
           {/* Saved: the sheet goes. */}
-          <PlanForm tripId={tripId} item={item} onDone={onClose} />
+          <PlanForm
+            tripId={tripId}
+            item={item}
+            days={days}
+            onDone={(day) => {
+              onSaved(day);
+              onClose();
+            }}
+          />
         </>
       ) : (
         <>
@@ -451,6 +731,13 @@ function ItemSheet({
               <span>{p.open} ›</span>
             </a>
           )}
+          <DayPicker
+            days={days}
+            value={item.day ?? null}
+            onChange={onDay}
+            hint={p.dayHintEdit}
+            label={(d) => (d ? dayLabel(days[d - 1], lang) : p.noDay)}
+          />
           <div className={styles.statuses} role="radiogroup" aria-label={p.status}>
             {([...BOOKING, "done"] as const).map((status) => (
               <button
@@ -594,18 +881,32 @@ function ItemPlace({
 // button or by pressing and holding the map, and open an item from its pin.
 function PlanMapView({
   items,
+  pick,
+  legend,
+  day,
   tripId,
   where,
+  beside,
   onOpen,
+  onAdded,
 }: {
   items: PlanItem[];
+  pick: DayPick; // every day (each pin with its day's number), no day, or one day
+  legend: string;
+  day: number | null; // where a place added here goes
   tripId: string;
   where: Where;
+  beside: boolean; // down the right of a computer's screen, beside the plan
   onOpen: (id: string) => void;
+  onAdded: (day: number | null) => void;
 }) {
   const { t } = useI18n();
   const s = t.spot;
-  const placed = mapItems(items, where.colour);
+  const placed = mapItems(
+    items.filter((item) => pick === "all" || (pick === "none" ? !item.day : item.day === pick)),
+    where.colour,
+    typeof pick !== "number",
+  );
   const centre = where.near ?? placed[0] ?? where.home ?? VALENCIA;
   const [query, setQuery] = useState("");
   const [looking, setLooking] = useState<Spot | null>(null);
@@ -616,15 +917,18 @@ function PlanMapView({
   useLayoutEffect(() => () => setFull(false), []);
   const search = useNearSearch(looking ? "" : query, where.near);
 
+  const added = () => onAdded(day);
+
   return (
-    <div className={styles.mapView}>
-      <p className={styles.mapCount}>{s.onMapCount(placed.length, items.length)}</p>
+    <div className={beside ? `${styles.mapView} ${styles.mapBeside}` : styles.mapView}>
       {where.near && (
-        <Combo
-          field={<input className={styles.search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={s.searchPlaceholder} placeholder={s.searchPlaceholder} autoComplete="off" />}
-        >
-          {(close) => !looking && <Suggestions search={search} onPick={setLooking} onByHand={() => setPinning(true)} onClose={close} />}
-        </Combo>
+        <div className={beside ? styles.besideSearch : undefined}>
+          <Combo
+            field={<input className={styles.search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={s.searchPlaceholder} placeholder={s.searchPlaceholder} autoComplete="off" />}
+          >
+            {(close) => !looking && <Suggestions search={search} onPick={setLooking} onByHand={() => setPinning(true)} onClose={close} />}
+          </Combo>
+        </div>
       )}
       <div className={full ? `${styles.mapBox} ${styles.mapFull}` : styles.mapBox}>
         <PlanMap
@@ -632,7 +936,7 @@ function PlanMapView({
           items={placed}
           centre={centre}
           spot={looking ?? naming}
-          height={full ? "100%" : 340}
+          height={full || beside ? "100%" : 340}
           onItem={onOpen}
           onPress={setNaming}
           onTap={({ name, ...at }) =>
@@ -657,7 +961,12 @@ function PlanMapView({
           )}
         </button>
       </div>
-      <p className={styles.mapHint}>{s.tapHint}</p>
+      {!beside && (
+        <>
+          <p className={styles.mapCount}>{legend}</p>
+          <p className={styles.mapHint}>{s.tapHint}</p>
+        </>
+      )}
 
       {pinning && (
         <Sheet label={s.putPin} onClose={() => setPinning(false)}>
@@ -666,10 +975,12 @@ function PlanMapView({
             tripId={tripId}
             spot={null}
             at={centre}
+            day={day}
             pin={{ faint: placed }}
             onDone={() => {
               setPinning(false);
               setQuery("");
+              added();
             }}
           />
         </Sheet>
@@ -686,10 +997,12 @@ function PlanMapView({
             tripId={tripId}
             spot={looking}
             at={(looking ?? naming)!}
+            day={day}
             onDone={() => {
               setLooking(null);
               setNaming(null);
               setQuery("");
+              added();
             }}
           />
         </Sheet>
@@ -703,12 +1016,14 @@ function NewPlace({
   tripId,
   spot,
   at: given,
+  day,
   pin,
   onDone,
 }: {
   tripId: string;
   spot: Spot | null;
   at: PlanPlace;
+  day: number | null; // the day being looked at, where it goes
   pin?: { faint: MapItem[] }; // put by hand here: the map to move under the pin
   onDone: () => void;
 }) {
@@ -737,7 +1052,7 @@ function NewPlace({
       onSubmit={(e) => {
         e.preventDefault();
         startSaving(async () => {
-          const id = await addPlanPlace(tripId, { name, kind, place: { lat: at.lat, lng: at.lng } });
+          const id = await addPlanPlace(tripId, { name, kind, day, place: { lat: at.lat, lng: at.lng } });
           if (id) onDone();
           else setFailed(true);
         });
@@ -783,16 +1098,31 @@ function NewPlace({
   );
 }
 
-// ⋯ beside an item: add its place (when it has none), edit it, or delete it
-// (asked once more).
-function ItemMenu({ item, tripId, onOpen }: { item: PlanItem; tripId: string; onOpen: (how: "edit" | "place") => void }) {
+// ⋯ beside an item: add its place (when it has none), edit it, move it to
+// another day (a list of the days in the same menu), or delete it (asked
+// once more).
+function ItemMenu({
+  item,
+  tripId,
+  days,
+  onOpen,
+  onMove,
+}: {
+  item: PlanItem;
+  tripId: string;
+  days: { day: number; label: string }[];
+  onOpen: (how: "edit" | "place") => void;
+  onMove: (day: number | null) => void;
+}) {
   const { t } = useI18n();
   const p = t.plan;
   const [open, setOpen] = useState(false);
+  const [moving, setMoving] = useState(false);
   const [up, setUp] = useState(false); // opens above when there's no room below on screen
   const [confirming, setConfirming] = useState(false);
   const [deleting, startDeleting] = useTransition();
   const box = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
     const outside = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
@@ -804,28 +1134,83 @@ function ItemMenu({ item, tripId, onOpen }: { item: PlanItem; tripId: string; on
       document.removeEventListener("keydown", escape);
     };
   }, [open]);
+  // The room under it on screen, less the tab bar of the app on a phone.
+  const roomFor = (height: number) => {
+    const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tabbar")) || 0;
+    const below = window.innerHeight - bar - (button.current?.getBoundingClientRect().bottom ?? 0);
+    setUp(below < height);
+  };
   const choose = (how: "edit" | "place") => {
     setOpen(false);
     onOpen(how);
   };
+  const tick = (
+    <span className={styles.menuCheck}>
+      <Icon size={16}>
+        <path d="M5 12.5l4.5 4.5L19 7.5" />
+      </Icon>
+    </span>
+  );
   return (
     <div ref={box} className={styles.menuBox}>
       <button
+        ref={button}
         type="button"
         className={styles.menuButton}
         aria-label={p.more(item.name)}
         aria-expanded={open}
-        onClick={(e) => {
-          // The room under it on screen, less the tab bar of the app on a phone.
-          const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tabbar")) || 0;
-          setUp(window.innerHeight - bar - e.currentTarget.getBoundingClientRect().bottom < 170);
+        onClick={() => {
+          roomFor(200);
           setOpen(!open);
+          setMoving(false);
           setConfirming(false);
         }}
       >
         <Icon size={18}>{KIND_ICONS.other}</Icon>
       </button>
-      {open && (
+      {open && moving && (
+        <div className={up ? `${styles.menu} ${styles.menuUp}` : styles.menu} role="menu" aria-label={p.moveTitle}>
+          <button type="button" className={styles.menuHead} onClick={() => setMoving(false)}>
+            <Icon size={18}>
+              <path d="M15 5l-7 7 7 7" />
+            </Icon>
+            {p.moveTitle}
+          </button>
+          {days.map((d) => (
+            <button
+              key={d.day}
+              type="button"
+              role="menuitemradio"
+              aria-checked={item.day === d.day}
+              className={item.day === d.day ? styles.menuCurrent : undefined}
+              onClick={() => {
+                setOpen(false);
+                onMove(d.day);
+              }}
+            >
+              <span className={styles.menuDot} aria-hidden />
+              {d.label}
+              {item.day === d.day && tick}
+            </button>
+          ))}
+          <span className={styles.menuRule} aria-hidden />
+          <button
+            type="button"
+            role="menuitemradio"
+            aria-checked={!item.day}
+            className={!item.day ? styles.menuCurrent : undefined}
+            onClick={() => {
+              setOpen(false);
+              onMove(null);
+            }}
+          >
+            <span className={`${styles.menuDot} ${styles.menuDotNone}`} aria-hidden />
+            {p.noDay}
+            {!item.day && tick}
+          </button>
+        </div>
+      )}
+      {open && !moving && (
         <div className={up ? `${styles.menu} ${styles.menuUp}` : styles.menu} role="menu">
           {!item.place && (
             <button type="button" role="menuitem" onClick={() => choose("place")}>
@@ -836,6 +1221,26 @@ function ItemMenu({ item, tripId, onOpen }: { item: PlanItem; tripId: string; on
           <button type="button" role="menuitem" onClick={() => choose("edit")}>
             <PencilIcon />
             {p.edit}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              roomFor(62 + (days.length + 1) * 44);
+              setMoving(true);
+              setConfirming(false);
+            }}
+          >
+            <Icon size={18}>
+              <rect x="3" y="5" width="18" height="15" rx="2" />
+              <path d="M3 10h18M8 3v4M16 3v4M10 15h5M13 13l2 2-2 2" />
+            </Icon>
+            {p.move}
+            <span className={styles.menuChevron} aria-hidden>
+              <Icon size={16}>
+                <path d="M9 5l7 7-7 7" />
+              </Icon>
+            </span>
           </button>
           {confirming ? (
             <button
@@ -861,6 +1266,45 @@ function ItemMenu({ item, tripId, onOpen }: { item: PlanItem; tripId: string; on
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+// The days as a row of buttons, "Bez dana" first: an item's day.
+function DayPicker({
+  days,
+  value,
+  onChange,
+  hint,
+  label,
+}: {
+  days: PlanDay[];
+  value: number | null;
+  onChange: (day: number | null) => void;
+  hint: string;
+  label: (day: number | null) => string;
+}) {
+  const { t } = useI18n();
+  return (
+    <div className={styles.dayField}>
+      <p className={styles.dayFieldLabel}>
+        {t.plan.day}
+        <small>{hint}</small>
+      </p>
+      <div className={styles.dayRow} role="radiogroup" aria-label={t.plan.day}>
+        {[null, ...days.map((d) => d.day)].map((d) => (
+          <button
+            key={d ?? "none"}
+            type="button"
+            role="radio"
+            aria-checked={value === d}
+            className={d === null ? styles.dayRowNone : undefined}
+            onClick={() => onChange(d)}
+          >
+            {label(d)}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

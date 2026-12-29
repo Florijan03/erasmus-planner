@@ -20,6 +20,33 @@
   cursor: pointer;
 }
 
+.item {
+  position: relative;
+}
+
+/* An item in no day yet. */
+.loose {
+  border: 2px dashed var(--c);
+  background: var(--card);
+  color: var(--c);
+}
+
+/* Its day, on the map of every day. */
+.item i {
+  position: absolute;
+  top: -8px;
+  right: -9px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 3px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 700 10px/17px var(--font-text);
+  font-style: normal;
+  text-align: center;
+}
+
 .booked {
   box-shadow: 0 0 0 2px var(--c), 0 2px 6px rgb(0 0 0 / 0.28);
 }

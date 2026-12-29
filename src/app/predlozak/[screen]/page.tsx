@@ -52,6 +52,7 @@ const SCREENS = [
   "putovanje-bez-datuma",
   "uredi-bez-datuma",
   "plan-putovanja",
+  "plan-premjesteno",
   "trosak-iz-plana",
   "trosak",
   "novi-trosak",
@@ -78,6 +79,7 @@ const DESK: Record<string, Desk> = {
   "desk-putovanja": ["trips", "putovanja", "index", null],
   "desk-putovanje": ["trips", "putovanja", "detail", "putovanje"],
   "desk-plan": ["trips", "putovanja", "detail", "plan-putovanja"],
+  "desk-premjesteno": ["trips", "putovanja", "detail", "plan-premjesteno"],
   "desk-karta": ["trips", "karta-putovanja", "detail", "putovanje"],
   "desk-bez-datuma": ["trips", "putovanja", "detail", "putovanje-bez-datuma"],
   "desk-novo-putovanje": ["trips", "putovanja", "form", "novo-putovanje"],
@@ -196,6 +198,8 @@ function render(
     }
     case "plan-putovanja":
       return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="sevilla" planItems={sevillaPlan} prikaz="plan" home={valencia} placeSuggestions={[]} />;
+    case "plan-premjesteno":
+      return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="sevilla" planItems={sevillaPlan} prikaz="plan" premjesteno="p7:4,p8:5" home={valencia} placeSuggestions={[]} />;
     case "uredi-putovanje":
       return <TripEditScreen student={me} mine={myPlan} tripId="sevilla" home={valencia} />;
     case "putovanje-bez-datuma":

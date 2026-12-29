@@ -12,6 +12,8 @@ import {
   formatTripDates,
   monthName,
   stayMonths,
+  tripDayCount,
+  tripDays,
   tripNights,
   tripView,
   type CostLine,
@@ -42,6 +44,7 @@ export function TripScreen({
   placeSuggestions,
   prikaz,
   stavka,
+  premjesteno,
   obavijest,
 }: {
   student: Student;
@@ -53,6 +56,7 @@ export function TripScreen({
   placeSuggestions: Place[];
   prikaz?: string;
   stavka?: string; // a plan item to open
+  premjesteno?: string; // plan items new dates left without a day ("id:day,…")
   obavijest?: string;
 }) {
   const lang = student.language;
@@ -120,6 +124,8 @@ export function TripScreen({
           min={mine.stay.arrivesOn}
           max={mine.stay.departsOn}
           otherTrips={otherTrips(mine.plan.trips ?? [], trip.id)}
+          dayCount={tripDayCount(trip)}
+          items={planItems}
         />
       ) : (
         <p className={styles.when}>
@@ -181,6 +187,8 @@ export function TripScreen({
       <TripTabs
         initial={prikaz === "plan" || stavka ? "plan" : "costs"}
         initialOpen={stavka}
+        leftOut={premjesteno}
+        days={tripDays(trip)}
         where={{ near: trip.place ? { lat: trip.place.lat, lng: trip.place.lng } : null, home, colour }}
         items={planItems}
         costIds={view.categories.flatMap((c) => c.costs.map((line) => line.cost.id))}

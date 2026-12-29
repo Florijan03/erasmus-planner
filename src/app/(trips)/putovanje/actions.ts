@@ -8,7 +8,7 @@ import { getTrip } from "@/lib/trips";
 import { createClient } from "@/lib/supabase/server";
 import { listCosts } from "@/lib/costs";
 import { countryAt } from "@/lib/geocode";
-import { checkTripDates, tripCostsToCopy, type Language } from "@/plan";
+import { checkTripDates, MAX_PLAN_DAYS, tripCostsToCopy, tripDayCount, type Language } from "@/plan";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -17,7 +17,8 @@ function text(form: FormData, name: string) {
 }
 
 // Reads and checks a Trip's name and dates (none with "Datume određujem
-// kasnije"); on a problem, goes back to `page` with ?greska=<code>.
+// kasnije", then how many days it is planned for); on a problem, goes back to
+// `page` with ?greska=<code>.
 async function tripFields(form: FormData, page: string) {
   const student = await getCurrentStudent();
   const stay = await getMyStay(student.id);
@@ -25,13 +26,34 @@ async function tripFields(form: FormData, page: string) {
 
   const name = text(form, "name");
   if (!name) redirect(`${page}?greska=podaci`, RedirectType.replace);
-  if (form.get("datesLater") === "on") return { stay, fields: { name, starts_on: null, ends_on: null } };
+  if (form.get("datesLater") === "on") {
+    const days = Math.round(Number(text(form, "dayCount")));
+    const day_count = Number.isFinite(days) ? Math.min(MAX_PLAN_DAYS, Math.max(1, days)) : 1;
+    return { stay, fields: { name, starts_on: null, ends_on: null, day_count } };
+  }
   const starts_on = text(form, "startsOn");
   const ends_on = text(form, "endsOn");
   if (!DATE.test(starts_on) || !DATE.test(ends_on)) redirect(`${page}?greska=podaci`, RedirectType.replace);
   const problem = checkTripDates(stay, starts_on, ends_on);
   if (problem) redirect(`${page}?greska=${problem}`, RedirectType.replace);
-  return { stay, fields: { name, starts_on, ends_on } };
+  return { stay, fields: { name, starts_on, ends_on, day_count: null } };
+}
+
+// The plan items a Trip's new days leave without a day (the database does
+// that, see 0027_plan_days), as "id:day" for the notice on its plan.
+async function itemsLeftOut(
+  tripId: string,
+  days: { starts_on: string | null; ends_on: string | null; day_count: number | null },
+): Promise<string> {
+  const count = tripDayCount({ startsOn: days.starts_on, endsOn: days.ends_on, dayCount: days.day_count });
+  const supabase = await createClient();
+  const { data } = await supabase.from("trip_plan_items").select("id, day").eq("trip_id", tripId).gt("day", count);
+  return (data ?? []).slice(0, 20).map((item) => `${item.id}:${item.day}`).join(",");
+}
+
+// Back on a Trip's plan with the items that were left without a day, if any.
+function withLeftOut(path: string, leftOut: string): string {
+  return leftOut ? `${path}${path.includes("?") ? "&" : "?"}prikaz=plan&premjesteno=${leftOut}` : path;
 }
 
 // A place picked on the map for a new Trip (?mjesto=…), carried by the form;
@@ -91,6 +113,7 @@ export async function updateTrip(form: FormData) {
   // A new name may be a new place: the Trip asks where it goes again.
   const before = await getTrip(id);
   const renamed = before && before.name !== fields.name;
+  const leftOut = await itemsLeftOut(id, fields);
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("trips")
@@ -103,7 +126,7 @@ export async function updateTrip(form: FormData) {
     .select("id");
   if (error || data.length === 0) redirect(`${page}?greska=spremanje`, RedirectType.replace);
   revalidatePath("/", "layout"); // the Trips beside it on a computer (see Panes)
-  redirect(`/putovanje/${id}?gotovo`, RedirectType.replace);
+  redirect(withLeftOut(`/putovanje/${id}?gotovo`, leftOut), RedirectType.replace);
 }
 
 // Sends a Trip and its Costs to the Bin. Only its creator may.
@@ -156,7 +179,13 @@ export async function copyTrip(form: FormData) {
   const supabase = await createClient();
   const { data: copy, error } = await supabase
     .from("trips")
-    .insert({ stay_id: stay.id, name: `${trip.name} (kopija)`, starts_on: trip.startsOn, ends_on: trip.endsOn })
+    .insert({
+      stay_id: stay.id,
+      name: `${trip.name} (kopija)`,
+      starts_on: trip.startsOn,
+      ends_on: trip.endsOn,
+      day_count: trip.dayCount ?? null,
+    })
     .select("id")
     .single();
   if (error) redirect(`/putovanje/${id}/uredi?greska=spremanje`, RedirectType.replace);
@@ -201,8 +230,9 @@ export async function copyTrip(form: FormData) {
 
 export type DatesState = { error?: string };
 
-// "Odredi datume" on a Trip without dates: only its dates change; back on the
-// Trip, which now counts in its month.
+// "Odredi datume" on a Trip without dates: only its dates change, and its days
+// get them; back on the Trip, which now counts in its month (on its plan when
+// some items lost their day).
 export async function setTripDates(_: DatesState, form: FormData): Promise<DatesState> {
   const student = await getCurrentStudent();
   const stay = await getMyStay(student.id);
@@ -213,9 +243,14 @@ export async function setTripDates(_: DatesState, form: FormData): Promise<Dates
   if (!DATE.test(starts_on) || !DATE.test(ends_on)) return { error: "podaci" };
   const problem = checkTripDates(stay, starts_on, ends_on);
   if (problem) return { error: problem };
+  const leftOut = await itemsLeftOut(id, { starts_on, ends_on, day_count: null });
   const supabase = await createClient();
-  const { data, error } = await supabase.from("trips").update({ starts_on, ends_on }).eq("id", id).select("id");
+  const { data, error } = await supabase
+    .from("trips")
+    .update({ starts_on, ends_on, day_count: null })
+    .eq("id", id)
+    .select("id");
   if (error || data.length === 0) return { error: "spremanje" };
   revalidatePath("/", "layout"); // the Trips beside it on a computer (see Panes)
-  redirect(`/putovanje/${id}`, RedirectType.replace);
+  redirect(withLeftOut(`/putovanje/${id}`, leftOut), RedirectType.replace);
 }

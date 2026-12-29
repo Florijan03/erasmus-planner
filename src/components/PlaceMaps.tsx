@@ -9,7 +9,15 @@ import styles from "./PlaceMaps.module.css";
 
 // A plan item on a map: a small round pin in its Trip's colour with its kind's
 // sign; booked has a ring, done is faded.
-export type MapItem = { id: string; name: string; kind: PlanKind; status: PlanStatus; colour: string } & PlanPlace;
+export type MapItem = {
+  id: string;
+  name: string;
+  kind: PlanKind;
+  status: PlanStatus;
+  colour: string;
+  badge?: number; // its day, on the map of every day
+  loose?: boolean; // in no day yet: drawn hollow, dashed
+} & PlanPlace;
 
 const GLYPHS: Record<PlanKind, string> = {
   visit: '<path d="M12 20s-5-4.7-5-9a5 5 0 0 1 10 0c0 4.3-5 9-5 9z"/><circle cx="12" cy="11" r="1.8"/>',
@@ -26,11 +34,14 @@ export function itemMarker(item: MapItem): HTMLButtonElement {
     item.status === "booked" ? styles.booked : "",
     item.status === "to_book" ? styles.toBook : "",
     item.status === "done" ? styles.done : "",
+    item.loose ? styles.loose : "",
   ].join(" ");
   el.style.setProperty("--c", item.colour);
   el.setAttribute("aria-label", item.name);
   el.title = item.name;
-  el.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[item.kind]}</svg>`;
+  el.innerHTML =
+    `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="${item.loose ? "currentColor" : "#fff"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[item.kind]}</svg>` +
+    (item.badge ? `<i aria-hidden="true">${item.badge}</i>` : "");
   return el;
 }
 

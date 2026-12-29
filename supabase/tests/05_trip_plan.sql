@@ -7,7 +7,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 create temp table tap (n serial, line text);
-insert into tap (line) select plan(14);
+insert into tap (line) select plan(19);
 
 -- Made-up Students: Ana and Marko share a stay; Vanja is invited but not in
 -- it; Admin is the Admin.
@@ -97,6 +97,18 @@ insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000
 
 insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000000000002', $$with u as (update public.trip_plan_items set status = 'to_book' where id = 'f0000000-0000-4000-8000-000000000001' returning 1) select count(*)::text from u$$), '1',
   'an item can be marked as still to book');
+-- By day: an item is put in a day; the days are the Trip's, and fewer of them
+-- leave the items of the days that are gone without a day.
+insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000000000002', $$with u as (update public.trip_plan_items set day = 3 where id = 'f0000000-0000-4000-8000-000000000001' returning 1) select count(*)::text from u$$), '1',
+  'someone on the Trip puts an item in a day');
+insert into tap (line) select matches(pg_temp.as_student('a0000000-0000-4000-8000-000000000002', $$with u as (update public.trip_plan_items set day = 0 where id = 'f0000000-0000-4000-8000-000000000001' returning 1) select count(*)::text from u$$), '^error: ',
+  'the first day is day 1');
+insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$with u as (update public.trips set ends_on = '2026-10-10' where id = 'e0000000-0000-4000-8000-000000000001' returning 1) select count(*)::text from u$$), '1',
+  'the Trip is made two days long');
+insert into tap (line) select is((select day::text from public.trip_plan_items where id = 'f0000000-0000-4000-8000-000000000001'), null,
+  'a shorter Trip leaves the items of its lost days without a day');
+insert into tap (line) select matches(pg_temp.as_student('a0000000-0000-4000-8000-000000000001', $$with u as (update public.trips set day_count = 0 where id = 'e0000000-0000-4000-8000-000000000001' returning 1) select count(*)::text from u$$), '^error: ',
+  'a Trip is planned for at least one day');
 insert into tap (line) select * from finish();
 select line from tap order by n;
 rollback;

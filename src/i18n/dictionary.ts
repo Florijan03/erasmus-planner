@@ -3,6 +3,15 @@
 import type { Language } from "@/plan";
 import { plural } from "./plural";
 
+// "A, B i C"; "A, B and C".
+function listHr(items: string[]): string {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} i ${items[items.length - 1]}`;
+}
+
+function listEn(items: string[]): string {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
 const hr = {
   appName: "Erasmus planer",
   other: "Ostalo",
@@ -319,6 +328,30 @@ const hr = {
     open: "Otvori",
     markDone: (name: string) => `Označi „${name}” gotovim`,
     markUndone: (name: string) => `Vrati „${name}” u plan`,
+    allDays: "Sve",
+    noDay: "Bez dana",
+    days: "Dani",
+    move: "Premjesti",
+    moveTitle: "Premjesti u dan",
+    day: "Dan",
+    dayHintNew: "možeš promijeniti",
+    dayHintEdit: "premjesti u drugi dan",
+    movedTo: (name: string, day: string) => `${name} → ${day}`,
+    addedTo: (day: string) => `Dodano u ${day}`,
+    dayEmpty: "Za ovaj dan još nema ništa.",
+    dayEmptyHint: "Dodaj stavku s + ili je premjesti iz „Bez dana”.",
+    noDayEmpty: "Sve je raspoređeno po danima.",
+    dayEmptyShort: "Još ništa za ovaj dan.",
+    noDayEmptyShort: "Sve je raspoređeno.",
+    mapAll: "Sve točke; broj je dan, iscrtkano je bez dana.",
+    mapDay: (day: string, n: number) => `${day}: ${n} ${plural("hr", n, ["mjesto", "mjesta", "mjesta"])}`,
+    mapDayEmpty: "Ovaj dan nema mjesta na karti.",
+    // After new dates: the items of the days that are gone, now without a day.
+    leftOut: (days: number, names: string[], from: number[]) =>
+      `Putovanje sad ima ${days} ${plural("hr", days, ["dan", "dana", "dana"])}. ` +
+      (names.length === 1
+        ? `Stavka „${names[0]}” bila je ${from.length === 1 ? `u ${from[0]}. danu` : "u danu kojeg više nema"} pa je prebačena ovdje. Premjesti je u neki dan.`
+        : `${listHr(names)} bili su ${from.length === 1 ? `u ${from[0]}. danu` : "u danima kojih više nema"} pa su prebačeni ovdje. Premjesti ih u neki dan.`),
     errors: {
       name: "Upiši naziv.",
       link: "To ne izgleda kao web adresa.",
@@ -490,6 +523,20 @@ const hr = {
     later: "Datumi kasnije",
     laterLabel: "Datume određujem kasnije",
     laterHint: "Prvo složi plan, datume dodaj kad budu sigurni.",
+    howMany: "Koliko dana?",
+    howManyHint: "Plan dobiva 1. dan, 2. dan… Kad odrediš datume, dani dobiju datume sami.",
+    dayCount: (n: number) => `${n} ${plural("hr", n, ["dan", "dana", "dana"])}`,
+    fewerDays: "Manje dana",
+    moreDays: "Više dana",
+    // Picked dates shorter than the plan: what happens to the days that are gone.
+    shorter: (planned: number, gone: number[], names: string[]): [string, string, string] => [
+      `Plan ima ${planned} ${plural("hr", planned, ["dan", "dana", "dana"])}. `,
+      `${listHr(gone.map((d) => `${d}.`))} dan`,
+      (gone.length === 1 ? " nestaje" : " nestaju") +
+        (names.length === 0
+          ? "."
+          : `, a ${gone.length === 1 ? (names.length === 1 ? "njegova" : "njegove") : names.length === 1 ? "njihova" : "njihove"} ${names.length === 1 ? "stavka" : `${names.length} ${plural("hr", names.length, ["stavka", "stavke", "stavki"])}`} (${names.join(", ")}) ${names.length === 1 ? "ide" : "idu"} u „Bez dana”.`),
+    ],
     chooseReturn: "odaberi povratak",
     nights: (n: number) => `${n} ${plural("hr", n, ["noć", "noći", "noći"])}`,
     weekdays: ["Pon", "Uto", "Sri", "Čet", "Pet", "Sub", "Ned"],
@@ -1015,6 +1062,27 @@ const en: Dictionary = {
     open: "Open",
     markDone: (name: string) => `Mark “${name}” done`,
     markUndone: (name: string) => `Put “${name}” back in the plan`,
+    allDays: "All",
+    noDay: "No day",
+    days: "Days",
+    move: "Move",
+    moveTitle: "Move to a day",
+    day: "Day",
+    dayHintNew: "you can change it",
+    dayHintEdit: "move it to another day",
+    movedTo: (name: string, day: string) => `${name} → ${day}`,
+    addedTo: (day: string) => `Added to ${day}`,
+    dayEmpty: "Nothing for this day yet.",
+    dayEmptyHint: "Add an item with + or move one from “No day”.",
+    noDayEmpty: "Everything is in a day.",
+    dayEmptyShort: "Nothing for this day yet.",
+    noDayEmptyShort: "Everything is in a day.",
+    mapAll: "Every place; the number is its day, dashed has no day.",
+    mapDay: (day: string, n: number) => `${day}: ${n} ${plural("en", n, ["place", "places"])}`,
+    mapDayEmpty: "This day has no places on the map.",
+    leftOut: (days: number, names: string[], from: number[]) =>
+      `The trip now has ${days} ${plural("en", days, ["day", "days"])}. ` +
+      `${listEn(names.map((n) => `“${n}”`))} ${names.length === 1 ? "was" : "were"} on ${from.length === 1 ? `day ${from[0]}` : "days that are gone"}, so ${names.length === 1 ? "it is" : "they are"} here now. Move ${names.length === 1 ? "it" : "them"} to a day.`,
     errors: {
       name: "Enter a name.",
       link: "That doesn't look like a web address.",
@@ -1186,6 +1254,17 @@ const en: Dictionary = {
     later: "Dates later",
     laterLabel: "I'll set the dates later",
     laterHint: "Plan the trip first, add the dates once they're sure.",
+    howMany: "How many days?",
+    howManyHint: "The plan gets Day 1, Day 2… Once you set the dates, the days get them.",
+    dayCount: (n: number) => `${n} ${plural("en", n, ["day", "days"])}`,
+    fewerDays: "Fewer days",
+    moreDays: "More days",
+    shorter: (planned: number, gone: number[], names: string[]): [string, string, string] => [
+      `The plan has ${planned} ${plural("en", planned, ["day", "days"])}. `,
+      `${gone.length === 1 ? "Day" : "Days"} ${listEn(gone.map(String))}`,
+      (gone.length === 1 ? " goes" : " go") +
+        (names.length === 0 ? "." : `, and ${names.length === 1 ? "its item" : `their ${names.length} items`} (${names.join(", ")}) ${names.length === 1 ? "moves" : "move"} to “No day”.`),
+    ],
     chooseReturn: "choose the return",
     nights: (n: number) => `${n} ${plural("en", n, ["night", "nights"])}`,
     weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],

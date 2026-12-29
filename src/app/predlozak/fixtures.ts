@@ -57,7 +57,7 @@ const trips: Trip[] = [
   { id: "sevilla", createdBy: me.id, name: "Sevilla", startsOn: "2026-11-13", endsOn: "2026-11-15", participantIds: [me.id, friend.id], place: { name: "Sevilla", country: "Španjolska", lat: 37.3891, lng: -5.9845 } },
   { id: "madrid", createdBy: me.id, name: "Madrid", startsOn: "2026-10-30", endsOn: "2026-11-02", participantIds: [me.id], place: { name: "Madrid", country: "Španjolska", lat: 40.4168, lng: -3.7038 } },
   { id: "porto", createdBy: me.id, name: "Porto", startsOn: "2026-12-04", endsOn: "2026-12-07", participantIds: [me.id, friend.id], place: { name: "Porto", country: "Portugal", lat: 41.1579, lng: -8.6291 } },
-  { id: "lisabon", createdBy: me.id, name: "Lisabon", startsOn: null, endsOn: null, participantIds: [me.id, friend.id], place: { name: "Lisabon", country: "Portugal", lat: 38.7223, lng: -9.1393 } },
+  { id: "lisabon", createdBy: me.id, name: "Lisabon", startsOn: null, endsOn: null, dayCount: 4, participantIds: [me.id, friend.id], place: { name: "Lisabon", country: "Portugal", lat: 38.7223, lng: -9.1393 } },
   { id: "ibiza", createdBy: me.id, name: "Ibiza", startsOn: "2026-09-18", endsOn: "2026-09-20", participantIds: [me.id], deletedAt: "2026-12-20T10:00:00Z", deletedBy: me.id },
 ];
 
@@ -137,12 +137,14 @@ export function fixturesIn(lang: Language) {
 
 // The Sevilla Trip's plan.
 export const sevillaPlan: PlanItem[] = [
-  { id: "p1", tripId: "sevilla", createdBy: me.id, kind: "visit", name: "Real Alcázar", note: "Ulaznice kupiti online", url: "https://www.alcazarsevilla.org", status: "booked", costId: "alcazar", place: { lat: 37.3832, lng: -5.9902 } },
-  { id: "p2", tripId: "sevilla", createdBy: friend.id, kind: "visit", name: "Plaza de España", note: null, url: null, status: "want", place: { lat: 37.3772, lng: -5.9869 } },
-  { id: "p3", tripId: "sevilla", createdBy: me.id, kind: "visit", name: "Setas de Sevilla", note: "Za zalazak sunca", url: null, status: "done", place: { lat: 37.3931, lng: -5.9918 } },
-  { id: "p4", tripId: "sevilla", createdBy: friend.id, kind: "eat", name: "Bar El Comercio", note: "Churros ujutro", url: "https://maps.google.com/?q=Bar+El+Comercio", status: "want" },
-  { id: "p5", tripId: "sevilla", createdBy: me.id, kind: "try", name: "Flamenco u Triani", note: null, url: "https://www.instagram.com/casadelflamenco", status: "want" },
-  { id: "p6", tripId: "sevilla", createdBy: me.id, kind: "other", name: "Ponijeti punjač za vlak", note: null, url: null, status: "done" },
+  { id: "p1", tripId: "sevilla", createdBy: me.id, kind: "visit", name: "Real Alcázar", note: "Ulaznice kupiti online", url: "https://www.alcazarsevilla.org", status: "booked", costId: "alcazar", place: { lat: 37.3832, lng: -5.9902 }, day: 1 },
+  { id: "p2", tripId: "sevilla", createdBy: friend.id, kind: "visit", name: "Plaza de España", note: null, url: null, status: "want", place: { lat: 37.3772, lng: -5.9869 }, day: 2 },
+  { id: "p3", tripId: "sevilla", createdBy: me.id, kind: "visit", name: "Setas de Sevilla", note: "Za zalazak sunca", url: null, status: "done", place: { lat: 37.3931, lng: -5.9918 }, day: 2 },
+  { id: "p4", tripId: "sevilla", createdBy: friend.id, kind: "eat", name: "Bar El Comercio", note: "Churros ujutro", url: "https://maps.google.com/?q=Bar+El+Comercio", status: "want", day: 2 },
+  { id: "p5", tripId: "sevilla", createdBy: me.id, kind: "try", name: "Flamenco u Triani", note: null, url: "https://www.instagram.com/casadelflamenco", status: "want", day: 1 },
+  { id: "p6", tripId: "sevilla", createdBy: me.id, kind: "other", name: "Ponijeti punjač za vlak", note: null, url: null, status: "done", day: 3 },
+  { id: "p7", tripId: "sevilla", createdBy: me.id, kind: "visit", name: "Casa de Pilatos", note: null, url: null, status: "want", place: { lat: 37.3915, lng: -5.9871 } },
+  { id: "p8", tripId: "sevilla", createdBy: friend.id, kind: "eat", name: "Helados Rayas", note: null, url: null, status: "want", place: { lat: 37.3924, lng: -5.9947 } },
 ];
 
 

@@ -8,6 +8,7 @@ type TripRow = {
   name: string;
   starts_on: string | null;
   ends_on: string | null;
+  day_count: number | null;
   trip_participants: { student_id: string }[];
   deleted_at: string | null;
   deleted_by: string | null;
@@ -19,7 +20,7 @@ type TripRow = {
 };
 
 const TRIP_COLUMNS =
-  "id, created_by, name, starts_on, ends_on, deleted_at, deleted_by, place_name, place_country, place_lat, place_lng, place_skipped, trip_participants(student_id)";
+  "id, created_by, name, starts_on, ends_on, day_count, deleted_at, deleted_by, place_name, place_country, place_lat, place_lng, place_skipped, trip_participants(student_id)";
 
 function toTrip(row: TripRow): Trip {
   return {
@@ -28,6 +29,7 @@ function toTrip(row: TripRow): Trip {
     name: row.name,
     startsOn: row.starts_on,
     endsOn: row.ends_on,
+    dayCount: row.day_count,
     participantIds: row.trip_participants.map((p) => p.student_id),
     deletedAt: row.deleted_at,
     deletedBy: row.deleted_by,

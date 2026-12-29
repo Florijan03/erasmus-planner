@@ -58,6 +58,7 @@ export function TripForm({
         defaultStart={trip?.startsOn ?? undefined}
         defaultEnd={trip?.endsOn ?? undefined}
         defaultLater={!!trip && !trip.startsOn}
+        defaultDayCount={trip?.dayCount ?? undefined}
         otherTrips={otherTrips}
       />
       {!trip && fellows.length > 0 && (

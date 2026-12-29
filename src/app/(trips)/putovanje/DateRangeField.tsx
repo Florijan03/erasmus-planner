@@ -5,6 +5,7 @@ import {
   addMonths,
   calendarMonth,
   formatDate,
+  MAX_PLAN_DAYS,
   monthName,
   overlappingTrips,
   pickRange,
@@ -32,6 +33,7 @@ export function DateRangeField({
   defaultStart,
   defaultEnd,
   defaultLater = false,
+  defaultDayCount,
   otherTrips = [],
   inline = false,
   onPicked,
@@ -41,9 +43,10 @@ export function DateRangeField({
   defaultStart?: IsoDate;
   defaultEnd?: IsoDate;
   defaultLater?: boolean; // a Trip saved without dates
+  defaultDayCount?: number; // how many days it is planned for, without dates
   otherTrips?: OtherTrip[];
   inline?: boolean; // only the calendar, always open (in the "Odredi datume" sheet)
-  onPicked?: (complete: boolean) => void; // told when both dates are picked, or no longer
+  onPicked?: (range: { start: IsoDate; end: IsoDate } | null) => void; // told when both dates are picked, or no longer
 }) {
   const { lang, t } = useI18n();
   const d = t.dates;
@@ -53,6 +56,7 @@ export function DateRangeField({
   const [open, setOpen] = useState(inline);
   // "Datume određujem kasnije": the Trip is saved without dates.
   const [later, setLater] = useState(defaultLater);
+  const [dayCount, setDayCount] = useState(defaultDayCount ?? 3);
   const [month, setMonth] = useState((defaultStart ?? min).slice(0, 7));
   const weeks = calendarMonth(month, []);
   const complete = !!range?.end;
@@ -71,7 +75,7 @@ export function DateRangeField({
   function pick(date: IsoDate) {
     const next = pickRange(range, date);
     setRange(next);
-    onPicked?.(!!next?.end);
+    onPicked?.(next?.end ? { start: next.start, end: next.end } : null);
   }
 
   return (
@@ -207,6 +211,23 @@ export function DateRangeField({
           <small>{d.laterHint}</small>
         </span>
       </label>
+      )}
+      {/* Without dates the plan still has days: as many as asked here. */}
+      {!inline && later && (
+        <div className={styles.howMany}>
+          <span className={styles.howManyQ}>{d.howMany}</span>
+          <div className={styles.stepper}>
+            <button type="button" aria-label={d.fewerDays} disabled={dayCount <= 1} onClick={() => setDayCount(dayCount - 1)}>
+              −
+            </button>
+            <output aria-live="polite">{d.dayCount(dayCount)}</output>
+            <button type="button" aria-label={d.moreDays} disabled={dayCount >= MAX_PLAN_DAYS} onClick={() => setDayCount(dayCount + 1)}>
+              +
+            </button>
+          </div>
+          <small>{d.howManyHint}</small>
+          <input type="hidden" name="dayCount" value={dayCount} />
+        </div>
       )}
     </div>
   );
