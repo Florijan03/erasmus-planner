@@ -26,14 +26,17 @@ export function useNearSearch(query: string, near: PlanPlace | null) {
   return { active, waiting: active && found.q !== q, spots: found.q === q ? found.spots : [] };
 }
 
-// A field with its suggestions as a list dropping over everything below it
-// (drawn at the top of the page, so no sheet cuts it off). It stays when the
-// keyboard is put away, fits in what the keyboard leaves on screen, scrolls on
-// its own, and goes on a tap outside it, its ✕ or Escape; typing brings it back.
+// A field with its suggestions as a list dropping over what is below it,
+// scrolling on its own. It stays when the keyboard is put away and goes on a
+// tap outside it, its ✕ or Escape; typing brings it back.
+// On a phone it hangs right under the field (fixed placing goes astray when
+// the keyboard moves the screen), and the field moves up to make room above
+// the keyboard; on a computer it is drawn over the page, so no sheet cuts it off.
 export function Combo({ field, children }: { field: React.ReactNode; children: (close: () => void) => React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(true);
+  const [wide] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches);
   const close = () => setOpen(false);
 
   useLayoutEffect(() => {
@@ -45,16 +48,16 @@ export function Combo({ field, children }: { field: React.ReactNode; children: (
       const r = input.getBoundingClientRect();
       const view = window.visualViewport;
       const bottom = view ? view.offsetTop + view.height : window.innerHeight;
+      el.style.maxHeight = `${Math.max(140, Math.min(wide ? 300 : 260, bottom - r.bottom - 12))}px`;
+      if (!wide) return;
       el.style.left = `${r.left}px`;
       el.style.top = `${r.bottom + 4}px`;
       el.style.width = `${r.width}px`;
-      el.style.maxHeight = `${Math.max(140, Math.min(300, bottom - r.bottom - 12))}px`;
       el.style.setProperty("--tile", getComputedStyle(box.current).getPropertyValue("--tile"));
     };
     place();
     const view = window.visualViewport;
     view?.addEventListener("resize", place);
-    view?.addEventListener("scroll", place);
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
     const outside = (e: PointerEvent) => {
@@ -64,18 +67,33 @@ export function Combo({ field, children }: { field: React.ReactNode; children: (
     document.addEventListener("pointerdown", outside);
     return () => {
       view?.removeEventListener("resize", place);
-      view?.removeEventListener("scroll", place);
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
       document.removeEventListener("pointerdown", outside);
     };
   });
 
+  // On a phone, once the keyboard is up, the field goes to the top of the
+  // screen so its suggestions have room above the keyboard.
+  function makeRoom() {
+    if (wide) return;
+    setTimeout(() => box.current?.scrollIntoView({ block: "start", behavior: "smooth" }), 350);
+  }
+
+  const dropdown = (
+    // Pressing a suggestion keeps the field's focus, so the tap lands.
+    <div ref={list} className={wide ? styles.dropdown : styles.dropdownInline} onPointerDown={(e) => e.preventDefault()}>
+      {children(close)}
+    </div>
+  );
   return (
     <div
       ref={box}
       className={styles.combo}
-      onFocus={() => setOpen(true)}
+      onFocus={() => {
+        setOpen(true);
+        makeRoom();
+      }}
       onInput={() => setOpen(true)}
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) {
@@ -85,15 +103,7 @@ export function Combo({ field, children }: { field: React.ReactNode; children: (
       }}
     >
       {field}
-      {open &&
-        typeof document !== "undefined" &&
-        createPortal(
-          // Pressing a suggestion keeps the field's focus, so the tap lands.
-          <div ref={list} className={styles.dropdown} onPointerDown={(e) => e.preventDefault()}>
-            {children(close)}
-          </div>,
-          document.body,
-        )}
+      {open && (wide ? typeof document !== "undefined" && createPortal(dropdown, document.body) : dropdown)}
     </div>
   );
 }

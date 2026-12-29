@@ -97,6 +97,7 @@ export function TripMap({
   home,
   height = 280,
   hint,
+  deskHint,
   expandable = true,
   onTrip,
   onPlace,
@@ -109,6 +110,7 @@ export function TripMap({
   home: MapPlace | null;
   height?: number;
   hint?: string;
+  deskHint?: string; // the hint on a computer, where the map is used as it is
   expandable?: boolean;
   onTrip?: (id: string) => void;
   onPlace?: (place: MapPlace) => void;
@@ -170,11 +172,9 @@ export function TripMap({
         el.innerHTML = `<i></i><b class="${styles.label}">${trip.name.replace(/</g, "&lt;")}</b>`; // a tile in the Trip's colour
         el.addEventListener("click", (e) => {
           e.stopPropagation();
-          if (onTrip) {
-            // The map steps aside for the Trip opened from it.
-            setFull(false);
-            onTrip(trip.id);
-          } else if (expandable) setFull(true);
+          // The Trip is asked about over the map, which stays as it is.
+          if (onTrip) onTrip(trip.id);
+          else if (expandable) setFull(true);
         });
         new maplibregl.Marker({ element: el }).setLngLat([trip.lng, trip.lat]).addTo(m);
       }
@@ -200,7 +200,9 @@ export function TripMap({
 
       m.on("click", (e) => {
         if (!expandable) return;
-        if (!fullRef.current) return setFull(true);
+        // A phone's small map first opens over the whole screen; a computer's
+        // is big enough to use as it is.
+        if (!fullRef.current && !window.matchMedia("(min-width: 1024px)").matches) return setFull(true);
         if (onSpot && m.getZoom() >= CITY_ZOOM) {
           // A name on the map tapped: that place, where the map has it.
           const { x, y } = e.point;
@@ -274,7 +276,19 @@ export function TripMap({
   return (
     <div className={full ? `${styles.wrap} ${styles.full}` : styles.wrap} style={full ? undefined : { height }}>
       <div ref={box} className={styles.map} />
-      {hint && !full && <span className={styles.hint}>{hint}</span>}
+      {hint && !full && (
+        <span className={styles.hint}>
+          <span className="phone-only">{hint}</span>
+          {deskHint && <span className="desk-only">{deskHint}</span>}
+        </span>
+      )}
+      {expandable && !full && (
+        <button type="button" className={styles.expand} aria-label={t.spot.fullScreen} onClick={() => setFull(true)}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+          </svg>
+        </button>
+      )}
       {full && (
         <button type="button" className={styles.close} aria-label={t.map.close} onClick={() => setFull(false)}>
           ✕

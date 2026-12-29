@@ -33,6 +33,12 @@ export function TripTabs({
 }) {
   const { t } = useI18n();
   const [tab, setTab] = useState<Tab>(initial);
+  // An item asked for from a map shows on the plan, also on a Trip already open.
+  const [asked, setAsked] = useState(initialOpen);
+  if (initialOpen !== asked) {
+    setAsked(initialOpen);
+    if (initialOpen) setTab("plan");
+  }
   const [adding, setAdding] = useState(false);
   useLayoutEffect(() => () => setAdding(false), []);
 

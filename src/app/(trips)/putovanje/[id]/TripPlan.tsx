@@ -2,7 +2,8 @@
 
 import { BinIcon, PencilIcon } from "@/components/Icons";
 import Link from "next/link";
-import { useActionState, useEffect, useLayoutEffect, useOptimistic, useState, useTransition } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useActionState, useEffect, useLayoutEffect, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { Sheet } from "@/components/CostSheet";
 import { PlanMap, type MapItem } from "@/components/PlaceMaps";
 import { useI18n } from "@/i18n/I18n";
@@ -99,7 +100,22 @@ export function TripPlan({
     list.map((item) => (item.id === change.id ? { ...item, status: change.status } : item)),
   );
   const [, startTransition] = useTransition();
-  const [openId, setOpenId] = useState<string | null>(initialOpen ?? null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [openHow, setOpenHow] = useState<"edit" | "place" | undefined>(undefined); // from an item's ⋯ menu
+  // An item asked for in the address (?stavka=, from a map) opens, also when
+  // this Trip is already open; the address then forgets it, so the same link
+  // opens it again next time.
+  const router = useRouter();
+  const pathname = usePathname();
+  const [asked, setAsked] = useState<string | undefined>(undefined);
+  if (initialOpen !== asked) {
+    setAsked(initialOpen);
+    if (initialOpen) setOpenId(initialOpen);
+  }
+  useEffect(() => {
+    if (initialOpen) router.replace(`${pathname}?prikaz=plan`, { scroll: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per asked item
+  }, [initialOpen]);
   const [view, setView] = useState<"list" | "map">("list");
   // Closed when the Student leaves the Trip (e.g. turning an item into a
   // Cost), so it isn't found open on coming back.
@@ -107,34 +123,13 @@ export function TripPlan({
   const opened = shown.find((item) => item.id === openId);
   const done = shown.filter((item) => item.status === "done").length;
 
-  function changeStatus(item: PlanItem, status: PlanStatus) {
-    startTransition(async () => {
-      setStatus({ id: item.id, status });
-      await setPlanStatus(item.id, tripId, status);
-    });
-  }
-
-  return (
-    <>
-      {shown.length > 0 && (
-        <div className={styles.progress}>
-          <span aria-hidden>
-            <i style={{ width: `${(done / shown.length) * 100}%` }} />
-          </span>
-          <small>{p.progress(done, shown.length)}</small>
-        </div>
-      )}
-      {/* The map is there even before the first item, to start from a pin. */}
-      <div className={styles.views} role="group" aria-label={`${t.spot.list} · ${t.spot.map}`}>
-        {(["list", "map"] as const).map((v) => (
-          <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
-            {v === "list" ? t.spot.list : t.spot.map}
-          </button>
-        ))}
-      </div>
-      {view === "map" ? (
-        <PlanMapView items={shown} tripId={tripId} where={where} onOpen={setOpenId} />
-      ) : shown.length === 0 ? (
+  const wide = useWide();
+  const open = (id: string, how?: "edit" | "place") => {
+    setOpenId(id);
+    setOpenHow(how);
+  };
+  const mapView = <PlanMapView items={shown} tripId={tripId} where={where} onOpen={(id) => open(id)} />;
+  const listView = shown.length === 0 ? (
         <p className={styles.empty}>{p.empty}</p>
       ) : (
         <>
@@ -167,7 +162,7 @@ export function TripPlan({
                           </Icon>
                         )}
                       </button>
-                      <button type="button" className={styles.item} onClick={() => setOpenId(item.id)}>
+                      <button type="button" className={styles.item} onClick={() => open(item.id)}>
                         <b>{item.name}</b>
                         {item.url && (
                           <span className={styles.host}>
@@ -176,23 +171,59 @@ export function TripPlan({
                           </span>
                         )}
                         {item.note && <small>{item.note}</small>}
-                        {item.place ? (
+                        {item.place && (
                           <span className={styles.onMap}>
                             <PinGlyph size={13} />
                             {t.spot.onMap}
                           </span>
-                        ) : (
-                          item.kind === "visit" && <span className={styles.addPlace}>{t.spot.addPlace}</span>
                         )}
                       </button>
                       {item.status === "booked" && <span className={styles.booked}>{p.booked}</span>}
                       {item.status === "to_book" && <span className={styles.toBook}>{p.toBook}</span>}
+                      <ItemMenu item={item} tripId={tripId} onOpen={(how) => open(item.id, how)} />
                     </li>
                   );
                 })}
               </ul>
             </section>
           ))}
+        </>
+      );
+
+  function changeStatus(item: PlanItem, status: PlanStatus) {
+    startTransition(async () => {
+      setStatus({ id: item.id, status });
+      await setPlanStatus(item.id, tripId, status);
+    });
+  }
+
+  return (
+    <>
+      {shown.length > 0 && (
+        <div className={styles.progress}>
+          <span aria-hidden>
+            <i style={{ width: `${(done / shown.length) * 100}%` }} />
+          </span>
+          <small>{p.progress(done, shown.length)}</small>
+        </div>
+      )}
+      {/* On a computer the list and the map side by side; on a phone either,
+          the map there even before the first item, to start from a pin. */}
+      {wide ? (
+        <div className={styles.split}>
+          <div>{listView}</div>
+          <div className={styles.splitMap}>{mapView}</div>
+        </div>
+      ) : (
+        <>
+          <div className={styles.views} role="group" aria-label={`${t.spot.list} · ${t.spot.map}`}>
+            {(["list", "map"] as const).map((v) => (
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+                {v === "list" ? t.spot.list : t.spot.map}
+              </button>
+            ))}
+          </div>
+          {view === "map" ? mapView : listView}
         </>
       )}
 
@@ -212,6 +243,7 @@ export function TripPlan({
           students={students}
           where={where}
           faint={mapItems(shown.filter((i) => i.id !== opened.id), where.colour)}
+          start={openHow}
           onStatus={(status) => changeStatus(opened, status)}
           onClose={() => setOpenId(null)}
         />
@@ -364,6 +396,7 @@ function ItemSheet({
   students,
   where,
   faint,
+  start,
   onStatus,
   onClose,
 }: {
@@ -373,12 +406,13 @@ function ItemSheet({
   students: Student[];
   where: Where;
   faint: MapItem[];
+  start?: "edit" | "place"; // opened from its ⋯ menu straight into editing or its place
   onStatus: (status: PlanStatus) => void;
   onClose: () => void;
 }) {
   const { t } = useI18n();
   const p = t.plan;
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(start === "edit");
   const [confirming, setConfirming] = useState(false);
   const [deleting, startDeleting] = useTransition();
   const author = students.find((s) => s.id === item.createdBy)?.name;
@@ -406,7 +440,7 @@ function ItemSheet({
               {item.note}
             </p>
           )}
-          <ItemPlace item={item} tripId={tripId} where={where} faint={faint} />
+          <ItemPlace item={item} tripId={tripId} where={where} faint={faint} start={start === "place"} />
           {item.url && (
             <a href={item.url} target="_blank" rel="noopener noreferrer" className={styles.openLink}>
               <Icon size={15}>{LINK_ICON}</Icon>
@@ -476,10 +510,22 @@ function ItemSheet({
 
 // Where an item is on the map: moved by hand, searched again or taken off;
 // without a place, found by its name or put there by hand.
-function ItemPlace({ item, tripId, where, faint }: { item: PlanItem; tripId: string; where: Where; faint: MapItem[] }) {
+function ItemPlace({
+  item,
+  tripId,
+  where,
+  faint,
+  start = false,
+}: {
+  item: PlanItem;
+  tripId: string;
+  where: Where;
+  faint: MapItem[];
+  start?: boolean; // straight into finding its place
+}) {
   const { t } = useI18n();
   const s = t.spot;
-  const [mode, setMode] = useState<"idle" | "pin" | "search">("idle");
+  const [mode, setMode] = useState<"idle" | "pin" | "search">(start ? (where.near ? "search" : "pin") : "idle");
   const [query, setQuery] = useState(item.name);
   const [looking, setLooking] = useState<Spot | null>(null);
   const [busy, startBusy] = useTransition();
@@ -704,5 +750,96 @@ function NewPlace({ tripId, spot, at, onDone }: { tripId: string; spot: Spot | n
         {saving ? t.plan.saving : s.addToPlan}
       </button>
     </form>
+  );
+}
+
+// Whether the screen is a computer's: the plan and its map side by side.
+function useWide() {
+  return useSyncExternalStore(
+    (change) => {
+      const query = window.matchMedia("(min-width: 1024px)");
+      query.addEventListener("change", change);
+      return () => query.removeEventListener("change", change);
+    },
+    () => window.matchMedia("(min-width: 1024px)").matches,
+    () => false,
+  );
+}
+
+// ⋯ beside an item: add its place (when it has none), edit it, or delete it
+// (asked once more).
+function ItemMenu({ item, tripId, onOpen }: { item: PlanItem; tripId: string; onOpen: (how: "edit" | "place") => void }) {
+  const { t } = useI18n();
+  const p = t.plan;
+  const [open, setOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, startDeleting] = useTransition();
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const escape = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+  const choose = (how: "edit" | "place") => {
+    setOpen(false);
+    onOpen(how);
+  };
+  return (
+    <div ref={box} className={styles.menuBox}>
+      <button
+        type="button"
+        className={styles.menuButton}
+        aria-label={p.more(item.name)}
+        aria-expanded={open}
+        onClick={() => {
+          setOpen(!open);
+          setConfirming(false);
+        }}
+      >
+        <Icon size={18}>{KIND_ICONS.other}</Icon>
+      </button>
+      {open && (
+        <div className={styles.menu} role="menu">
+          {!item.place && (
+            <button type="button" role="menuitem" onClick={() => choose("place")}>
+              <PinGlyph size={15} />
+              {t.spot.addLocation}
+            </button>
+          )}
+          <button type="button" role="menuitem" onClick={() => choose("edit")}>
+            <PencilIcon />
+            {p.edit}
+          </button>
+          {confirming ? (
+            <button
+              type="button"
+              role="menuitem"
+              className={styles.menuDanger}
+              disabled={deleting}
+              onClick={() =>
+                startDeleting(async () => {
+                  await deletePlanItem(item.id, tripId);
+                  setOpen(false);
+                })
+              }
+            >
+              <BinIcon />
+              {p.deleteYes}
+            </button>
+          ) : (
+            <button type="button" role="menuitem" className={styles.menuDanger} onClick={() => setConfirming(true)}>
+              <BinIcon />
+              {p.delete}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

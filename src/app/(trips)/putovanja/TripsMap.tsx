@@ -69,6 +69,7 @@ export function TripsMap({
           trips={trips}
           home={home}
           hint={m.hint}
+          deskHint={m.deskHint}
           onTrip={(id) => setAsking({ trip: id })}
           onPlace={setPlace}
           items={items}

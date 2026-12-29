@@ -86,9 +86,10 @@
   padding: 0;
 }
 
+/* The circle, the item, its booking (if any) and its ⋯. */
 .list li {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr auto auto;
   align-items: center;
   gap: 6px;
   border-bottom: 1px solid var(--rule);
@@ -729,4 +730,93 @@
 .nearby button[aria-pressed="true"] {
   background: var(--tile);
   color: var(--on-tile);
+}
+
+/* On a phone: right under its field, over what follows. */
+.dropdownInline {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 6;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.18);
+}
+
+.dropdownInline:empty {
+  display: none;
+}
+
+.combo {
+  scroll-margin-top: 12px;
+}
+
+/* ⋯ beside an item: add its place, edit, delete. */
+.menuBox {
+  position: relative;
+  flex: none;
+  align-self: center;
+}
+
+.menuButton {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  margin-right: -8px;
+  height: 40px;
+  color: var(--soft);
+}
+
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 2px);
+  z-index: 8;
+  display: grid;
+  min-width: 190px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.18), 0 0 0 1px var(--rule);
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 15px;
+  text-align: left;
+}
+
+.menu button:hover {
+  background: var(--bg);
+}
+
+.menu svg {
+  color: var(--tile);
+}
+
+.menu .menuDanger,
+.menu .menuDanger svg {
+  color: var(--danger);
+}
+
+/* On a computer: the list and the map side by side, the map staying in view. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.splitMap {
+  position: sticky;
+  top: 12px;
 }
