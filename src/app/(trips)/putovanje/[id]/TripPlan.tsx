@@ -171,13 +171,6 @@ export function TripPlan({
                             {linkHost(item.url)}
                           </span>
                         )}
-                        {item.note && <small>{item.note}</small>}
-                        {item.place && (
-                          <span className={styles.onMap}>
-                            <PinGlyph size={13} />
-                            {t.spot.onMap}
-                          </span>
-                        )}
                       </button>
                       {item.status === "booked" && <span className={styles.booked}>{p.booked}</span>}
                       {item.status === "to_book" && <span className={styles.toBook}>{p.toBook}</span>}

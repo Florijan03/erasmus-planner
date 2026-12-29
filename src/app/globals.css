@@ -832,8 +832,9 @@ input[type="search"] {
     display: none;
   }
 
+  /* The open screen fills its side, so its margins are the same left and right. */
   body:has(.deskbar) .pane-main > .page {
-    max-width: 900px;
+    max-width: none;
     margin: 0;
     padding: 8px 48px 64px; /* the same on both sides, on every screen */
   }
