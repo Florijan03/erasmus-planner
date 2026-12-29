@@ -102,6 +102,7 @@ export {
   linkHost,
   nextPlanStatus,
   normaliseLink,
+  BOOKING,
   PLAN_KINDS,
   planGroups,
   planKindCategory,

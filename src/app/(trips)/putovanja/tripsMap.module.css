@@ -167,6 +167,7 @@
   display: grid;
   place-items: center;
   min-height: 52px;
+  text-decoration: none;
   margin-top: 4px;
   border-radius: 14px;
   background: var(--c);

@@ -755,11 +755,13 @@ input[type="search"] {
     --tabbar: 0px;
   }
 
+  /* Also when the site is opened as an app on a computer (e.g. from the
+     Dock), where the app's phone rules would otherwise win. */
   body:has(.deskbar) .tabbar,
   body:has(.deskbar) .add-cost,
   body:has(.deskbar) .topbar .only-web,
   body:has(.deskbar) .topbar.root {
-    display: none;
+    display: none !important;
   }
 
   body:has(.deskbar) .page::before {

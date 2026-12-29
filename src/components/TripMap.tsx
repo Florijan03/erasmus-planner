@@ -158,6 +158,7 @@ export function TripMap({
         interactive: expandable,
       });
       m.touchZoomRotate.disableRotation();
+      if (expandable) m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
       map.current = m;
 
       for (const trip of trips) {

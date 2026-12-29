@@ -7,6 +7,7 @@ import { Sheet } from "@/components/CostSheet";
 import { PlanMap, type MapItem } from "@/components/PlaceMaps";
 import { useI18n } from "@/i18n/I18n";
 import {
+  BOOKING,
   linkHost,
   nextPlanStatus,
   PLAN_KINDS,
@@ -17,7 +18,7 @@ import {
   type PlanStatus,
   type Spot,
 } from "@/plan";
-import { addPlanPlace, deletePlanItem, savePlanItem, setPlanPlace, setPlanStatus, type PlanFormState } from "../planActions";
+import { addPlanPlace, deletePlanItem, lookHere, savePlanItem, setPlanPlace, setPlanStatus, type PlanFormState } from "../planActions";
 import { Combo, PinGlyph, PinStep, SpotConfirm, Suggestions, useNearSearch } from "./PlacePicking";
 import styles from "./plan.module.css";
 
@@ -185,6 +186,7 @@ export function TripPlan({
                         )}
                       </button>
                       {item.status === "booked" && <span className={styles.booked}>{p.booked}</span>}
+                      {item.status === "to_book" && <span className={styles.toBook}>{p.toBook}</span>}
                     </li>
                   );
                 })}
@@ -238,6 +240,7 @@ function PlanForm({
   const p = t.plan;
   const s = t.spot;
   const [kind, setKind] = useState<PlanKind>(item?.kind ?? "visit");
+  const [booking, setBooking] = useState<PlanStatus | null>(item && BOOKING.includes(item.status) ? item.status : null);
   const [name, setName] = useState(item?.name ?? "");
   const [place, setPlace] = useState<(PlanPlace & { label?: string }) | null>(null);
   const [looking, setLooking] = useState<Spot | null>(null);
@@ -305,7 +308,9 @@ function PlanForm({
           />
         }
       >
-        {finding && where.near && <Suggestions search={search} onPick={setLooking} onByHand={() => setPinning(true)} />}
+        {(close) =>
+          finding && where.near && <Suggestions search={search} onPick={setLooking} onByHand={() => setPinning(true)} onClose={close} />
+        }
       </Combo>
       {finding && !where.near && name.trim().length >= 3 && (
         <div className={styles.suggest}>
@@ -328,6 +333,15 @@ function PlanForm({
       )}
       <input name="url" defaultValue={item?.url ?? ""} placeholder={p.linkPlaceholder} aria-label={p.link} inputMode="url" autoComplete="off" />
       <textarea name="note" defaultValue={item?.note ?? ""} placeholder={p.notePlaceholder} aria-label={p.note} rows={2} />
+      {/* To book or booked, or neither; a done item stays done unless one is picked. */}
+      <input type="hidden" name="status" value={booking ?? (item?.status === "done" ? "done" : "want")} />
+      <div className={styles.booking} role="group" aria-label={p.booking}>
+        {BOOKING.map((status) => (
+          <button key={status} type="button" aria-pressed={booking === status} onClick={() => setBooking(booking === status ? null : status)}>
+            {p.statuses[status]}
+          </button>
+        ))}
+      </div>
       {state.error && (
         <p className={styles.error} role="alert">
           {p.errors[state.error]}
@@ -401,13 +415,13 @@ function ItemSheet({
             </a>
           )}
           <div className={styles.statuses} role="radiogroup" aria-label={p.status}>
-            {(["want", "booked", "done"] as const).map((status) => (
+            {([...BOOKING, "done"] as const).map((status) => (
               <button
                 key={status}
                 type="button"
                 role="radio"
                 aria-checked={item.status === status}
-                onClick={() => onStatus(status)}
+                onClick={() => onStatus(item.status === status ? "want" : status)}
               >
                 {p.statuses[status]}
               </button>
@@ -513,7 +527,7 @@ function ItemPlace({ item, tripId, where, faint }: { item: PlanItem; tripId: str
           <Combo
             field={<input className={styles.search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={s.searchPlaceholder} placeholder={s.searchPlaceholder} autoComplete="off" />}
           >
-            {!looking && <Suggestions search={search} onPick={setLooking} onByHand={() => setMode("pin")} />}
+            {(close) => !looking && <Suggestions search={search} onPick={setLooking} onByHand={() => setMode("pin")} onClose={close} />}
           </Combo>
           {looking && <SpotConfirm spot={looking} onYes={() => put(looking)} onNo={() => setLooking(null)} />}
           <button type="button" className={styles.quiet} onClick={() => setMode("idle")}>{s.cancel}</button>
@@ -544,6 +558,9 @@ function PlanMapView({
   const [looking, setLooking] = useState<Spot | null>(null);
   const [pinning, setPinning] = useState(false);
   const [naming, setNaming] = useState<PlanPlace | null>(null); // a pin put by hand, waiting for its name
+  const [full, setFull] = useState(false);
+  // Not found still over the whole screen when coming back to the Trip.
+  useLayoutEffect(() => () => setFull(false), []);
   const search = useNearSearch(looking ? "" : query, where.near);
 
   return (
@@ -553,25 +570,41 @@ function PlanMapView({
         <Combo
           field={<input className={styles.search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={s.searchPlaceholder} placeholder={s.searchPlaceholder} autoComplete="off" />}
         >
-          {!looking && <Suggestions search={search} onPick={setLooking} onByHand={() => setPinning(true)} />}
+          {(close) => !looking && <Suggestions search={search} onPick={setLooking} onByHand={() => setPinning(true)} onClose={close} />}
         </Combo>
       )}
-      <div className={styles.mapBox}>
+      <div className={full ? `${styles.mapBox} ${styles.mapFull}` : styles.mapBox}>
         <PlanMap
           key={JSON.stringify(placed)}
           items={placed}
           centre={centre}
           spot={looking ?? naming}
-          height={340}
+          height={full ? "100%" : 340}
           onItem={onOpen}
           onPress={setNaming}
+          onTap={({ name, ...at }) =>
+            name ? setLooking({ name, kind: null, area: null, city: null, ...at }) : setNaming(at)
+          }
         />
         <button type="button" className={styles.putPin} onClick={() => setPinning(true)}>
           <PinGlyph size={15} />
           {s.putPin}
         </button>
+        <button
+          type="button"
+          className={styles.fullButton}
+          aria-label={full ? t.map.close : s.fullScreen}
+          aria-pressed={full}
+          onClick={() => setFull(!full)}
+        >
+          {full ? (
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>
+          ) : (
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+          )}
+        </button>
       </div>
-      <p className={styles.mapHint}>{s.longPress}</p>
+      <p className={styles.mapHint}>{s.tapHint}</p>
 
       {pinning && (
         <Sheet label={s.putPin} onClose={() => setPinning(false)}>
@@ -619,6 +652,17 @@ function NewPlace({ tripId, spot, at, onDone }: { tripId: string; spot: Spot | n
   const [kind, setKind] = useState<PlanKind>("visit");
   const [failed, setFailed] = useState(false);
   const [saving, startSaving] = useTransition();
+  // A pin without a name: the names right there, to take one with a tap.
+  const [nearby, setNearby] = useState<Spot[]>([]);
+  useEffect(() => {
+    if (spot) return;
+    let gone = false;
+    lookHere(at).then(({ spots }) => !gone && setNearby(spots.slice(0, 3)));
+    return () => {
+      gone = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per pin
+  }, []);
   return (
     <form
       className={styles.form}
@@ -634,6 +678,15 @@ function NewPlace({ tripId, spot, at, onDone }: { tripId: string; spot: Spot | n
       <h2 className={styles.sheetTitle}>{spot ? s.confirm : s.nameTitle}</h2>
       {spot && <p className={styles.pinHint}>{[spot.kind, spot.area].filter(Boolean).join(" · ")}</p>}
       <input value={name} onChange={(e) => setName(e.target.value)} placeholder={s.namePlaceholder} aria-label={s.namePlaceholder} required autoComplete="off" />
+      {nearby.length > 0 && (
+        <div className={styles.nearby}>
+          {nearby.map((x) => (
+            <button key={`${x.name}-${x.lat}`} type="button" aria-pressed={name === x.name} onClick={() => setName(x.name)}>
+              {x.name}
+            </button>
+          ))}
+        </div>
+      )}
       <fieldset className={styles.kinds}>
         <legend className="sr-only">{t.plan.kind}</legend>
         {PLAN_KINDS.map((k) => (

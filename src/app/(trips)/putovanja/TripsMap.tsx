@@ -35,10 +35,13 @@ export function TripsMap({
   const [place, setPlace] = useState<MapPlace | null>(null);
   const [here, setHere] = useState<Here | null>(null);
   const [added, setAdded] = useState<Added | null>(null);
+  // A Trip or a plan's place tapped on the map: asked before it opens.
+  const [asking, setAsking] = useState<{ trip: string } | { item: string } | null>(null);
   useLayoutEffect(
     () => () => {
       setPlace(null);
       setHere(null);
+      setAsking(null);
     },
     [],
   );
@@ -66,13 +69,10 @@ export function TripsMap({
           trips={trips}
           home={home}
           hint={m.hint}
-          onTrip={(id) => router.push(`/putovanje/${id}`)}
+          onTrip={(id) => setAsking({ trip: id })}
           onPlace={setPlace}
           items={items}
-          onItem={(id) => {
-            const item = items.find((i) => i.id === id);
-            if (item) router.push(`/putovanje/${item.tripId}?stavka=${id}`);
-          }}
+          onItem={(id) => setAsking({ item: id })}
           onSpot={look}
           spot={here?.at ?? null}
         />
@@ -133,6 +133,8 @@ export function TripsMap({
           />
         </Sheet>
       )}
+
+      {asking && <OpenAsk asking={asking} list={list} items={items} onClose={() => setAsking(null)} />}
 
       {added && <AddedToast added={added} onGone={() => setAdded(null)} />}
     </>
@@ -269,6 +271,41 @@ function HereCard({
         </>
       )}
     </div>
+  );
+}
+
+// A Trip or a plan's place tapped on the map, from the bottom: what it is and
+// the way to open it.
+function OpenAsk({
+  asking,
+  list,
+  items,
+  onClose,
+}: {
+  asking: { trip: string } | { item: string };
+  list: { id: string; name: string; colour: string; dates: string; total: string }[];
+  items: (MapItem & { tripId: string })[];
+  onClose: () => void;
+}) {
+  const { t } = useI18n();
+  const item = "item" in asking ? items.find((i) => i.id === asking.item) : undefined;
+  const trip = list.find((x) => x.id === ("trip" in asking ? asking.trip : item?.tripId));
+  if (!trip) return null;
+  const href = item ? `/putovanje/${trip.id}?stavka=${item.id}` : `/putovanje/${trip.id}`;
+  return (
+    <Sheet label={item?.name ?? trip.name} onClose={onClose}>
+      <div className={styles.here} style={{ "--c": trip.colour } as React.CSSProperties}>
+        <span className={styles.hereLabel}>
+          {item ? `${t.plan.kinds[item.kind]} · ${trip.name}` : trip.dates}
+          {item && item.status !== "want" && ` · ${t.plan.statuses[item.status]}`}
+        </span>
+        <h2 className={styles.placeName}>{item?.name ?? trip.name}</h2>
+        {!item && <p className={styles.note}>{trip.total}</p>}
+        <Link href={href} className={styles.primary} onClick={onClose}>
+          {item ? t.spot.openInPlan : t.spot.openTrip}
+        </Link>
+      </div>
+    </Sheet>
   );
 }
 

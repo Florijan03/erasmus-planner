@@ -69,3 +69,8 @@
   background: rgb(0 0 0 / 0.3);
   pointer-events: none;
 }
+
+.toBook {
+  outline: 2px dashed var(--c);
+  outline-offset: 2px;
+}

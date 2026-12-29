@@ -1,7 +1,12 @@
 // A Trip's plan: places to visit, where to eat, things to try and anything
 // else, each ticked off when done.
 export type PlanKind = "visit" | "eat" | "try" | "other";
-export type PlanStatus = "want" | "booked" | "done";
+// "want" is the plain state: nothing to book. To book and booked are for
+// tickets and tables; done is ticked off.
+export type PlanStatus = "want" | "to_book" | "booked" | "done";
+
+// What the status buttons offer; tapping the chosen one again goes back to "want".
+export const BOOKING: PlanStatus[] = ["to_book", "booked"];
 
 export type PlanItem = {
   id: string;

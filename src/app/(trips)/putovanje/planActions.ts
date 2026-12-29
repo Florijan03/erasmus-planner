@@ -9,7 +9,7 @@ import { distanceKm, normaliseLink, PLAN_KINDS, type Place, type PlanKind, type 
 export type PlanError = "name" | "link" | "save";
 export type PlanFormState = { error?: PlanError; saved?: number };
 
-const STATUSES: PlanStatus[] = ["want", "booked", "done"];
+const STATUSES: PlanStatus[] = ["want", "to_book", "booked", "done"];
 
 function text(form: FormData, name: string) {
   return String(form.get(name) ?? "").trim();
@@ -47,6 +47,7 @@ export async function savePlanItem(_: PlanFormState, form: FormData): Promise<Pl
     name,
     note: text(form, "note") || null,
     url,
+    ...(STATUSES.includes(text(form, "status") as PlanStatus) ? { status: text(form, "status") as PlanStatus } : {}),
     // Editing keeps the place unless the form carries one (see ItemSheet).
     ...(form.has("placeLat") ? { place_lat: place?.lat ?? null, place_lng: place?.lng ?? null } : {}),
   };

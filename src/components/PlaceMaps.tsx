@@ -4,7 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 import type { PlanKind, PlanPlace, PlanStatus } from "@/plan";
-import { azulejoStyle } from "./TripMap";
+import { azulejoStyle, POI_LABEL } from "./TripMap";
 import styles from "./PlaceMaps.module.css";
 
 // A plan item on a map: a small round pin in its Trip's colour with its kind's
@@ -21,7 +21,12 @@ const GLYPHS: Record<PlanKind, string> = {
 export function itemMarker(item: MapItem): HTMLButtonElement {
   const el = document.createElement("button");
   el.type = "button";
-  el.className = [styles.item, item.status === "booked" ? styles.booked : "", item.status === "done" ? styles.done : ""].join(" ");
+  el.className = [
+    styles.item,
+    item.status === "booked" ? styles.booked : "",
+    item.status === "to_book" ? styles.toBook : "",
+    item.status === "done" ? styles.done : "",
+  ].join(" ");
   el.style.setProperty("--c", item.colour);
   el.setAttribute("aria-label", item.name);
   el.title = item.name;
@@ -55,6 +60,11 @@ async function startMap(box: HTMLDivElement, centre: PlanPlace, zoom: number) {
     pitchWithRotate: false,
   });
   map.touchZoomRotate.disableRotation();
+  // Zooming with + and − as on any map, and following its box when it grows.
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+  const resize = new ResizeObserver(() => map.resize());
+  resize.observe(box);
+  map.once("remove", () => resize.disconnect());
   map.once("load", () => box.querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show"));
   return { maplibregl, map };
 }
@@ -85,6 +95,7 @@ export function PlanMap({
   height = 300,
   onItem,
   onPress,
+  onTap,
 }: {
   items: MapItem[];
   centre: PlanPlace; // the Trip's place, or home when it has none
@@ -92,14 +103,15 @@ export function PlanMap({
   height?: number | string;
   onItem?: (id: string) => void;
   onPress?: (at: PlanPlace) => void;
+  onTap?: (at: PlanPlace & { name?: string }) => void; // a name on the map, or any spot
 }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
   const lib = useRef<Maplibre | null>(null);
   const dropped = useRef<Marker | null>(null);
-  const handlers = useRef({ onItem, onPress });
+  const handlers = useRef({ onItem, onPress, onTap });
   useEffect(() => {
-    handlers.current = { onItem, onPress };
+    handlers.current = { onItem, onPress, onTap };
   });
 
   useEffect(() => {
@@ -124,6 +136,19 @@ export function PlanMap({
         m.fitBounds(bounds, { padding: 48, duration: 0, maxZoom: 15 });
       } else if (items.length === 1 && !spot) m.jumpTo({ center: [items[0].lng, items[0].lat], zoom: 14 });
       onLongPress(m, (at) => handlers.current.onPress?.(at));
+      m.on("click", (e) => {
+        if (!handlers.current.onTap) return;
+        const { x, y } = e.point;
+        const [poi] = m.getLayer(POI_LABEL)
+          ? m.queryRenderedFeatures([[x - 12, y - 12], [x + 12, y + 12]], { layers: [POI_LABEL] })
+          : [];
+        if (poi?.geometry.type === "Point") {
+          const props = poi.properties as Record<string, string | undefined>;
+          const [lng, lat] = poi.geometry.coordinates;
+          return handlers.current.onTap({ lat, lng, name: props["name:hr"] ?? props["name:latin"] ?? props.name });
+        }
+        handlers.current.onTap({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+      });
       showSpot(spot ?? null);
     })();
     return () => {

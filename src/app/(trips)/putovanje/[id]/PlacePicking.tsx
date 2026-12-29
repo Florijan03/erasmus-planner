@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { PinMap, PlanMap, type MapItem } from "@/components/PlaceMaps";
 import { useI18n } from "@/i18n/I18n";
 import type { PlanPlace, Spot } from "@/plan";
@@ -25,24 +26,74 @@ export function useNearSearch(query: string, near: PlanPlace | null) {
   return { active, waiting: active && found.q !== q, spots: found.q === q ? found.spots : [] };
 }
 
-// A field with its suggestions as a list dropping over what is below (it
-// scrolls on its own), shown while the field is in use; tapping elsewhere or
-// Escape puts it away, typing brings it back.
-export function Combo({ field, children }: { field: React.ReactNode; children: React.ReactNode }) {
+// A field with its suggestions as a list dropping over everything below it
+// (drawn at the top of the page, so no sheet cuts it off). It stays when the
+// keyboard is put away, fits in what the keyboard leaves on screen, scrolls on
+// its own, and goes on a tap outside it, its ✕ or Escape; typing brings it back.
+export function Combo({ field, children }: { field: React.ReactNode; children: (close: () => void) => React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(true);
+  const close = () => setOpen(false);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const input = box.current?.querySelector("input");
+      const el = list.current;
+      if (!input || !el || !box.current) return;
+      const r = input.getBoundingClientRect();
+      const view = window.visualViewport;
+      const bottom = view ? view.offsetTop + view.height : window.innerHeight;
+      el.style.left = `${r.left}px`;
+      el.style.top = `${r.bottom + 4}px`;
+      el.style.width = `${r.width}px`;
+      el.style.maxHeight = `${Math.max(140, Math.min(300, bottom - r.bottom - 12))}px`;
+      el.style.setProperty("--tile", getComputedStyle(box.current).getPropertyValue("--tile"));
+    };
+    place();
+    const view = window.visualViewport;
+    view?.addEventListener("resize", place);
+    view?.addEventListener("scroll", place);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    const outside = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (!box.current?.contains(target) && !list.current?.contains(target)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => {
+      view?.removeEventListener("resize", place);
+      view?.removeEventListener("scroll", place);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+      document.removeEventListener("pointerdown", outside);
+    };
+  });
+
   return (
     <div
+      ref={box}
       className={styles.combo}
       onFocus={() => setOpen(true)}
       onInput={() => setOpen(true)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && open) {
+          e.stopPropagation();
+          close();
+        }
       }}
-      onKeyDown={(e) => e.key === "Escape" && open && (e.stopPropagation(), setOpen(false))}
     >
       {field}
-      {/* Pressing a suggestion keeps the field's focus, so the list stays until the tap lands. */}
-      {open && <div onPointerDown={(e) => e.preventDefault()}>{children}</div>}
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
+          // Pressing a suggestion keeps the field's focus, so the tap lands.
+          <div ref={list} className={styles.dropdown} onPointerDown={(e) => e.preventDefault()}>
+            {children(close)}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
@@ -52,23 +103,30 @@ export function Suggestions({
   search,
   onPick,
   onByHand,
+  onClose,
 }: {
   search: ReturnType<typeof useNearSearch>;
   onPick: (spot: Spot) => void;
   onByHand: () => void;
+  onClose?: () => void; // the list's ✕
 }) {
   const { t } = useI18n();
   const s = t.spot;
   if (!search.active) return null;
   return (
     <div className={styles.suggest} aria-live="polite">
-      {search.waiting ? (
-        <p className={styles.suggestNote}>{s.searching}</p>
-      ) : search.spots.length === 0 ? (
-        <p className={styles.suggestNote}>{s.none}</p>
-      ) : (
+      <div className={styles.suggestHead}>
+        <p className={styles.suggestNote}>
+          {search.waiting ? s.searching : search.spots.length === 0 ? s.none : s.suggestions}
+        </p>
+        {onClose && (
+          <button type="button" className={styles.suggestClose} aria-label={s.closeSuggestions} onClick={onClose}>
+            ✕
+          </button>
+        )}
+      </div>
+      {!search.waiting && search.spots.length > 0 && (
         <>
-          <p className={styles.suggestNote}>{s.suggestions}</p>
           {search.spots.map((spot) => (
             <button key={`${spot.name}-${spot.lat}-${spot.lng}`} type="button" onClick={() => onPick(spot)}>
               <PinGlyph />
