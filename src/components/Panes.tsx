@@ -1,36 +1,14 @@
 "use client";
 
 import { useSelectedLayoutSegments } from "next/navigation";
-import { createContext, Suspense, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { useI18n } from "@/i18n/I18n";
 
 const FORMS = new Set(["novi", "novo", "uredi"]);
 
 // On a computer the list on the left can be put away, the open screen then
-// taking the whole width (a Trip's plan sits beside its map). Remembered in
-// this browser.
-const HIDDEN = "popis-skriven";
-const hiddenNow = () => {
-  try {
-    return localStorage.getItem(HIDDEN) === "1";
-  } catch {
-    return false;
-  }
-};
-const onHidden = (change: () => void) => {
-  window.addEventListener(HIDDEN, change);
-  window.addEventListener("storage", change);
-  return () => {
-    window.removeEventListener(HIDDEN, change);
-    window.removeEventListener("storage", change);
-  };
-};
-function setHidden(hidden: boolean) {
-  try {
-    localStorage.setItem(HIDDEN, hidden ? "1" : "0");
-  } catch {}
-  window.dispatchEvent(new Event(HIDDEN));
-}
+// taking the whole width (a Trip's plan sits beside its map). Only while
+// the Student stays in this part of the app: leaving it brings the list back.
 
 // Whether the open screen has the whole width (the list put away).
 const Roomy = createContext(false);
@@ -65,7 +43,9 @@ export function Panes(props: Props) {
 function ChosenPanes({ kind, list, shown, children }: Props) {
   const { t } = useI18n();
   const segments = useSelectedLayoutSegments();
-  const hidden = useSyncExternalStore(onHidden, hiddenNow, () => false);
+  const [hidden, setHidden] = useState(false);
+  // Hidden when the Student goes to another part (Next.js keeps it): the list is back.
+  useLayoutEffect(() => () => setHidden(false), []);
   const at = shown ?? (segments.length <= 1 ? "index" : FORMS.has(segments[segments.length - 1]) ? "form" : "detail");
 
   // A form's dialog closes, as its back link does, on a click beside it or

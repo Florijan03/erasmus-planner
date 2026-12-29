@@ -156,7 +156,7 @@ export function MonthExplorer({ plan: given, viewerId, categoryNames }: Props) {
                     )}
                   </summary>
                   <ul className={styles.costs}>
-                    {/* Each Cost with its paid circle, its Category's icon, and its note if it has one. */}
+                    {/* Each Cost with its paid circle and its Category's icon. */}
                     {lines.map((line) => {
                       const paid = isPaid(plan, line.cost, selected);
                       return (
@@ -174,7 +174,6 @@ export function MonthExplorer({ plan: given, viewerId, categoryNames }: Props) {
                               <span className="num">{money(line.myAmount)}</span>
                               {paid && <small>{p.done}</small>}
                             </span>
-                            {line.cost.note && <small className={styles.costNote}>{line.cost.note}</small>}
                           </CostButton>
                         </li>
                       );
