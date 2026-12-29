@@ -32,3 +32,93 @@ export function placesFromNominatim(results: NominatimResult[]): Place[] {
 export function placeLabel(place: Place): string {
   return [place.name, place.region, place.country].filter(Boolean).join(", ");
 }
+
+// A place near a Trip, found by its name or by tapping the map: a castle, a
+// church, a street. `kind` and `area` help tell apart places of the same name.
+export type Spot = { name: string; kind: string | null; area: string | null; city: string | null; lat: number; lng: number };
+
+type PhotonFeature = {
+  geometry: { coordinates: [number, number] };
+  properties: {
+    name?: string;
+    osm_key?: string;
+    osm_value?: string;
+    street?: string;
+    housenumber?: string;
+    district?: string;
+    locality?: string;
+    city?: string;
+    town?: string;
+    village?: string;
+  };
+};
+
+const KINDS: Record<string, [string, string]> = {
+  castle: ["dvorac", "castle"],
+  palace: ["palača", "palace"],
+  cathedral: ["katedrala", "cathedral"],
+  church: ["crkva", "church"],
+  place_of_worship: ["crkva", "place of worship"],
+  monastery: ["samostan", "monastery"],
+  museum: ["muzej", "museum"],
+  gallery: ["galerija", "gallery"],
+  attraction: ["znamenitost", "attraction"],
+  monument: ["spomenik", "monument"],
+  memorial: ["spomen-obilježje", "memorial"],
+  viewpoint: ["vidikovac", "viewpoint"],
+  tower: ["toranj", "tower"],
+  park: ["park", "park"],
+  garden: ["vrt", "garden"],
+  square: ["trg", "square"],
+  beach: ["plaža", "beach"],
+  bridge: ["most", "bridge"],
+  theatre: ["kazalište", "theatre"],
+  restaurant: ["restoran", "restaurant"],
+  cafe: ["kafić", "café"],
+  bar: ["bar", "bar"],
+  pub: ["pub", "pub"],
+  fast_food: ["brza hrana", "fast food"],
+  marketplace: ["tržnica", "market"],
+  hotel: ["hotel", "hotel"],
+  hostel: ["hostel", "hostel"],
+  stadium: ["stadion", "stadium"],
+  zoo: ["zoološki vrt", "zoo"],
+  house: ["kuća", "house"],
+};
+
+// Places from a Photon search or reverse lookup, named ones only, in order.
+// The same name in the same area is kept once.
+export function spotsFromPhoton(features: PhotonFeature[], lang: "hr" | "en" = "hr"): Spot[] {
+  const spots: Spot[] = [];
+  for (const f of features) {
+    const p = f.properties;
+    const name = p.name?.trim();
+    if (!name) continue;
+    const city = p.city ?? p.town ?? p.village ?? null;
+    const street = p.street ? [p.street, p.housenumber].filter(Boolean).join(" ") : null;
+    const area = [street, p.district ?? p.locality].filter(Boolean).join(", ") || city;
+    const kind = p.osm_value ? (KINDS[p.osm_value]?.[lang === "en" ? 1 : 0] ?? null) : null;
+    if (spots.some((s) => s.name === name && s.area === area)) continue;
+    const [lng, lat] = f.geometry.coordinates;
+    spots.push({ name, kind, area, city, lat, lng });
+  }
+  return spots;
+}
+
+// Distance between two points in kilometres (haversine).
+export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad;
+  const dLng = (b.lng - a.lng) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+// The Trips whose place is within `maxKm` of a point, nearest first.
+export function tripsNear<T extends { lat: number; lng: number }>(trips: T[], point: { lat: number; lng: number }, maxKm = 40): T[] {
+  return trips
+    .map((trip) => ({ trip, km: distanceKm(trip, point) }))
+    .filter(({ km }) => km <= maxKm)
+    .sort((a, b) => a.km - b.km)
+    .map(({ trip }) => trip);
+}

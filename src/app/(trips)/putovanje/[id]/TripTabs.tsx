@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useLayoutEffect, useState } from "react";
 import { useI18n } from "@/i18n/I18n";
-import type { PlanItem } from "@/plan";
+import type { PlanItem, PlanPlace } from "@/plan";
 import { TripPlan } from "./TripPlan";
 import styles from "./plan.module.css";
 
@@ -19,6 +19,8 @@ export function TripTabs({
   costIds,
   tripId,
   students,
+  where,
+  initialOpen,
 }: {
   initial: Tab;
   costs: React.ReactNode;
@@ -26,6 +28,8 @@ export function TripTabs({
   costIds: string[]; // the Trip's Costs (not in the Bin), for items turned into one
   tripId: string;
   students: { id: string; name: string }[];
+  where: { near: PlanPlace | null; home: PlanPlace | null; colour: string }; // for the plan's places
+  initialOpen?: string; // a plan item to open, e.g. from the map of every Trip
 }) {
   const { t } = useI18n();
   const [tab, setTab] = useState<Tab>(initial);
@@ -73,7 +77,7 @@ export function TripTabs({
         {costs}
       </div>
       <div role="tabpanel" hidden={tab !== "plan"}>
-        <TripPlan items={items} costIds={costIds} tripId={tripId} students={students} adding={adding} onAddingChange={setAdding} />
+        <TripPlan items={items} costIds={costIds} tripId={tripId} students={students} adding={adding} onAddingChange={setAdding} where={where} initialOpen={initialOpen} />
       </div>
 
       {tab === "plan" ? (

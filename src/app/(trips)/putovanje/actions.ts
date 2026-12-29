@@ -67,8 +67,19 @@ export async function createTrip(form: FormData) {
     .from("trip_participants")
     .insert(participantIds.map((student_id) => ({ trip_id: data.id, student_id })));
   if (participantsError) redirect(`/putovanje/${data.id}?greska=sudionici`, RedirectType.replace);
+
+  // A place tapped on the map of every Trip goes into the new Trip's plan.
+  const itemName = text(form, "itemName").slice(0, 200);
+  const itemLat = Number(text(form, "itemLat"));
+  const itemLng = Number(text(form, "itemLng"));
+  const withItem = itemName && Number.isFinite(itemLat) && Number.isFinite(itemLng) && Math.abs(itemLat) <= 90 && Math.abs(itemLng) <= 180;
+  if (withItem) {
+    await supabase
+      .from("trip_plan_items")
+      .insert({ trip_id: data.id, kind: "visit", name: itemName, place_lat: itemLat, place_lng: itemLng });
+  }
   revalidatePath("/", "layout"); // the Trips beside it on a computer (see Panes)
-  redirect(`/putovanje/${data.id}`, RedirectType.replace);
+  redirect(withItem ? `/putovanje/${data.id}?prikaz=plan` : `/putovanje/${data.id}`, RedirectType.replace);
 }
 
 // Edited on the Trip's edit screen; saved, back to the Trip (?gotovo steps

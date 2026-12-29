@@ -109,3 +109,12 @@
   font-size: 12px;
   pointer-events: none;
 }
+
+/* The plans' places show only close to a city (see CITY_ZOOM). */
+.planPlace {
+  visibility: hidden;
+}
+
+.nearCity .planPlace {
+  visibility: visible;
+}

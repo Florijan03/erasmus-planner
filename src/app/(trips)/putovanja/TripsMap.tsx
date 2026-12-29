@@ -1,36 +1,63 @@
 "use client";
 
 import Link from "next/link";
-import { useLayoutEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useLayoutEffect, useState, useTransition } from "react";
 import { Sheet, useOpenTrip } from "@/components/CostSheet";
+import type { MapItem } from "@/components/PlaceMaps";
 import { TripMap, type MapPlace, type MapTrip } from "@/components/TripMap";
 import { useI18n } from "@/i18n/I18n";
+import { tripsNear, type Place, type PlanPlace, type Spot } from "@/plan";
+import { addPlanPlace, deletePlanItem, lookHere } from "../putovanje/planActions";
 import styles from "./tripsMap.module.css";
+
+type Here = { at: PlanPlace; found: { spots: Spot[]; town: Place | null } | null };
+type Added = { id: string; tripId: string; name: string; trip: string };
 
 // The map in Putovanja: every Trip with a place, home in the Erasmus Stay's
 // city. Over the whole screen, a Trip opens its sheet and any other city
-// offers a new Trip there.
+// offers a new Trip there; close to a city, the plans' places show, and a tap
+// anywhere offers that spot for the nearest Trip's plan or a new Trip.
 export function TripsMap({
   trips,
   list,
   home,
+  items = [],
 }: {
   trips: MapTrip[];
   list: { id: string; name: string; colour: string; dates: string; total: string; placed: boolean }[]; // every Trip
   home: MapPlace | null;
+  items?: (MapItem & { tripId: string })[];
 }) {
   const { t } = useI18n();
   const m = t.map;
+  const router = useRouter();
   const openTrip = useOpenTrip();
   const [place, setPlace] = useState<MapPlace | null>(null);
-  useLayoutEffect(() => () => setPlace(null), []);
+  const [here, setHere] = useState<Here | null>(null);
+  const [added, setAdded] = useState<Added | null>(null);
+  useLayoutEffect(
+    () => () => {
+      setPlace(null);
+      setHere(null);
+    },
+    [],
+  );
   const newTrip = (p: MapPlace) =>
     `/putovanje/novo?${new URLSearchParams({ mjesto: p.name, lat: p.lat.toFixed(5), lng: p.lng.toFixed(5) })}`;
+
+  async function look(at: PlanPlace) {
+    setAdded(null);
+    setHere({ at, found: null });
+    const found = await lookHere(at);
+    setHere((now) => (now && now.at === at ? { at, found } : now));
+  }
 
   return (
     <>
       <div className={styles.map}>
-        {/* Built again when a Trip or its place changes, so a new one shows at once. */}
+        {/* Built again when a Trip or its place changes, so a new one shows at
+            once; the plans' places follow without that. */}
         <TripMap
           key={JSON.stringify([trips, home])}
           trips={trips}
@@ -38,6 +65,13 @@ export function TripsMap({
           hint={m.hint}
           onTrip={openTrip}
           onPlace={setPlace}
+          items={items}
+          onItem={(id) => {
+            const item = items.find((i) => i.id === id);
+            if (item) router.push(`/putovanje/${item.tripId}?stavka=${id}`);
+          }}
+          onSpot={look}
+          spot={here?.at ?? null}
         />
       </div>
       <p className={styles.note}>{trips.length === 0 ? m.empty : m.placeHint}</p>
@@ -81,6 +115,178 @@ export function TripsMap({
           </Link>
         </Sheet>
       )}
+
+      {here && (
+        <Sheet label={t.spot.here} onClose={() => setHere(null)}>
+          <HereCard
+            key={`${here.at.lat},${here.at.lng},${!!here.found}`}
+            here={here}
+            trips={trips}
+            onAdded={(a) => {
+              setHere(null);
+              setAdded(a);
+            }}
+            onNewTrip={() => setHere(null)}
+          />
+        </Sheet>
+      )}
+
+      {added && <AddedToast added={added} onGone={() => setAdded(null)} />}
     </>
+  );
+}
+
+// What is at a tapped spot, with the plan of the nearest Trip (within 40 km)
+// one tap away, and a new Trip in that town as the other way.
+function HereCard({
+  here,
+  trips,
+  onAdded,
+  onNewTrip,
+}: {
+  here: Here;
+  trips: MapTrip[];
+  onAdded: (added: Added) => void;
+  onNewTrip: () => void;
+}) {
+  const { t } = useI18n();
+  const s = t.spot;
+  const spots = here.found?.spots ?? [];
+  const town = here.found?.town ?? null;
+  const near = tripsNear(trips, here.at);
+  const [chosen, setChosen] = useState(0); // a spot, or spots.length for a name of one's own
+  const [typed, setTyped] = useState("");
+  const [others, setOthers] = useState(false);
+  const [tripId, setTripId] = useState(near[0]?.id ?? null);
+  const [failed, setFailed] = useState(false);
+  const [saving, startSaving] = useTransition();
+  const own = chosen >= spots.length;
+  const spot = own ? null : spots[chosen];
+  const name = (spot?.name ?? typed).trim();
+  const where = spot ? { lat: spot.lat, lng: spot.lng } : here.at;
+  const trip = trips.find((x) => x.id === tripId) ?? null;
+
+  function add(to: MapTrip) {
+    startSaving(async () => {
+      const id = await addPlanPlace(to.id, { name, kind: "visit", place: where });
+      if (id) onAdded({ id, tripId: to.id, name, trip: to.name });
+      else setFailed(true);
+    });
+  }
+
+  if (!here.found) return <p className={styles.note}>{s.looking}</p>;
+
+  const newTripHref = `/putovanje/novo?${new URLSearchParams({
+    ...(town ? { mjesto: town.name, lat: town.lat.toFixed(5), lng: town.lng.toFixed(5) } : {}),
+    ...(name ? { stavka: name, stavkaLat: where.lat.toFixed(5), stavkaLng: where.lng.toFixed(5) } : {}),
+  })}`;
+
+  return (
+    <div className={styles.here}>
+      <span className={styles.hereLabel}>{s.here}</span>
+      {spot ? (
+        <>
+          <h2 className={styles.placeName}>{spot.name}</h2>
+          <p className={styles.note}>
+            {[spot.kind, spot.city, near.length === 0 ? s.noTripNear : null].filter(Boolean).join(" · ")}
+            {" · "}
+            <button type="button" className={styles.inline} onClick={() => setChosen(spots.length)}>
+              {s.otherHere} ▾
+            </button>
+          </p>
+        </>
+      ) : (
+        <>
+          <h2 className={styles.placeName}>{spots.length ? s.typeName : s.noName}</h2>
+          {spots.length > 0 && (
+            <div className={styles.choices}>
+              {spots.map((x, i) => (
+                <button key={`${x.name}-${i}`} type="button" onClick={() => setChosen(i)}>
+                  {x.name}
+                  <small>{[x.kind, x.area].filter(Boolean).join(" · ")}</small>
+                </button>
+              ))}
+            </div>
+          )}
+          <input
+            className={styles.nameInput}
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            placeholder={s.namePlaceholder}
+            aria-label={s.namePlaceholder}
+            autoComplete="off"
+          />
+        </>
+      )}
+
+      {near.length > 1 && (
+        <div className={styles.tripChips} role="radiogroup" aria-label={s.addToPlan}>
+          {near.map((x) => (
+            <button key={x.id} type="button" role="radio" aria-checked={x.id === tripId} style={{ "--c": x.colour } as React.CSSProperties} onClick={() => setTripId(x.id)}>
+              {x.name}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {failed && (
+        <p className={styles.error} role="alert">
+          {s.failed}
+        </p>
+      )}
+
+      {trip ? (
+        <>
+          <button type="button" className={styles.primary} style={{ "--c": trip.colour } as React.CSSProperties} disabled={!name || saving} onClick={() => add(trip)}>
+            {s.addTo(trip.name)}
+          </button>
+          <Link href={newTripHref} className={styles.secondary} onClick={onNewTrip}>
+            {town ? s.newTripTo(town.name) : s.newTripHere}
+          </Link>
+        </>
+      ) : (
+        <>
+          <Link href={newTripHref} className={styles.addTrip} onClick={onNewTrip}>
+            {town ? s.newTripTo(town.name) : s.newTripHere}
+          </Link>
+          {trips.length > 0 &&
+            (others ? (
+              <div className={styles.tripChips}>
+                {trips.map((x) => (
+                  <button key={x.id} type="button" style={{ "--c": x.colour } as React.CSSProperties} disabled={!name || saving} onClick={() => add(x)}>
+                    {x.name}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <button type="button" className={styles.secondary} onClick={() => setOthers(true)}>
+                {s.addToOther}
+              </button>
+            ))}
+        </>
+      )}
+    </div>
+  );
+}
+
+// "Alhambra is in the plan: Granada", with a way to take it back.
+function AddedToast({ added, onGone }: { added: Added; onGone: () => void }) {
+  const { t } = useI18n();
+  const [, startUndo] = useTransition();
+  return (
+    <div className={styles.toast} role="status">
+      <span>{t.spot.added(added.name, added.trip)}</span>
+      <button
+        type="button"
+        onClick={() =>
+          startUndo(async () => {
+            await deletePlanItem(added.id, added.tripId);
+            onGone();
+          })
+        }
+      >
+        {t.spot.undo}
+      </button>
+    </div>
   );
 }

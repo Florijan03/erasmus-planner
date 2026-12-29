@@ -13,7 +13,10 @@ export type PlanItem = {
   url: string | null;
   status: PlanStatus;
   costId?: string | null; // the Trip Cost it was turned into
+  place?: PlanPlace | null; // where it is on the map, if anyone put it there
 };
+
+export type PlanPlace = { lat: number; lng: number };
 
 export const PLAN_KINDS: PlanKind[] = ["visit", "eat", "try", "other"];
 

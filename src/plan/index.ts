@@ -108,6 +108,7 @@ export {
   type PlanGroup,
   type PlanItem,
   type PlanKind,
+  type PlanPlace,
   type PlanStatus,
 } from "./tripPlan";
-export { placeLabel, placesFromNominatim, type Place } from "./places";
+export { distanceKm, placeLabel, placesFromNominatim, spotsFromPhoton, tripsNear, type Place, type Spot } from "./places";

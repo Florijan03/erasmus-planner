@@ -12,9 +12,11 @@ type PlanRow = {
   url: string | null;
   status: PlanItem["status"];
   cost_id: string | null;
+  place_lat: number | null;
+  place_lng: number | null;
 };
 
-const COLUMNS = "id, trip_id, created_by, kind, name, note, url, status, cost_id";
+const COLUMNS = "id, trip_id, created_by, kind, name, note, url, status, cost_id, place_lat, place_lng";
 
 // A Trip's plan, oldest first (Row Level Security: only its Participants).
 export async function listPlanItems(tripId: string): Promise<PlanItem[]> {
@@ -24,6 +26,20 @@ export async function listPlanItems(tripId: string): Promise<PlanItem[]> {
     .select(COLUMNS)
     .eq("trip_id", tripId)
     .order("created_at")
+    .returns<PlanRow[]>();
+  if (error) throw error;
+  return data.map(toItem);
+}
+
+// The plans of all the Trips the Student is on, for the map of every Trip.
+export async function listPlanItemsOf(tripIds: string[]): Promise<PlanItem[]> {
+  if (tripIds.length === 0) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("trip_plan_items")
+    .select(COLUMNS)
+    .in("trip_id", tripIds)
+    .not("place_lat", "is", null)
     .returns<PlanRow[]>();
   if (error) throw error;
   return data.map(toItem);
@@ -52,5 +68,6 @@ function toItem(row: PlanRow): PlanItem {
     url: row.url,
     status: row.status,
     costId: row.cost_id,
+    place: row.place_lat !== null && row.place_lng !== null ? { lat: row.place_lat, lng: row.place_lng } : null,
   };
 }

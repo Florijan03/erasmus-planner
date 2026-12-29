@@ -40,6 +40,7 @@ export function TripScreen({
   home,
   placeSuggestions,
   prikaz,
+  stavka,
   obavijest,
 }: {
   student: Student;
@@ -50,6 +51,7 @@ export function TripScreen({
   home: Place | null;
   placeSuggestions: Place[];
   prikaz?: string;
+  stavka?: string; // a plan item to open
   obavijest?: string;
 }) {
   const lang = student.language;
@@ -169,7 +171,9 @@ export function TripScreen({
 
       {/* Troškovi · Plan; "Tko ide" belongs with the Costs. */}
       <TripTabs
-        initial={prikaz === "plan" ? "plan" : "costs"}
+        initial={prikaz === "plan" || stavka ? "plan" : "costs"}
+        initialOpen={stavka}
+        where={{ near: trip.place ? { lat: trip.place.lat, lng: trip.place.lng } : null, home, colour }}
         items={planItems}
         costIds={view.categories.flatMap((c) => c.costs.map((line) => line.cost.id))}
         tripId={trip.id}

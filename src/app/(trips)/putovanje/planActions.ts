@@ -2,8 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentStudent } from "@/lib/auth";
+import { searchNear, searchPlaces, whatIsHere } from "@/lib/geocode";
 import { createClient } from "@/lib/supabase/server";
-import { normaliseLink, PLAN_KINDS, type PlanKind, type PlanStatus } from "@/plan";
+import { distanceKm, normaliseLink, PLAN_KINDS, type Place, type PlanKind, type PlanPlace, type PlanStatus, type Spot } from "@/plan";
 
 export type PlanError = "name" | "link" | "save";
 export type PlanFormState = { error?: PlanError; saved?: number };
@@ -12,6 +13,20 @@ const STATUSES: PlanStatus[] = ["want", "booked", "done"];
 
 function text(form: FormData, name: string) {
   return String(form.get(name) ?? "").trim();
+}
+
+function validPoint(place: PlanPlace | null): boolean {
+  return (
+    !place ||
+    (Number.isFinite(place.lat) && Number.isFinite(place.lng) && Math.abs(place.lat) <= 90 && Math.abs(place.lng) <= 180)
+  );
+}
+
+// The point a form carries (placeLat, placeLng), or null without one.
+function formPlace(form: FormData): PlanPlace | null {
+  const lat = text(form, "placeLat");
+  const lng = text(form, "placeLng");
+  return lat && lng ? { lat: Number(lat), lng: Number(lng) } : null;
 }
 
 // Adds an item to a Trip's plan, or changes it when the form carries an id.
@@ -25,7 +40,16 @@ export async function savePlanItem(_: PlanFormState, form: FormData): Promise<Pl
   const url = normaliseLink(text(form, "url"));
   if (url === undefined) return { error: "link" };
   const asked = text(form, "kind") as PlanKind;
-  const fields = { kind: PLAN_KINDS.includes(asked) ? asked : "other", name, note: text(form, "note") || null, url };
+  const place = formPlace(form);
+  if (!validPoint(place)) return { error: "save" };
+  const fields = {
+    kind: PLAN_KINDS.includes(asked) ? asked : "other",
+    name,
+    note: text(form, "note") || null,
+    url,
+    // Editing keeps the place unless the form carries one (see ItemSheet).
+    ...(form.has("placeLat") ? { place_lat: place?.lat ?? null, place_lng: place?.lng ?? null } : {}),
+  };
 
   const supabase = await createClient();
   const { data, error } = id
@@ -33,6 +57,7 @@ export async function savePlanItem(_: PlanFormState, form: FormData): Promise<Pl
     : await supabase.from("trip_plan_items").insert({ ...fields, trip_id: tripId }).select("id");
   if (error || data.length === 0) return { error: "save" };
   revalidatePath(`/putovanje/${tripId}`);
+  revalidatePath("/", "layout"); // the map of every Trip
   return { saved: Date.now() };
 }
 
@@ -50,5 +75,58 @@ export async function deletePlanItem(id: string, tripId: string): Promise<boolea
   const supabase = await createClient();
   const { data, error } = await supabase.from("trip_plan_items").delete().eq("id", id).select("id");
   revalidatePath(`/putovanje/${tripId}`);
+  revalidatePath("/", "layout");
   return !error && data.length > 0;
+}
+
+// Places near the Trip's place that match a name as it is typed.
+export async function findNear(query: string, near: PlanPlace): Promise<Spot[]> {
+  const student = await getCurrentStudent();
+  if (!validPoint(near)) return [];
+  return searchNear(query.slice(0, 120), near, student.language);
+}
+
+// What is at a point tapped on the map, and the town it is in (where a new
+// Trip would go: the town found by its name nearest the point).
+export async function lookHere(at: PlanPlace): Promise<{ spots: Spot[]; town: Place | null }> {
+  const student = await getCurrentStudent();
+  if (!validPoint(at)) return { spots: [], town: null };
+  const { spots, city } = await whatIsHere(at.lat, at.lng, student.language);
+  const towns = city ? await searchPlaces(city, student.language) : [];
+  const town = towns.sort((a, b) => distanceKm(a, at) - distanceKm(b, at))[0];
+  return { spots, town: town && distanceKm(town, at) <= 60 ? town : null };
+}
+
+// Puts an item on the map, moves it, or (null) takes it off; the item stays.
+export async function setPlanPlace(id: string, tripId: string, place: PlanPlace | null): Promise<boolean> {
+  await getCurrentStudent();
+  if (!validPoint(place)) return false;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("trip_plan_items")
+    .update({ place_lat: place?.lat ?? null, place_lng: place?.lng ?? null })
+    .eq("id", id)
+    .select("id");
+  revalidatePath(`/putovanje/${tripId}`);
+  revalidatePath("/", "layout"); // the map of every Trip
+  return !error && data.length > 0;
+}
+
+// A new item put straight on the map (a pin by hand, or a place tapped on the
+// map of every Trip); its id, so it can be taken back.
+export async function addPlanPlace(
+  tripId: string,
+  item: { name: string; kind: PlanKind; place: PlanPlace },
+): Promise<string | null> {
+  await getCurrentStudent();
+  const name = item.name.trim().slice(0, 200);
+  if (!name || !PLAN_KINDS.includes(item.kind) || !validPoint(item.place)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("trip_plan_items")
+    .insert({ trip_id: tripId, kind: item.kind, name, place_lat: item.place.lat, place_lng: item.place.lng })
+    .select("id");
+  revalidatePath(`/putovanje/${tripId}`);
+  revalidatePath("/", "layout");
+  return error || data.length === 0 ? null : data[0].id;
 }

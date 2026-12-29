@@ -177,7 +177,7 @@ function render(
       );
     }
     case "karta-putovanja":
-      return <TripsScreen student={me} mine={myPlan} home={valencia} initialView="map" />;
+      return <TripsScreen student={me} mine={myPlan} home={valencia} initialView="map" planItems={sevillaPlan} />;
     case "putovanje":
       return <TripScreen student={me} mine={myPlan} tripCategories={tripCategories} tripId="sevilla" planItems={sevillaPlan} home={valencia} placeSuggestions={[]} />;
     case "trosak-iz-plana": {

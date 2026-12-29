@@ -86,3 +86,135 @@
   font-weight: 600;
   text-decoration: none;
 }
+
+/* A spot tapped close to a city: what is there, and where it goes. */
+.here {
+  display: grid;
+  gap: 8px;
+}
+
+.hereLabel {
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.here .placeName {
+  overflow-wrap: anywhere;
+}
+
+.here .note {
+  margin: 0;
+}
+
+.inline {
+  color: var(--tile);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.choices {
+  display: grid;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.choices button {
+  display: grid;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+  font-size: 15px;
+}
+
+.choices button:first-child {
+  border-top: 0;
+}
+
+.choices small {
+  color: var(--soft);
+  font-size: 12.5px;
+}
+
+.nameInput {
+  width: 100%;
+}
+
+.tripChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tripChips button {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--c);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tripChips button[aria-checked="true"] {
+  background: var(--c);
+  color: #fff;
+}
+
+.primary {
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  margin-top: 4px;
+  border-radius: 14px;
+  background: var(--c);
+  color: #fff;
+  font-weight: 600;
+}
+
+.primary:disabled {
+  opacity: 0.55;
+}
+
+.secondary {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border-radius: 14px;
+  background: var(--track);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+}
+
+/* "Alhambra is in the plan: Granada" over the map, with Undo. */
+.toast {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 45;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14.5px;
+}
+
+.toast button {
+  color: var(--orange);
+  font-weight: 700;
+}

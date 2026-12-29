@@ -14,6 +14,7 @@ export function TripForm({
   lang,
   submitLabel,
   place,
+  item,
   otherTrips,
 }: {
   action: (form: FormData) => Promise<void>;
@@ -23,6 +24,7 @@ export function TripForm({
   lang: Language;
   submitLabel: string;
   place?: { name: string; lat: number; lng: number }; // picked on the map for a new Trip
+  item?: { name: string; lat: number; lng: number }; // a place tapped on the map, for its plan
   otherTrips?: OtherTrip[]; // shown on the calendar, to see the dates don't overlap
 }) {
   const t = dictionary(lang).trip;
@@ -37,11 +39,19 @@ export function TripForm({
           <input type="hidden" name="placeLng" value={place.lng} />
         </>
       )}
+      {item && (
+        <>
+          <input type="hidden" name="itemName" value={item.name} />
+          <input type="hidden" name="itemLat" value={item.lat} />
+          <input type="hidden" name="itemLng" value={item.lng} />
+        </>
+      )}
       <label className={styles.field}>
         <span>{t.name}</span>
         <input name="name" defaultValue={trip?.name ?? place?.name} placeholder={t.namePlaceholder} required autoComplete="off" />
       </label>
       {place && <p className={styles.placeFrom}>{dictionary(lang).place.fromMap(place.name)}</p>}
+      {item && <p className={styles.placeFrom}>{dictionary(lang).spot.intoPlan(item.name)}</p>}
       <DateRangeField
         min={stay.arrivesOn}
         max={stay.departsOn}

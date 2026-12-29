@@ -7,7 +7,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 create temp table tap (n serial, line text);
-insert into tap (line) select plan(10);
+insert into tap (line) select plan(13);
 
 -- Made-up Students: Ana and Marko share a stay; Vanja is invited but not in
 -- it; Admin is the Admin.
@@ -86,6 +86,14 @@ insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000
   'someone on the Trip sets where it goes');
 insert into tap (line) select matches(pg_temp.as_student('a0000000-0000-4000-8000-000000000002', $$with u as (update public.trips set place_lat = null where id = 'e0000000-0000-4000-8000-000000000001' returning 1) select count(*)::text from u$$), '^error: ',
   'a place is never half saved');
+
+-- Where an item is: anyone on the Trip puts it on the map, only as a whole point.
+insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000000000002', $$with u as (update public.trip_plan_items set place_lat = 38.6916, place_lng = -9.2160 where id = 'f0000000-0000-4000-8000-000000000001' returning 1) select count(*)::text from u$$), '1',
+  'someone on the Trip puts an item on the map');
+insert into tap (line) select matches(pg_temp.as_student('a0000000-0000-4000-8000-000000000002', $$with u as (update public.trip_plan_items set place_lng = null where id = 'f0000000-0000-4000-8000-000000000001' returning 1) select count(*)::text from u$$), '^error: ',
+  'an item''s place is never half saved');
+insert into tap (line) select is(pg_temp.as_student('a0000000-0000-4000-8000-000000000003', $$with u as (update public.trip_plan_items set place_lat = 0, place_lng = 0 returning 1) select count(*)::text from u$$), '0',
+  'someone not on the Trip moves no place');
 
 insert into tap (line) select * from finish();
 select line from tap order by n;

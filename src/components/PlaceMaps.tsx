@@ -1,0 +1,206 @@
+"use client";
+
+import "maplibre-gl/dist/maplibre-gl.css";
+import type { Map as MapLibreMap, Marker } from "maplibre-gl";
+import { useEffect, useRef } from "react";
+import type { PlanKind, PlanPlace, PlanStatus } from "@/plan";
+import { azulejoStyle } from "./TripMap";
+import styles from "./PlaceMaps.module.css";
+
+// A plan item on a map: a small round pin in its Trip's colour with its kind's
+// sign; booked has a ring, done is faded.
+export type MapItem = { id: string; name: string; kind: PlanKind; status: PlanStatus; colour: string } & PlanPlace;
+
+const GLYPHS: Record<PlanKind, string> = {
+  visit: '<path d="M12 20s-5-4.7-5-9a5 5 0 0 1 10 0c0 4.3-5 9-5 9z"/><circle cx="12" cy="11" r="1.8"/>',
+  eat: '<path d="M8 4v6M6 4v4a2 2 0 0 0 4 0V4M8 10v10M16 4c-1.5 1.3-2.2 3-2.2 5.2S14.7 12 16 12v8"/>',
+  try: '<path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z"/>',
+  other: '<circle cx="7" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="17" cy="12" r="1.2"/>',
+};
+
+export function itemMarker(item: MapItem): HTMLButtonElement {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = [styles.item, item.status === "booked" ? styles.booked : "", item.status === "done" ? styles.done : ""].join(" ");
+  el.style.setProperty("--c", item.colour);
+  el.setAttribute("aria-label", item.name);
+  el.title = item.name;
+  el.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[item.kind]}</svg>`;
+  return el;
+}
+
+// A dropped pin: a place found or tapped, not in the plan yet.
+export function dropMarker(): HTMLSpanElement {
+  const el = document.createElement("span");
+  el.className = styles.drop;
+  el.innerHTML =
+    '<svg viewBox="0 0 30 40" width="28" height="37" aria-hidden="true"><path d="M15 39S2 24 2 14.5a13 13 0 0 1 26 0C28 24 15 39 15 39z" fill="var(--ink)" stroke="#fff" stroke-width="2"/><circle cx="15" cy="14.5" r="5" fill="#fff"/></svg>';
+  return el;
+}
+
+const loadMaplibre = async () => (await import("maplibre-gl")).default;
+type Maplibre = Awaited<ReturnType<typeof loadMaplibre>>;
+
+// Starts a map in the app's colours in `box`; null once the screen is gone.
+async function startMap(box: HTMLDivElement, centre: PlanPlace, zoom: number) {
+  const maplibregl = await loadMaplibre();
+  const style = await azulejoStyle([]);
+  const map = new maplibregl.Map({
+    container: box,
+    style,
+    center: [centre.lng, centre.lat],
+    zoom,
+    attributionControl: { compact: true },
+    dragRotate: false,
+    pitchWithRotate: false,
+  });
+  map.touchZoomRotate.disableRotation();
+  map.once("load", () => box.querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show"));
+  return { maplibregl, map };
+}
+
+// Calls `onPress` when the map is pressed and held without moving (a phone has
+// no right click); on a computer a right click does the same.
+function onLongPress(map: MapLibreMap, onPress: (at: PlanPlace) => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const stop = () => clearTimeout(timer);
+  map.on("touchstart", (e) => {
+    stop();
+    if (e.originalEvent.touches.length !== 1) return;
+    timer = setTimeout(() => onPress({ lat: e.lngLat.lat, lng: e.lngLat.lng }), 550);
+  });
+  map.on("touchend", stop);
+  map.on("touchcancel", stop);
+  map.on("movestart", stop);
+  map.on("contextmenu", (e) => onPress({ lat: e.lngLat.lat, lng: e.lngLat.lng }));
+}
+
+// A Trip's plan on a map of its city: the items with a place, an optional
+// dropped pin (a suggestion being looked at), tapping an item, and pressing
+// and holding to put a pin by hand.
+export function PlanMap({
+  items,
+  centre,
+  spot,
+  height = 300,
+  onItem,
+  onPress,
+}: {
+  items: MapItem[];
+  centre: PlanPlace; // the Trip's place, or home when it has none
+  spot?: PlanPlace | null;
+  height?: number | string;
+  onItem?: (id: string) => void;
+  onPress?: (at: PlanPlace) => void;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const map = useRef<MapLibreMap | null>(null);
+  const lib = useRef<Maplibre | null>(null);
+  const dropped = useRef<Marker | null>(null);
+  const handlers = useRef({ onItem, onPress });
+  useEffect(() => {
+    handlers.current = { onItem, onPress };
+  });
+
+  useEffect(() => {
+    let gone = false;
+    (async () => {
+      if (!box.current) return;
+      const { maplibregl, map: m } = await startMap(box.current, spot ?? centre, 13);
+      if (gone) return m.remove();
+      map.current = m;
+      lib.current = maplibregl;
+      for (const item of items) {
+        const el = itemMarker(item);
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          handlers.current.onItem?.(item.id);
+        });
+        new maplibregl.Marker({ element: el }).setLngLat([item.lng, item.lat]).addTo(m);
+      }
+      if (items.length > 1 && !spot) {
+        const bounds = new maplibregl.LngLatBounds([items[0].lng, items[0].lat], [items[0].lng, items[0].lat]);
+        for (const item of items) bounds.extend([item.lng, item.lat]);
+        m.fitBounds(bounds, { padding: 48, duration: 0, maxZoom: 15 });
+      } else if (items.length === 1 && !spot) m.jumpTo({ center: [items[0].lng, items[0].lat], zoom: 14 });
+      onLongPress(m, (at) => handlers.current.onPress?.(at));
+      showSpot(spot ?? null);
+    })();
+    return () => {
+      gone = true;
+      map.current?.remove();
+      map.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- built once; a changed plan arrives as a new key
+  }, []);
+
+  function showSpot(at: PlanPlace | null) {
+    dropped.current?.remove();
+    dropped.current = null;
+    if (!at || !map.current || !lib.current) return;
+    dropped.current = new lib.current.Marker({ element: dropMarker(), anchor: "bottom" }).setLngLat([at.lng, at.lat]).addTo(map.current);
+    map.current.easeTo({ center: [at.lng, at.lat], zoom: Math.max(map.current.getZoom(), 14), duration: 300 });
+  }
+
+  useEffect(() => {
+    showSpot(spot ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the spot only
+  }, [spot?.lat, spot?.lng]);
+
+  return <div ref={box} className={styles.map} style={{ height }} />;
+}
+
+// A pin by hand: the pin stays in the middle and the map moves under it, so a
+// finger never covers the spot. `onCentre` follows the map.
+export function PinMap({
+  start,
+  faint = [],
+  onCentre,
+}: {
+  start: PlanPlace;
+  faint?: MapItem[]; // the plan's other places, for bearings
+  onCentre: (at: PlanPlace) => void;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const follow = useRef(onCentre);
+  useEffect(() => {
+    follow.current = onCentre;
+  });
+
+  useEffect(() => {
+    let gone = false;
+    let made: MapLibreMap | null = null;
+    (async () => {
+      if (!box.current) return;
+      const { maplibregl, map } = await startMap(box.current, start, 15);
+      if (gone) return map.remove();
+      made = map;
+      for (const item of faint) {
+        const el = itemMarker(item);
+        el.classList.add(styles.faint);
+        el.tabIndex = -1;
+        new maplibregl.Marker({ element: el }).setLngLat([item.lng, item.lat]).addTo(map);
+      }
+      map.on("move", () => {
+        const c = map.getCenter();
+        follow.current({ lat: c.lat, lng: c.lng });
+      });
+    })();
+    return () => {
+      gone = true;
+      made?.remove();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- built once per pin
+  }, []);
+
+  return (
+    <div className={styles.pinBox}>
+      <div ref={box} className={styles.map} style={{ height: "100%" }} />
+      <span className={styles.shadow} aria-hidden />
+      <svg className={styles.centrePin} viewBox="0 0 30 40" aria-hidden>
+        <path d="M15 39S2 24 2 14.5a13 13 0 0 1 26 0C28 24 15 39 15 39z" fill="var(--trip, var(--tile))" stroke="#fff" strokeWidth="2" />
+        <circle cx="15" cy="14.5" r="5" fill="#fff" />
+      </svg>
+    </div>
+  );
+}

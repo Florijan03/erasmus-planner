@@ -353,3 +353,246 @@
   border-radius: 12px;
   font-size: 15px;
 }
+
+/* Popis · Karta: the plan as a list or on a map of the city. */
+.views {
+  display: inline-flex;
+  margin: 0 0 6px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--track);
+}
+
+.views button {
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 9px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.views button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.onMap,
+.addPlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+}
+
+.onMap {
+  color: var(--soft);
+}
+
+.onMap svg {
+  color: var(--tile);
+}
+
+.addPlace {
+  color: var(--tile);
+  font-weight: 600;
+}
+
+/* Places near the Trip, under the name or the search. */
+.suggest {
+  display: grid;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.suggest > button {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 48px;
+  padding: 9px 12px;
+  border-top: 1px solid var(--rule);
+  color: var(--tile);
+  text-align: left;
+}
+
+.suggest > button span {
+  display: grid;
+  color: var(--ink);
+}
+
+.suggest > button b {
+  font-weight: 500;
+}
+
+.suggest > button small {
+  color: var(--soft);
+  font-size: 12.5px;
+}
+
+.suggest > button svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.suggestNote {
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.suggest > .byHand {
+  align-items: center;
+  color: var(--tile);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.confirm {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+}
+
+.confirm > div:last-child {
+  display: grid;
+  gap: 4px;
+  padding: 0 4px 4px;
+}
+
+.confirm span {
+  display: grid;
+}
+
+.confirm small,
+.pinHint {
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.confirmButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.confirmButtons :global(.btn) {
+  min-height: 46px;
+}
+
+.quiet {
+  min-height: 46px;
+  border-radius: 12px;
+  background: var(--track);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.placed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  color: var(--tile);
+  font-size: 14.5px;
+}
+
+.placed span {
+  flex: 1;
+  color: var(--ink);
+}
+
+.placed button {
+  color: var(--tile);
+  font-weight: 600;
+}
+
+/* A pin by hand. */
+.pinStep {
+  display: grid;
+  gap: 8px;
+}
+
+.pinHint {
+  margin: 0;
+}
+
+.pinMap {
+  height: min(52vh, 420px);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+/* An item's place in its sheet. */
+.itemPlace {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+
+.placeActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.placeActions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--track);
+  color: var(--tile);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.search {
+  width: 100%;
+}
+
+/* The plan's map. */
+.mapView {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.mapCount,
+.mapHint {
+  margin: 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.mapBox {
+  position: relative;
+}
+
+.putPin {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--tile);
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.16);
+}

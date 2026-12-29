@@ -1,14 +1,18 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { Map as MapLibreMap, StyleSpecification } from "maplibre-gl";
+import type { Map as MapLibreMap, Marker, StyleSpecification } from "maplibre-gl";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/I18n";
+import { dropMarker, itemMarker, type MapItem } from "./PlaceMaps";
 import styles from "./TripMap.module.css";
 
 export type MapTrip = { id: string; name: string; lat: number; lng: number; colour: string };
 export type MapPlace = { name: string; lat: number; lng: number };
+
+// From this zoom (a city) the plans' places show, and a tap is a place, not a town.
+export const CITY_ZOOM = 12;
 
 // The labels of places on the map that can be tapped to plan a Trip there.
 const PLACE_LABELS = ["label_city_capital", "label_city", "label_town", "label_village", "label_other"];
@@ -16,7 +20,7 @@ const PLACE_LABELS = ["label_city_capital", "label_city", "label_town", "label_v
 // OpenFreeMap's light map (free, no key) in the app's colours, with place
 // names in Croatian where the map has them, and without the names the
 // markers already show.
-async function azulejoStyle(hide: string[]): Promise<StyleSpecification> {
+export async function azulejoStyle(hide: string[]): Promise<StyleSpecification> {
   const style: StyleSpecification = await (await fetch("https://tiles.openfreemap.org/styles/positron")).json();
   const names = ["literal", hide];
   const named = (key: string) => ["in", ["coalesce", ["get", key], ""], names];
@@ -61,6 +65,10 @@ export function TripMap({
   expandable = true,
   onTrip,
   onPlace,
+  items = [],
+  onItem,
+  onSpot,
+  spot = null,
 }: {
   trips: MapTrip[];
   home: MapPlace | null;
@@ -69,10 +77,22 @@ export function TripMap({
   expandable?: boolean;
   onTrip?: (id: string) => void;
   onPlace?: (place: MapPlace) => void;
+  items?: MapItem[]; // the plans' places, shown only from a city's zoom
+  onItem?: (id: string) => void;
+  onSpot?: (at: { lat: number; lng: number }) => void; // a tap on a city's map
+  spot?: { lat: number; lng: number } | null; // a dropped pin while it is being added
 }) {
   const { t } = useI18n();
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
+  const lib = useRef<typeof import("maplibre-gl") | null>(null);
+  const dropped = useRef<Marker | null>(null);
+  const [ready, setReady] = useState(false);
+  const openItem = useRef(onItem);
+  useEffect(() => {
+    openItem.current = onItem;
+  });
+  const itemsKey = JSON.stringify(items);
   const [full, setFull] = useState(false);
   const fullRef = useRef(false);
   useEffect(() => {
@@ -122,6 +142,12 @@ export function TripMap({
         });
         new maplibregl.Marker({ element: el }).setLngLat([trip.lng, trip.lat]).addTo(m);
       }
+      // The plans' places (see below) show only close enough to a city.
+      m.on("zoom", () => m.getContainer().classList.toggle(styles.nearCity, m.getZoom() >= CITY_ZOOM));
+      m.getContainer().classList.toggle(styles.nearCity, m.getZoom() >= CITY_ZOOM);
+      lib.current = maplibregl;
+      setReady(true);
+
       if (home) {
         const homeEl = document.createElement("span");
         homeEl.className = styles.home;
@@ -139,6 +165,7 @@ export function TripMap({
       m.on("click", (e) => {
         if (!expandable) return;
         if (!fullRef.current) return setFull(true);
+        if (onSpot && m.getZoom() >= CITY_ZOOM) return onSpot({ lat: e.lngLat.lat, lng: e.lngLat.lng });
         if (!onPlace) return;
         const { x, y } = e.point;
         const [feature] = m.queryRenderedFeatures(
@@ -164,6 +191,31 @@ export function TripMap({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- built once per screen; the server sends new Trips as a new screen
   }, []);
+
+  // The plans' places, put again when they change, without building the map
+  // again (so a place added close to a city doesn't throw the view back).
+  useEffect(() => {
+    if (!ready || !map.current || !lib.current) return;
+    const markers = items.map((item) => {
+      const el = itemMarker(item);
+      el.classList.add(styles.planPlace);
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openItem.current?.(item.id);
+      });
+      return new lib.current!.Marker({ element: el }).setLngLat([item.lng, item.lat]).addTo(map.current!);
+    });
+    return () => markers.forEach((marker) => marker.remove());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the items by value
+  }, [ready, itemsKey]);
+
+  // The dropped pin of a place being added.
+  useEffect(() => {
+    dropped.current?.remove();
+    dropped.current = null;
+    if (!spot || !map.current || !lib.current) return;
+    dropped.current = new lib.current.Marker({ element: dropMarker(), anchor: "bottom" }).setLngLat([spot.lng, spot.lat]).addTo(map.current);
+  }, [spot]);
 
   // Over the whole screen the map has to measure itself again.
   useEffect(() => {

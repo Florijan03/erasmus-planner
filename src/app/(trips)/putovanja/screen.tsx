@@ -15,6 +15,7 @@ import {
   tripNights,
   tripView,
   type Place,
+  type PlanItem,
   type TripView,
 } from "@/plan";
 import { AddSheet } from "@/components/AddSheet";
@@ -32,10 +33,12 @@ export function TripsScreen({
   mine,
   home,
   initialView,
+  planItems = [],
 }: {
   student: Student;
   mine: MyPlan;
   home: Place | null;
+  planItems?: PlanItem[]; // the plans' items with a place, for the map
   initialView?: "list" | "calendar" | "map";
 }) {
   const lang = student.language;
@@ -148,6 +151,18 @@ export function TripsScreen({
               placed: !!trip.place,
             }))}
             home={home}
+            items={planItems
+              .filter((item) => item.place && colours.has(item.tripId))
+              .map((item) => ({
+                id: item.id,
+                tripId: item.tripId,
+                name: item.name,
+                kind: item.kind,
+                status: item.status,
+                colour: String((colours.get(item.tripId) as Record<string, string>)["--trip"]),
+                lat: item.place!.lat,
+                lng: item.place!.lng,
+              }))}
           />
         }
         trips={trips.map(({ trip, myTotal }) => ({ ...trip, myTotal }))}

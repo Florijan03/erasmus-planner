@@ -4,10 +4,34 @@ import { BinIcon, PencilIcon } from "@/components/Icons";
 import Link from "next/link";
 import { useActionState, useEffect, useLayoutEffect, useOptimistic, useState, useTransition } from "react";
 import { Sheet } from "@/components/CostSheet";
+import { PlanMap, type MapItem } from "@/components/PlaceMaps";
 import { useI18n } from "@/i18n/I18n";
-import { linkHost, nextPlanStatus, PLAN_KINDS, planGroups, type PlanItem, type PlanKind, type PlanStatus } from "@/plan";
-import { deletePlanItem, savePlanItem, setPlanStatus, type PlanFormState } from "../planActions";
+import {
+  linkHost,
+  nextPlanStatus,
+  PLAN_KINDS,
+  planGroups,
+  type PlanItem,
+  type PlanKind,
+  type PlanPlace,
+  type PlanStatus,
+  type Spot,
+} from "@/plan";
+import { addPlanPlace, deletePlanItem, savePlanItem, setPlanPlace, setPlanStatus, type PlanFormState } from "../planActions";
+import { PinGlyph, PinStep, SpotConfirm, Suggestions, useNearSearch } from "./PlacePicking";
 import styles from "./plan.module.css";
+
+// Where the plan's places are looked for and shown: round the Trip's place
+// (`near`, null without one), or home for a pin by hand.
+type Where = { near: PlanPlace | null; home: PlanPlace | null; colour: string };
+
+const VALENCIA: PlanPlace = { lat: 39.4699, lng: -0.3763 };
+
+function mapItems(items: PlanItem[], colour: string): MapItem[] {
+  return items.flatMap((item) =>
+    item.place ? [{ id: item.id, name: item.name, kind: item.kind, status: item.status, colour, ...item.place }] : [],
+  );
+}
 
 type Student = { id: string; name: string };
 
@@ -56,6 +80,8 @@ export function TripPlan({
   students,
   adding,
   onAddingChange,
+  where,
+  initialOpen,
 }: {
   items: PlanItem[];
   costIds: string[];
@@ -63,6 +89,8 @@ export function TripPlan({
   students: Student[];
   adding: boolean;
   onAddingChange: (adding: boolean) => void;
+  where: Where;
+  initialOpen?: string; // an item opened from the map of every Trip
 }) {
   const { t } = useI18n();
   const p = t.plan;
@@ -70,7 +98,8 @@ export function TripPlan({
     list.map((item) => (item.id === change.id ? { ...item, status: change.status } : item)),
   );
   const [, startTransition] = useTransition();
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(initialOpen ?? null);
+  const [view, setView] = useState<"list" | "map">("list");
   // Closed when the Student leaves the Trip (e.g. turning an item into a
   // Cost), so it isn't found open on coming back.
   useLayoutEffect(() => () => setOpenId(null), []);
@@ -96,7 +125,17 @@ export function TripPlan({
             </span>
             <small>{p.progress(done, shown.length)}</small>
           </div>
-          {planGroups(shown).map((group) => (
+          <div className={styles.views} role="group" aria-label={`${t.spot.list} · ${t.spot.map}`}>
+            {(["list", "map"] as const).map((v) => (
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+                {v === "list" ? t.spot.list : t.spot.map}
+              </button>
+            ))}
+          </div>
+          {view === "map" && (
+            <PlanMapView items={shown} tripId={tripId} where={where} onOpen={setOpenId} />
+          )}
+          {view === "list" && planGroups(shown).map((group) => (
             <section key={group.kind} className={styles.group}>
               <h2>
                 <span>
@@ -134,6 +173,14 @@ export function TripPlan({
                           </span>
                         )}
                         {item.note && <small>{item.note}</small>}
+                        {item.place ? (
+                          <span className={styles.onMap}>
+                            <PinGlyph size={13} />
+                            {t.spot.onMap}
+                          </span>
+                        ) : (
+                          item.kind === "visit" && <span className={styles.addPlace}>{t.spot.addPlace}</span>
+                        )}
                       </button>
                       {item.status === "booked" && <span className={styles.booked}>{p.booked}</span>}
                     </li>
@@ -148,7 +195,7 @@ export function TripPlan({
       {adding && (
         <Sheet label={p.newTitle} onClose={() => onAddingChange(false)}>
           <h2 className={styles.sheetTitle}>{p.newTitle}</h2>
-          <PlanForm tripId={tripId} onDone={() => onAddingChange(false)} />
+          <PlanForm tripId={tripId} where={where} faint={mapItems(shown, where.colour)} onDone={() => onAddingChange(false)} />
         </Sheet>
       )}
 
@@ -159,6 +206,8 @@ export function TripPlan({
           costId={opened.costId && costIds.includes(opened.costId) ? opened.costId : null}
           tripId={tripId}
           students={students}
+          where={where}
+          faint={mapItems(shown.filter((i) => i.id !== opened.id), where.colour)}
           onStatus={(status) => changeStatus(opened, status)}
           onClose={() => setOpenId(null)}
         />
@@ -168,20 +217,67 @@ export function TripPlan({
 }
 
 // The kind as four buttons with icons, the name, a link and a note.
-function PlanForm({ tripId, item, onDone }: { tripId: string; item?: PlanItem; onDone: () => void }) {
+// A new item of kind Posjetiti offers places near the Trip as its name is
+// typed; picking one (and confirming it) or a pin by hand puts it on the map.
+function PlanForm({
+  tripId,
+  item,
+  where,
+  faint = [],
+  onDone,
+}: {
+  tripId: string;
+  item?: PlanItem;
+  where?: Where;
+  faint?: MapItem[];
+  onDone: () => void;
+}) {
   const { t } = useI18n();
   const p = t.plan;
+  const s = t.spot;
   const [kind, setKind] = useState<PlanKind>(item?.kind ?? "visit");
+  const [name, setName] = useState(item?.name ?? "");
+  const [place, setPlace] = useState<(PlanPlace & { label?: string }) | null>(null);
+  const [looking, setLooking] = useState<Spot | null>(null);
+  const [pinning, setPinning] = useState(false);
+  const finding = !item && !!where && kind === "visit" && !place && !looking;
+  const search = useNearSearch(finding ? name : "", where?.near ?? null);
   const [state, save, saving] = useActionState(savePlanItem, {} as PlanFormState);
   useEffect(() => {
     if (state.saved) onDone();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per save
   }, [state.saved]);
 
+  function pick(spot: Spot) {
+    // Typing the start of its name takes its whole name; a name of one's own stays.
+    if (spot.name.toLowerCase().startsWith(name.trim().toLowerCase())) setName(spot.name);
+    setPlace({ lat: spot.lat, lng: spot.lng, label: spot.name });
+    setLooking(null);
+  }
+
   return (
-    <form action={save} className={styles.form}>
+    <>
+    {pinning && where && (
+      <PinStep
+        start={where.near ?? where.home ?? VALENCIA}
+        faint={faint}
+        title={name.trim() || s.namePlaceholder}
+        onCancel={() => setPinning(false)}
+        onSave={(at) => {
+          setPlace(at);
+          setPinning(false);
+        }}
+      />
+    )}
+    <form action={save} className={styles.form} hidden={pinning}>
       <input type="hidden" name="tripId" value={tripId} />
       {item && <input type="hidden" name="id" value={item.id} />}
+      {!item && (
+        <>
+          <input type="hidden" name="placeLat" value={place?.lat ?? ""} />
+          <input type="hidden" name="placeLng" value={place?.lng ?? ""} />
+        </>
+      )}
       <fieldset className={styles.kinds}>
         <legend className="sr-only">{p.kind}</legend>
         {PLAN_KINDS.map((k) => (
@@ -194,7 +290,37 @@ function PlanForm({ tripId, item, onDone }: { tripId: string; item?: PlanItem; o
           </label>
         ))}
       </fieldset>
-      <input name="name" defaultValue={item?.name} placeholder={p.namePlaceholder} aria-label={p.name} required autoComplete="off" />
+      <input
+        name="name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder={p.namePlaceholder}
+        aria-label={p.name}
+        required
+        autoComplete="off"
+      />
+      {finding && where.near && (
+        <Suggestions search={search} onPick={setLooking} onByHand={() => setPinning(true)} />
+      )}
+      {finding && !where.near && name.trim().length >= 3 && (
+        <div className={styles.suggest}>
+          <p className={styles.suggestNote}>{s.noTripPlace}</p>
+          <button type="button" className={styles.byHand} onClick={() => setPinning(true)}>
+            <PinGlyph />
+            {s.putPin}
+          </button>
+        </div>
+      )}
+      {looking && <SpotConfirm spot={looking} onYes={() => pick(looking)} onNo={() => setLooking(null)} />}
+      {place && (
+        <p className={styles.placed}>
+          <PinGlyph />
+          <span>{place.label ?? s.placeTitle}</span>
+          <button type="button" onClick={() => setPlace(null)}>
+            {s.change}
+          </button>
+        </p>
+      )}
       <input name="url" defaultValue={item?.url ?? ""} placeholder={p.linkPlaceholder} aria-label={p.link} inputMode="url" autoComplete="off" />
       <textarea name="note" defaultValue={item?.note ?? ""} placeholder={p.notePlaceholder} aria-label={p.note} rows={2} />
       {state.error && (
@@ -206,6 +332,7 @@ function PlanForm({ tripId, item, onDone }: { tripId: string; item?: PlanItem; o
         {saving ? p.saving : item ? p.save : p.add}
       </button>
     </form>
+    </>
   );
 }
 
@@ -216,6 +343,8 @@ function ItemSheet({
   costId,
   tripId,
   students,
+  where,
+  faint,
   onStatus,
   onClose,
 }: {
@@ -223,6 +352,8 @@ function ItemSheet({
   costId: string | null; // the Cost it was turned into, if that is still there
   tripId: string;
   students: Student[];
+  where: Where;
+  faint: MapItem[];
   onStatus: (status: PlanStatus) => void;
   onClose: () => void;
 }) {
@@ -256,6 +387,7 @@ function ItemSheet({
               {item.note}
             </p>
           )}
+          <ItemPlace item={item} tripId={tripId} where={where} faint={faint} />
           {item.url && (
             <a href={item.url} target="_blank" rel="noopener noreferrer" className={styles.openLink}>
               <Icon size={15}>{LINK_ICON}</Icon>
@@ -320,5 +452,196 @@ function ItemSheet({
         </>
       )}
     </Sheet>
+  );
+}
+
+// Where an item is on the map: moved by hand, searched again or taken off;
+// without a place, found by its name or put there by hand.
+function ItemPlace({ item, tripId, where, faint }: { item: PlanItem; tripId: string; where: Where; faint: MapItem[] }) {
+  const { t } = useI18n();
+  const s = t.spot;
+  const [mode, setMode] = useState<"idle" | "pin" | "search">("idle");
+  const [query, setQuery] = useState(item.name);
+  const [looking, setLooking] = useState<Spot | null>(null);
+  const [busy, startBusy] = useTransition();
+  const search = useNearSearch(mode === "search" && !looking ? query : "", where.near);
+  const put = (place: PlanPlace | null) =>
+    startBusy(async () => {
+      await setPlanPlace(item.id, tripId, place);
+      setMode("idle");
+      setLooking(null);
+    });
+
+  if (mode === "pin") {
+    return (
+      <PinStep
+        start={item.place ?? where.near ?? where.home ?? VALENCIA}
+        faint={faint}
+        title={item.name}
+        saving={busy}
+        onCancel={() => setMode("idle")}
+        onSave={put}
+      />
+    );
+  }
+
+  return (
+    <div className={styles.itemPlace}>
+      {item.place && mode === "idle" && (
+        <>
+          <PlanMap key={`${item.place.lat},${item.place.lng}`} items={mapItems([item], where.colour)} centre={item.place} height={140} />
+          <div className={styles.placeActions}>
+            <button type="button" onClick={() => setMode("pin")}>{s.move}</button>
+            {where.near && <button type="button" onClick={() => setMode("search")}>{s.searchAgain}</button>}
+            <button type="button" disabled={busy} onClick={() => put(null)}>{s.remove}</button>
+          </div>
+        </>
+      )}
+      {!item.place && mode === "idle" && (
+        <div className={styles.placeActions}>
+          {where.near && <button type="button" onClick={() => setMode("search")}><PinGlyph size={14} />{s.searchAgain}</button>}
+          <button type="button" onClick={() => setMode("pin")}><PinGlyph size={14} />{s.putPin}</button>
+        </div>
+      )}
+      {mode === "search" && (
+        <>
+          <input className={styles.search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={s.searchPlaceholder} placeholder={s.searchPlaceholder} autoComplete="off" />
+          {looking ? (
+            <SpotConfirm spot={looking} onYes={() => put(looking)} onNo={() => setLooking(null)} />
+          ) : (
+            <Suggestions search={search} onPick={setLooking} onByHand={() => setMode("pin")} />
+          )}
+          <button type="button" className={styles.quiet} onClick={() => setMode("idle")}>{s.cancel}</button>
+        </>
+      )}
+    </div>
+  );
+}
+
+// The plan on a map of the Trip's city: search by name, put a pin with the
+// button or by pressing and holding the map, and open an item from its pin.
+function PlanMapView({
+  items,
+  tripId,
+  where,
+  onOpen,
+}: {
+  items: PlanItem[];
+  tripId: string;
+  where: Where;
+  onOpen: (id: string) => void;
+}) {
+  const { t } = useI18n();
+  const s = t.spot;
+  const placed = mapItems(items, where.colour);
+  const centre = where.near ?? placed[0] ?? where.home ?? VALENCIA;
+  const [query, setQuery] = useState("");
+  const [looking, setLooking] = useState<Spot | null>(null);
+  const [pinning, setPinning] = useState(false);
+  const [naming, setNaming] = useState<PlanPlace | null>(null); // a pin put by hand, waiting for its name
+  const search = useNearSearch(looking ? "" : query, where.near);
+
+  return (
+    <div className={styles.mapView}>
+      <p className={styles.mapCount}>{s.onMapCount(placed.length, items.length)}</p>
+      {where.near && (
+        <input className={styles.search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={s.searchPlaceholder} placeholder={s.searchPlaceholder} autoComplete="off" />
+      )}
+      {!looking && <Suggestions search={search} onPick={setLooking} onByHand={() => setPinning(true)} />}
+      <div className={styles.mapBox}>
+        <PlanMap
+          key={JSON.stringify(placed)}
+          items={placed}
+          centre={centre}
+          spot={looking ?? naming}
+          height={340}
+          onItem={onOpen}
+          onPress={setNaming}
+        />
+        <button type="button" className={styles.putPin} onClick={() => setPinning(true)}>
+          <PinGlyph size={15} />
+          {s.putPin}
+        </button>
+      </div>
+      <p className={styles.mapHint}>{s.longPress}</p>
+
+      {pinning && (
+        <Sheet label={s.putPin} onClose={() => setPinning(false)}>
+          <PinStep
+            start={centre}
+            faint={placed}
+            title={s.namePlaceholder}
+            onCancel={() => setPinning(false)}
+            onSave={(at) => {
+              setPinning(false);
+              setNaming(at);
+            }}
+          />
+        </Sheet>
+      )}
+      {(looking || naming) && (
+        <Sheet
+          label={s.nameTitle}
+          onClose={() => {
+            setLooking(null);
+            setNaming(null);
+          }}
+        >
+          <NewPlace
+            tripId={tripId}
+            spot={looking}
+            at={(looking ?? naming)!}
+            onDone={() => {
+              setLooking(null);
+              setNaming(null);
+              setQuery("");
+            }}
+          />
+        </Sheet>
+      )}
+    </div>
+  );
+}
+
+// Naming a place found or pinned on the plan's map, and adding it to the plan.
+function NewPlace({ tripId, spot, at, onDone }: { tripId: string; spot: Spot | null; at: PlanPlace; onDone: () => void }) {
+  const { t } = useI18n();
+  const s = t.spot;
+  const [name, setName] = useState(spot?.name ?? "");
+  const [kind, setKind] = useState<PlanKind>("visit");
+  const [failed, setFailed] = useState(false);
+  const [saving, startSaving] = useTransition();
+  return (
+    <form
+      className={styles.form}
+      onSubmit={(e) => {
+        e.preventDefault();
+        startSaving(async () => {
+          const id = await addPlanPlace(tripId, { name, kind, place: { lat: at.lat, lng: at.lng } });
+          if (id) onDone();
+          else setFailed(true);
+        });
+      }}
+    >
+      <h2 className={styles.sheetTitle}>{spot ? s.confirm : s.nameTitle}</h2>
+      {spot && <p className={styles.pinHint}>{[spot.kind, spot.area].filter(Boolean).join(" · ")}</p>}
+      <input value={name} onChange={(e) => setName(e.target.value)} placeholder={s.namePlaceholder} aria-label={s.namePlaceholder} required autoComplete="off" />
+      <fieldset className={styles.kinds}>
+        <legend className="sr-only">{t.plan.kind}</legend>
+        {PLAN_KINDS.map((k) => (
+          <label key={k}>
+            <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} />
+            <span>
+              <Icon size={18}>{KIND_ICONS[k]}</Icon>
+              {t.plan.kinds[k]}
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      {failed && <p className={styles.error} role="alert">{s.failed}</p>}
+      <button type="submit" className={`btn ${styles.submit}`} disabled={saving || !name.trim()}>
+        {saving ? t.plan.saving : s.addToPlan}
+      </button>
+    </form>
   );
 }
