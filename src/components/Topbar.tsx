@@ -35,10 +35,17 @@ export function Topbar({
 }) {
   const t = dictionary(student.language);
   const link = (to: Back, className: string) => (
-    <BackLink href={to.href} className={className}>
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden>
-        <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+    <BackLink
+      href={to.href}
+      className={className}
+      labels={{ "/": t.menu.plan, "/troskovi": t.menu.costs, "/putovanja": t.menu.trips, "/vise": t.tabs.more }}
+      fallback={t.goBack}
+      icon={
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden>
+          <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      }
+    >
       {"menu" in to ? t.menu[to.menu] : to.label}
     </BackLink>
   );

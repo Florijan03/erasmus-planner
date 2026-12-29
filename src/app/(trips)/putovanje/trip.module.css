@@ -405,7 +405,7 @@ section.who {
 }
 
 .noteIcon {
-  margin-left: 6px;
+  margin-right: 6px;
   vertical-align: -2px;
   color: var(--soft);
 }

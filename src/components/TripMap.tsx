@@ -208,22 +208,25 @@ export function TripMap({
 
       m.on("click", (e) => {
         if (!expandable) return;
-        // A phone's small map first opens over the whole screen; a computer's
-        // is big enough to use as it is.
-        if (!fullRef.current && !window.matchMedia("(min-width: 1024px)").matches) return setFull(true);
-        if (onSpot && m.getZoom() >= CITY_ZOOM) {
-          // A name on the map tapped: that place, where the map has it.
+        // A name on the map tapped close to a city: that place, where the map has it.
+        const poiAt = () => {
           const { x, y } = e.point;
           const [poi] = m.getLayer(POI_LABEL)
             ? m.queryRenderedFeatures([[x - 12, y - 12], [x + 12, y + 12]], { layers: [POI_LABEL] })
             : [];
-          if (poi?.geometry.type === "Point") {
-            const props = poi.properties as Record<string, string | undefined>;
-            const [lng, lat] = poi.geometry.coordinates;
-            return onSpot({ lat, lng, name: props["name:hr"] ?? props["name:latin"] ?? props.name });
-          }
-          return onSpot({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+          if (poi?.geometry.type !== "Point") return null;
+          const props = poi.properties as Record<string, string | undefined>;
+          const [lng, lat] = poi.geometry.coordinates;
+          return { lat, lng, name: props["name:hr"] ?? props["name:latin"] ?? props.name };
+        };
+        const close = onSpot && m.getZoom() >= CITY_ZOOM;
+        // The small map: a tap opens it over the whole screen; on a computer a
+        // name on it close to a city is asked about straight away.
+        if (!fullRef.current) {
+          const poi = close && window.matchMedia("(min-width: 1024px)").matches ? poiAt() : null;
+          return poi && onSpot ? onSpot(poi) : setFull(true);
         }
+        if (close && onSpot) return onSpot(poiAt() ?? { lat: e.lngLat.lat, lng: e.lngLat.lng });
         if (!onPlace) return;
         const { x, y } = e.point;
         const [feature] = m.queryRenderedFeatures(

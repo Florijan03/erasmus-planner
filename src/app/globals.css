@@ -923,3 +923,41 @@ input[type="search"] {
     padding-top: 8px;
   }
 }
+
+/* On a computer the list can be put away: the open screen has the whole width. */
+.pane-toggle {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  body:has(.deskbar) .pane-toggle {
+    position: absolute;
+    top: 22px;
+    left: 20px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 34px;
+    padding: 0 12px 0 8px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--tile);
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 0 0 1px var(--rule);
+  }
+
+  body:has(.deskbar) .panes[data-hidden] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body:has(.deskbar) .panes[data-hidden] > .pane-list {
+    display: none;
+  }
+
+  body:has(.deskbar) .panes[data-hidden] > .pane-main > .page {
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+}

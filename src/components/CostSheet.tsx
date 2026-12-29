@@ -160,6 +160,12 @@ export function Sheet({
     <>
       <button type="button" className={styles.backdrop} aria-label={label} tabIndex={-1} onClick={onClose} />
       <div ref={sheet} className={styles.sheet} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>
+        {/* On a computer there is nothing to pull: a ✕ top right closes it. */}
+        <button type="button" className={`desk-only ${styles.closeX}`} aria-label={t.close} onClick={onClose}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
         {/* Pulled by the handle or the title: down closes, up opens the screen. */}
         <div className={styles.handle} {...dragHandle}>
           <span className={styles.grab} aria-hidden />

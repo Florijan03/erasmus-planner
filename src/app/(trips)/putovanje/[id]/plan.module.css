@@ -808,3 +808,16 @@
   color: var(--danger);
 }
 
+
+/* The plan beside its map, the map staying in view. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.splitMap {
+  position: sticky;
+  top: 12px;
+}

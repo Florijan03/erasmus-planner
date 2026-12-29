@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useSyncExternalStore } from "react";
 
 // The app's own record of how the Student got to this screen, so going back
 // (the link top left, or leaving a form after saving) steps back through the
@@ -59,6 +59,7 @@ function Recorder() {
     popped = false;
     replacing = 0;
     write(list);
+    window.dispatchEvent(new Event(KEY));
   }, [pathname, search]);
 
   return null;
@@ -126,19 +127,61 @@ export function ArrivedAfterSaving() {
   );
 }
 
-export function BackLink({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {
+// The screen the Student came to this one from ("" if none, or a form). The
+// record may not hold this screen yet while it is drawn.
+function cameFrom(): string {
+  const list = read();
+  const here = window.location.pathname;
+  const previous = list.length && pathOf(list[list.length - 1]) === here ? list.at(-2) : list.at(-1);
+  return previous && !isForm(previous) && pathOf(previous) !== here ? previous : "";
+}
+
+function onRecord(change: () => void) {
+  window.addEventListener(KEY, change);
+  window.addEventListener("popstate", change);
+  return () => {
+    window.removeEventListener(KEY, change);
+    window.removeEventListener("popstate", change);
+  };
+}
+
+// The back link top left: back to the screen the Student came from, named
+// after it (Moj plan, Putovanja… or simply Natrag), like an iPhone app; with
+// nowhere to go back to in this app (a link opened straight away), to the
+// screen above (`href`, named by `children`).
+export function BackLink({
+  href,
+  className,
+  icon,
+  children,
+  labels,
+  fallback,
+}: {
+  href: string;
+  className?: string;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+  labels: Record<string, string>; // the tabs' screens by address
+  fallback: string; // any other screen: "Natrag"
+}) {
+  const router = useRouter();
   const leave = useLeave();
+  const came = useSyncExternalStore(onRecord, cameFrom, () => "") || null;
   return (
     <Link
-      href={href}
+      href={came ?? href}
       className={className}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
-        leave(href);
+        if (came) {
+          window.addEventListener("popstate", () => setTimeout(() => router.refresh(), 0), { once: true });
+          window.history.back();
+        } else leave(href);
       }}
     >
-      {children}
+      {icon}
+      {came ? (labels[pathOf(came)] ?? fallback) : children}
     </Link>
   );
 }

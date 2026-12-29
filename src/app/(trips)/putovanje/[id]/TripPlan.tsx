@@ -3,9 +3,10 @@
 import { BinIcon, PencilIcon } from "@/components/Icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useLayoutEffect, useOptimistic, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useLayoutEffect, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { Sheet } from "@/components/CostSheet";
-import { PlanMap, type MapItem } from "@/components/PlaceMaps";
+import { useRoomy } from "@/components/Panes";
+import { PinMap, PlanMap, type MapItem } from "@/components/PlaceMaps";
 import { useI18n } from "@/i18n/I18n";
 import {
   BOOKING,
@@ -116,12 +117,14 @@ export function TripPlan({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per asked item
   }, [initialOpen]);
   const [view, setView] = useState<"list" | "map">("list");
+  const wide = useWide();
   // Closed when the Student leaves the Trip (e.g. turning an item into a
   // Cost), so it isn't found open on coming back.
   useLayoutEffect(() => () => setOpenId(null), []);
   const opened = shown.find((item) => item.id === openId);
   const done = shown.filter((item) => item.status === "done").length;
 
+  const roomy = useRoomy() && wide;
   const open = (id: string, how?: "edit" | "place") => {
     setOpenId(id);
     setOpenHow(how);
@@ -205,15 +208,26 @@ export function TripPlan({
           <small>{p.progress(done, shown.length)}</small>
         </div>
       )}
-      {/* The list or the map, the map there even before the first item, to start from a pin. */}
-      <div className={styles.views} role="group" aria-label={`${t.spot.list} · ${t.spot.map}`}>
-        {(["list", "map"] as const).map((v) => (
-          <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
-            {v === "list" ? t.spot.list : t.spot.map}
-          </button>
-        ))}
-      </div>
-      {view === "map" ? mapView : listView}
+      {/* With the whole width (a computer, the list of Trips put away) the
+          plan sits beside its map; else the list or the map, the map there
+          even before the first item, to start from a pin. */}
+      {roomy ? (
+        <div className={styles.split}>
+          <div>{listView}</div>
+          <div className={styles.splitMap}>{mapView}</div>
+        </div>
+      ) : (
+        <>
+          <div className={styles.views} role="group" aria-label={`${t.spot.list} · ${t.spot.map}`}>
+            {(["list", "map"] as const).map((v) => (
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+                {v === "list" ? t.spot.list : t.spot.map}
+              </button>
+            ))}
+          </div>
+          {view === "map" ? mapView : listView}
+        </>
+      )}
 
       {adding && (
         <Sheet label={p.newTitle} onClose={() => onAddingChange(false)}>
@@ -410,8 +424,8 @@ function ItemSheet({
       {editing ? (
         <>
           <h2 className={styles.sheetTitle}>{p.editTitle}</h2>
-          {/* From the ⋯ menu straight to editing, saving closes it all. */}
-          <PlanForm tripId={tripId} item={item} onDone={() => (start === "edit" ? onClose() : setEditing(false))} />
+          {/* Saved: the sheet goes. */}
+          <PlanForm tripId={tripId} item={item} onDone={onClose} />
         </>
       ) : (
         <>
@@ -435,7 +449,7 @@ function ItemSheet({
             where={where}
             faint={faint}
             start={start === "place"}
-            onLeave={start === "place" ? onClose : undefined}
+            onLeave={onClose}
           />
           {item.url && (
             <a href={item.url} target="_blank" rel="noopener noreferrer" className={styles.openLink}>
@@ -519,7 +533,7 @@ function ItemPlace({
   where: Where;
   faint: MapItem[];
   start?: boolean; // straight into finding its place
-  onLeave?: () => void; // started from the ⋯ menu: done or cancelled closes the sheet
+  onLeave?: () => void; // a place saved, or finding one cancelled: the sheet goes
 }) {
   const { t } = useI18n();
   const s = t.spot;
@@ -654,14 +668,15 @@ function PlanMapView({
 
       {pinning && (
         <Sheet label={s.putPin} onClose={() => setPinning(false)}>
-          <PinStep
-            start={centre}
-            faint={placed}
-            title={s.namePlaceholder}
-            onCancel={() => setPinning(false)}
-            onSave={(at) => {
+          {/* The pin and its name in one sheet. */}
+          <NewPlace
+            tripId={tripId}
+            spot={null}
+            at={centre}
+            pin={{ faint: placed }}
+            onDone={() => {
               setPinning(false);
-              setNaming(at);
+              setQuery("");
             }}
           />
         </Sheet>
@@ -691,9 +706,23 @@ function PlanMapView({
 }
 
 // Naming a place found or pinned on the plan's map, and adding it to the plan.
-function NewPlace({ tripId, spot, at, onDone }: { tripId: string; spot: Spot | null; at: PlanPlace; onDone: () => void }) {
+function NewPlace({
+  tripId,
+  spot,
+  at: given,
+  pin,
+  onDone,
+}: {
+  tripId: string;
+  spot: Spot | null;
+  at: PlanPlace;
+  pin?: { faint: MapItem[] }; // put by hand here: the map to move under the pin
+  onDone: () => void;
+}) {
   const { t } = useI18n();
   const s = t.spot;
+  const [moved, setMoved] = useState(given);
+  const at = pin ? moved : given;
   const [name, setName] = useState(spot?.name ?? "");
   const [kind, setKind] = useState<PlanKind>("visit");
   const [failed, setFailed] = useState(false);
@@ -701,7 +730,7 @@ function NewPlace({ tripId, spot, at, onDone }: { tripId: string; spot: Spot | n
   // A pin without a name: the names right there, to take one with a tap.
   const [nearby, setNearby] = useState<Spot[]>([]);
   useEffect(() => {
-    if (spot) return;
+    if (spot || pin) return;
     let gone = false;
     lookHere(at).then(({ spots }) => !gone && setNearby(spots.slice(0, 3)));
     return () => {
@@ -721,7 +750,15 @@ function NewPlace({ tripId, spot, at, onDone }: { tripId: string; spot: Spot | n
         });
       }}
     >
-      <h2 className={styles.sheetTitle}>{spot ? s.confirm : s.nameTitle}</h2>
+      <h2 className={styles.sheetTitle}>{spot ? s.confirm : pin ? s.putPin : s.nameTitle}</h2>
+      {pin && (
+        <>
+          <p className={styles.pinHint}>{s.pinHint}</p>
+          <div className={styles.pinMap}>
+            <PinMap start={given} faint={pin.faint} onCentre={setMoved} />
+          </div>
+        </>
+      )}
       {spot && <p className={styles.pinHint}>{[spot.kind, spot.area].filter(Boolean).join(" · ")}</p>}
       <input value={name} onChange={(e) => setName(e.target.value)} placeholder={s.namePlaceholder} aria-label={s.namePlaceholder} required autoComplete="off" />
       {nearby.length > 0 && (
@@ -828,5 +865,18 @@ function ItemMenu({ item, tripId, onOpen }: { item: PlanItem; tripId: string; on
         </div>
       )}
     </div>
+  );
+}
+
+// Whether the screen is a computer's.
+function useWide() {
+  return useSyncExternalStore(
+    (change) => {
+      const query = window.matchMedia("(min-width: 1024px)");
+      query.addEventListener("change", change);
+      return () => query.removeEventListener("change", change);
+    },
+    () => window.matchMedia("(min-width: 1024px)").matches,
+    () => false,
   );
 }

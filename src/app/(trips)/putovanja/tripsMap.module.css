@@ -235,6 +235,12 @@
 /* On a computer the map is used where it is, so it is taller. */
 @media (min-width: 1024px) {
   .map > div:not([class*="full"]) {
-    height: min(60vh, 560px) !important;
+    height: min(42vh, 380px) !important;
   }
+}
+
+.which {
+  margin: 4px 0 0;
+  font-weight: 600;
+  font-size: 15px;
 }

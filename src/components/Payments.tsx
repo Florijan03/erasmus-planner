@@ -82,6 +82,7 @@ export function PaidItem({
   mine,
   plan,
   paidClassName,
+  mark,
   children,
 }: {
   cost: Cost;
@@ -89,12 +90,19 @@ export function PaidItem({
   mine: boolean;
   plan: StayPlan;
   paidClassName: string;
+  mark?: React.ReactNode; // shown in a plain circle where there is nothing to tick
   children: React.ReactNode;
 }) {
   const paid = useIsPaid(cost, month, plan);
   return (
     <li className={`${styles.item} ${paid ? paidClassName : ""}`}>
-      {mine && month ? <PaidTick cost={cost} month={month} name={cost.name} plan={plan} /> : <span className={styles.room} />}
+      {mine && month ? (
+        <PaidTick cost={cost} month={month} name={cost.name} plan={plan} />
+      ) : (
+        <span className={styles.ring} aria-hidden>
+          {mark}
+        </span>
+      )}
       {children}
     </li>
   );

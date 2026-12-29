@@ -191,7 +191,8 @@ function HereCard({
   const [chosen, setChosen] = useState(0); // a spot, or spots.length for a name of one's own
   const [typed, setTyped] = useState("");
   const [others, setOthers] = useState(false);
-  const [tripId, setTripId] = useState(near[0]?.id ?? null);
+  // One Trip near: it is the one. Two or more (twice to Granada): asked which.
+  const [tripId, setTripId] = useState(near.length === 1 ? near[0].id : null);
   const [failed, setFailed] = useState(false);
   const [saving, startSaving] = useTransition();
   const own = chosen >= spots.length;
@@ -253,8 +254,9 @@ function HereCard({
         </>
       )}
 
+      {near.length > 1 && <p className={styles.which}>{s.whichTrip}</p>}
       {near.length > 1 && (
-        <div className={styles.tripChips} role="radiogroup" aria-label={s.addToPlan}>
+        <div className={styles.tripChips} role="radiogroup" aria-label={s.whichTrip}>
           {near.map((x) => (
             <button key={x.id} type="button" role="radio" aria-checked={x.id === tripId} style={{ "--c": x.colour } as React.CSSProperties} onClick={() => setTripId(x.id)}>
               {x.name}
@@ -269,7 +271,16 @@ function HereCard({
         </p>
       )}
 
-      {trip ? (
+      {near.length > 1 && !trip ? (
+        <>
+          <button type="button" className={styles.primary} style={{ "--c": "var(--tile)" } as React.CSSProperties} disabled>
+            {s.addToPlan}
+          </button>
+          <Link href={newTripHref} className={styles.secondary} onClick={onNewTrip}>
+            {town ? s.newTripTo(town.name) : s.newTripHere}
+          </Link>
+        </>
+      ) : trip ? (
         <>
           <button type="button" className={styles.primary} style={{ "--c": trip.colour } as React.CSSProperties} disabled={!name || saving} onClick={() => add(trip)}>
             {s.addTo(trip.name)}

@@ -6,6 +6,8 @@ import { plural } from "./plural";
 const hr = {
   appName: "Erasmus planer",
   other: "Ostalo",
+  goBack: "Natrag",
+  close: "Zatvori",
   otherStudent: "drugi student",
   you: "ti",
   cancel: "Odustani",
@@ -45,6 +47,8 @@ const hr = {
   },
 
   panes: {
+    hideList: "Sakrij popis",
+    showList: { costs: "Troškovi", trips: "Putovanja", more: "Više" },
     cost: "Odaberi trošak s popisa lijevo.",
     trip: "Odaberi putovanje lijevo, na vremenskoj crti, u kalendaru ili na karti.",
     more: "Odaberi s izbornika lijevo.",
@@ -202,7 +206,7 @@ const hr = {
     tab: "Karta",
     close: "Zatvori kartu",
     hint: "Dodirni kartu za cijeli zaslon",
-    deskHint: "Približi grad i klikni mjesto da ga dodaš u plan",
+    deskHint: "Klikni kartu za cijeli zaslon ili naziv mjesta za plan",
     noPlace: "Bez mjesta na karti",
     addPlace: "Dodaj mjesto",
     empty: "Nijedno putovanje još nema mjesto na karti.",
@@ -257,6 +261,7 @@ const hr = {
     fullScreen: "Karta preko cijelog zaslona",
     openInPlan: "Otvori u planu",
     addLocation: "Dodaj lokaciju",
+    whichTrip: "U koje putovanje?",
     openTrip: "Otvori putovanje",
     tapHint: "Dodirni naziv ili bilo koje mjesto na karti da ga dodaš u plan.",
     failed: "Nije spremljeno. Pokušaj ponovno.",
@@ -698,6 +703,8 @@ export type Dictionary = typeof hr;
 const en: Dictionary = {
   appName: "Erasmus planner",
   other: "Other",
+  goBack: "Back",
+  close: "Close",
   otherStudent: "another student",
   you: "you",
   cancel: "Cancel",
@@ -737,6 +744,8 @@ const en: Dictionary = {
   },
 
   panes: {
+    hideList: "Hide the list",
+    showList: { costs: "Costs", trips: "Trips", more: "More" },
     cost: "Pick a cost from the list on the left.",
     trip: "Pick a trip on the left, on the timeline, the calendar or the map.",
     more: "Pick from the menu on the left.",
@@ -894,7 +903,7 @@ const en: Dictionary = {
     tab: "Map",
     close: "Close the map",
     hint: "Tap the map to open it full screen",
-    deskHint: "Zoom into a city and click a spot to add it to a plan",
+    deskHint: "Click the map for full screen, or a place name for a plan",
     noPlace: "Not on the map",
     addPlace: "Add a place",
     empty: "No trip has a place on the map yet.",
@@ -949,6 +958,7 @@ const en: Dictionary = {
     fullScreen: "Map full screen",
     openInPlan: "Open in the plan",
     addLocation: "Add a location",
+    whichTrip: "Into which trip?",
     openTrip: "Open the trip",
     tapHint: "Tap a name or any spot on the map to add it to the plan.",
     failed: "Not saved. Try again.",

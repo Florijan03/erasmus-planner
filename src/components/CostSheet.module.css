@@ -469,3 +469,34 @@
   display: block;
   margin: 6px 4px 12px;
 }
+
+.closeX {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--soft);
+}
+
+.closeX:hover {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@media (min-width: 1024px) {
+  .closeX {
+    display: grid !important;
+    place-items: center;
+  }
+}
+
+/* Room for the ✕ beside what the top of the sheet holds. */
+@media (min-width: 1024px) {
+  .handle {
+    min-height: 44px;
+    padding-right: 44px;
+  }
+}

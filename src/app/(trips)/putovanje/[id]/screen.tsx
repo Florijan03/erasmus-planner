@@ -72,6 +72,9 @@ export function TripScreen({
   const others = trip.participantIds.filter((id) => id !== student.id);
   const othersName = others.length === 1 ? nameOf(others[0]) : t.trip.othersLabel;
 
+  // My Costs get a circle to tick once the Trip is in the stay (see PaidItem).
+  const tickable = (line: CostLine) => line.myAmount > 0 && inStay;
+
   // Who pays a Cost on this Trip, in a word.
   const whoPays = ({ cost }: CostLine): string => {
     if (cost.sharing === "shared") return t.trip.tagShared;
@@ -197,10 +200,11 @@ export function TripScreen({
                     const body = (
                       <>
                         <span>
+                          {/* With a circle to tick, a note shows before the name; else in the circle. */}
+                          {line.cost.note && tickable(line) && <NoteIcon size={14} className={styles.noteIcon} />}
                           {line.cost.name}
                           {line.cost.note && <span className="sr-only"> · {t.costView.hasNote}</span>}
                           {line.cost.url && <span className="sr-only"> · {t.costView.hasLink}</span>}
-                          {line.cost.note && <NoteIcon size={14} className={styles.noteIcon} />}
                           <small>
                             {whoPays(line)} · {names.get(category.categoryId) ?? t.other}
                           </small>
@@ -217,6 +221,7 @@ export function TripScreen({
                         cost={line.cost}
                         month={inStay ? view.month : null}
                         mine={line.myAmount > 0}
+                        mark={line.cost.note && <NoteIcon size={13} />}
                         plan={mine.plan}
                         paidClassName={styles.paid}
                       >
