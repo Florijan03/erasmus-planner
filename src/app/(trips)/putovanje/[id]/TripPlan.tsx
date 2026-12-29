@@ -165,6 +165,9 @@ export function TripPlan({
                       </button>
                       <button type="button" className={styles.item} onClick={() => open(item.id)}>
                         <b>{item.name}</b>
+                        {/* Its booking under the name, so the ⋯ stays in line on every row. */}
+                        {item.status === "booked" && <span className={styles.booked}>{p.booked}</span>}
+                        {item.status === "to_book" && <span className={styles.toBook}>{p.toBook}</span>}
                         {item.url && (
                           <span className={styles.host}>
                             <Icon size={13}>{LINK_ICON}</Icon>
@@ -179,8 +182,6 @@ export function TripPlan({
                           </span>
                         )}
                       </button>
-                      {item.status === "booked" && <span className={styles.booked}>{p.booked}</span>}
-                      {item.status === "to_book" && <span className={styles.toBook}>{p.toBook}</span>}
                       <ItemMenu item={item} tripId={tripId} onOpen={(how) => open(item.id, how)} />
                     </li>
                   );

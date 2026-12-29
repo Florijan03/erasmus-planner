@@ -497,3 +497,23 @@ section.who {
 .list > li > button {
   border-bottom: 0;
 }
+
+/* "Uredi" on the title's line (a computer; a phone has it top right). */
+.headEdit {
+  flex: none;
+  color: var(--tile);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+@media (min-width: 1024px) {
+  .head {
+    justify-content: flex-start;
+    gap: 16px;
+  }
+
+  .head .avatars {
+    margin-left: auto;
+  }
+}

@@ -86,10 +86,10 @@
   padding: 0;
 }
 
-/* The circle, the item, its booking (if any) and its ⋯. */
+/* The circle, the item and its ⋯. */
 .list li {
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 6px;
   border-bottom: 1px solid var(--rule);
@@ -651,7 +651,6 @@
   color: var(--danger);
   font-size: 13px;
   font-weight: 600;
-  white-space: nowrap;
 }
 
 /* To book · Booked in the form, either or neither. */

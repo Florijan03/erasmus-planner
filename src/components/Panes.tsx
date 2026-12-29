@@ -83,18 +83,31 @@ function ChosenPanes({ kind, list, shown, children }: Props) {
   }, [at]);
 
   const roomy = hidden && at === "detail";
+  // The usual side-bar sign: on the list to put it away, at the left edge to bring it back.
+  const toggle = at === "detail" && (
+    <button
+      type="button"
+      className="desk-only pane-toggle"
+      aria-pressed={roomy}
+      aria-label={roomy ? t.panes.showList[kind] : t.panes.hideList}
+      title={roomy ? t.panes.showList[kind] : t.panes.hideList}
+      onClick={() => setHidden(!roomy)}
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+        <path d="M9.5 4.5v15" />
+        <path d={roomy ? "M13.5 10l2 2-2 2" : "M16 10l-2 2 2 2"} />
+      </svg>
+    </button>
+  );
   return (
     <div className="panes" data-kind={kind} data-at={at} data-hidden={roomy || undefined}>
-      <div className="pane-list">{list}</div>
+      <div className="pane-list">
+        {!roomy && toggle}
+        {list}
+      </div>
       <div className="pane-main" onClick={at === "form" ? (e) => e.target === e.currentTarget && closeForm() : undefined}>
-        {at === "detail" && (
-          <button type="button" className="desk-only pane-toggle" aria-pressed={roomy} onClick={() => setHidden(!roomy)}>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d={roomy ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"} />
-            </svg>
-            {roomy ? t.panes.showList[kind] : t.panes.hideList}
-          </button>
-        )}
+        {roomy && toggle}
         <Roomy.Provider value={roomy}>{children}</Roomy.Provider>
       </div>
     </div>

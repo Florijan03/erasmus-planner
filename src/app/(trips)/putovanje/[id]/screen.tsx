@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CostButton, CostSheetProvider } from "@/components/CostSheet";
 import { PaidItem, PaymentsProvider } from "@/components/Payments";
 import { TripInk } from "@/components/TripInk";
@@ -98,7 +99,8 @@ export function TripScreen({
       />
 
       {/* The Trip, who goes, and my part against the whole Trip. */}
-      <div className={styles.head}>
+      {/* On a computer "Uredi" sits on this line, the people just left of it. */}
+      <div className={`trip-head ${styles.head}`}>
         <h1 className="title">{trip.name}</h1>
         <span className={styles.avatars} aria-label={trip.participantIds.map(nameOf).join(", ")}>
           {trip.participantIds.map((id) => (
@@ -107,6 +109,9 @@ export function TripScreen({
             </span>
           ))}
         </span>
+        <Link href={`/putovanje/${trip.id}/uredi`} className={`desk-only ${styles.headEdit}`}>
+          {t.costView.edit}
+        </Link>
       </div>
       {dates === null ? (
         // No dates yet: its Costs count nowhere until they are set.

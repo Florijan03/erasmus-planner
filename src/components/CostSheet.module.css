@@ -472,11 +472,11 @@
 
 .closeX {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 8px;
+  right: 8px;
   z-index: 3;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   color: var(--soft);
 }
@@ -493,10 +493,11 @@
   }
 }
 
-/* Room for the ✕ beside what the top of the sheet holds. */
+/* Room for the ✕ beside what sits at the top right (people, a category);
+   titles keep their place. */
 @media (min-width: 1024px) {
-  .handle {
-    min-height: 44px;
-    padding-right: 44px;
+  .head,
+  .tripHead {
+    padding-right: 34px;
   }
 }

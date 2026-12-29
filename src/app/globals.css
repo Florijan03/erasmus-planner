@@ -835,7 +835,12 @@ input[type="search"] {
   body:has(.deskbar) .pane-main > .page {
     max-width: 900px;
     margin: 0;
-    padding: 8px 56px 64px;
+    padding: 8px 32px 64px 48px;
+  }
+
+  /* A Trip has "Uredi" on its title's line instead (see TripScreen). */
+  body:has(.deskbar) .pane-main > .page:has(.trip-head) .topbar {
+    display: none;
   }
 
   /* A Trip's band of tiles runs across the whole right side. */
@@ -930,22 +935,33 @@ input[type="search"] {
 }
 
 @media (min-width: 1024px) {
+  body:has(.deskbar) .pane-list {
+    position: relative;
+  }
+
   body:has(.deskbar) .pane-toggle {
     position: absolute;
-    top: 22px;
-    left: 20px;
+    top: 14px;
+    right: 14px;
     z-index: 4;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    min-height: 34px;
-    padding: 0 12px 0 8px;
-    border-radius: 999px;
-    background: var(--card);
-    color: var(--tile);
-    font-size: 14px;
-    font-weight: 600;
-    box-shadow: 0 0 0 1px var(--rule);
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    color: var(--soft);
+  }
+
+  body:has(.deskbar) .pane-toggle:hover {
+    background: var(--track);
+    color: var(--ink);
+  }
+
+  /* Brought back from the left edge of the open screen. */
+  body:has(.deskbar) .pane-main > .pane-toggle {
+    top: 22px;
+    left: 12px;
+    right: auto;
   }
 
   body:has(.deskbar) .panes[data-hidden] {
@@ -957,7 +973,7 @@ input[type="search"] {
   }
 
   body:has(.deskbar) .panes[data-hidden] > .pane-main > .page {
-    max-width: 1240px;
-    margin: 0 auto;
+    max-width: none;
+    padding: 8px 28px 64px 64px; /* room on the left for the list's sign */
   }
 }
