@@ -120,7 +120,7 @@
   justify-items: center;
   width: 26px;
   height: 44px;
-  margin: -6px 18px -6px 0; /* as wide as a circle to tick */
+  margin: -6px 14px -6px 0; /* as wide as a circle to tick (44px less its -4px) */
   color: var(--soft);
 }
 

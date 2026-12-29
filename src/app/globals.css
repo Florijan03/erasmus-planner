@@ -835,7 +835,7 @@ input[type="search"] {
   body:has(.deskbar) .pane-main > .page {
     max-width: 900px;
     margin: 0;
-    padding: 8px 32px 64px 48px;
+    padding: 8px 48px 64px; /* the same on both sides, on every screen */
   }
 
   /* A Trip has "Uredi" on its title's line instead (see TripScreen). */
@@ -960,7 +960,7 @@ input[type="search"] {
   /* Brought back from the left edge of the open screen. */
   body:has(.deskbar) .pane-main > .pane-toggle {
     top: 22px;
-    left: 12px;
+    left: 6px;
     right: auto;
   }
 
@@ -974,6 +974,5 @@ input[type="search"] {
 
   body:has(.deskbar) .panes[data-hidden] > .pane-main > .page {
     max-width: none;
-    padding: 8px 28px 64px 64px; /* room on the left for the list's sign */
   }
 }

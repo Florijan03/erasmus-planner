@@ -226,7 +226,7 @@ export function TripScreen({
                         cost={line.cost}
                         month={inStay ? view.month : null}
                         mine={line.myAmount > 0}
-                        mark={line.cost.note && <NoteIcon size={13} />}
+                        mark={line.cost.note && <NoteIcon size={18} />}
                         plan={mine.plan}
                         paidClassName={styles.paid}
                       >

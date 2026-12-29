@@ -86,10 +86,11 @@
   padding: 0;
 }
 
-/* The circle, the item and its ⋯. */
+/* The circle, the item, its booking (if any) and its ⋯, each in its own
+   column, so the ⋯ is in line on every row. */
 .list li {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 6px;
   border-bottom: 1px solid var(--rule);
@@ -158,6 +159,7 @@
 }
 
 .booked {
+  grid-column: 3;
   color: var(--tile);
   font-size: 13px;
   font-weight: 600;
@@ -648,9 +650,11 @@
 }
 
 .toBook {
+  grid-column: 3;
   color: var(--danger);
   font-size: 13px;
   font-weight: 600;
+  text-align: right;
 }
 
 /* To book · Booked in the form, either or neither. */
@@ -758,6 +762,7 @@
   position: relative;
   flex: none;
   align-self: center;
+  grid-column: 4;
 }
 
 .menuButton {
