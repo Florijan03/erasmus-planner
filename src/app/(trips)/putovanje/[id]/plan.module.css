@@ -596,3 +596,25 @@
   white-space: nowrap;
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.16);
 }
+
+/* A field whose suggestions drop over what is below it and scroll on their own. */
+.combo {
+  position: relative;
+}
+
+.combo .suggest {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  max-height: min(260px, 40dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--card);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.16);
+}
+
+.combo > input {
+  width: 100%;
+}

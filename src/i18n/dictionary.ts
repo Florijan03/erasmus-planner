@@ -251,6 +251,7 @@ const hr = {
     noTripNear: "nijedno putovanje blizu",
     added: (name: string, trip: string) => `${name} je u planu: ${trip}`,
     undo: "Poništi",
+    openPlan: "Otvori plan",
     failed: "Nije spremljeno. Pokušaj ponovno.",
   },
 
@@ -932,6 +933,7 @@ const en: Dictionary = {
     noTripNear: "no trip nearby",
     added: (name: string, trip: string) => `${name} is in the plan: ${trip}`,
     undo: "Undo",
+    openPlan: "Open the plan",
     failed: "Not saved. Try again.",
   },
 

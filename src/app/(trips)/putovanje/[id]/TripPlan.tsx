@@ -18,7 +18,7 @@ import {
   type Spot,
 } from "@/plan";
 import { addPlanPlace, deletePlanItem, savePlanItem, setPlanPlace, setPlanStatus, type PlanFormState } from "../planActions";
-import { PinGlyph, PinStep, SpotConfirm, Suggestions, useNearSearch } from "./PlacePicking";
+import { Combo, PinGlyph, PinStep, SpotConfirm, Suggestions, useNearSearch } from "./PlacePicking";
 import styles from "./plan.module.css";
 
 // Where the plan's places are looked for and shown: round the Trip's place
@@ -115,27 +115,29 @@ export function TripPlan({
 
   return (
     <>
-      {shown.length === 0 ? (
+      {shown.length > 0 && (
+        <div className={styles.progress}>
+          <span aria-hidden>
+            <i style={{ width: `${(done / shown.length) * 100}%` }} />
+          </span>
+          <small>{p.progress(done, shown.length)}</small>
+        </div>
+      )}
+      {/* The map is there even before the first item, to start from a pin. */}
+      <div className={styles.views} role="group" aria-label={`${t.spot.list} · ${t.spot.map}`}>
+        {(["list", "map"] as const).map((v) => (
+          <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+            {v === "list" ? t.spot.list : t.spot.map}
+          </button>
+        ))}
+      </div>
+      {view === "map" ? (
+        <PlanMapView items={shown} tripId={tripId} where={where} onOpen={setOpenId} />
+      ) : shown.length === 0 ? (
         <p className={styles.empty}>{p.empty}</p>
       ) : (
         <>
-          <div className={styles.progress}>
-            <span aria-hidden>
-              <i style={{ width: `${(done / shown.length) * 100}%` }} />
-            </span>
-            <small>{p.progress(done, shown.length)}</small>
-          </div>
-          <div className={styles.views} role="group" aria-label={`${t.spot.list} · ${t.spot.map}`}>
-            {(["list", "map"] as const).map((v) => (
-              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
-                {v === "list" ? t.spot.list : t.spot.map}
-              </button>
-            ))}
-          </div>
-          {view === "map" && (
-            <PlanMapView items={shown} tripId={tripId} where={where} onOpen={setOpenId} />
-          )}
-          {view === "list" && planGroups(shown).map((group) => (
+          {planGroups(shown).map((group) => (
             <section key={group.kind} className={styles.group}>
               <h2>
                 <span>
@@ -290,18 +292,21 @@ function PlanForm({
           </label>
         ))}
       </fieldset>
-      <input
-        name="name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        placeholder={p.namePlaceholder}
-        aria-label={p.name}
-        required
-        autoComplete="off"
-      />
-      {finding && where.near && (
-        <Suggestions search={search} onPick={setLooking} onByHand={() => setPinning(true)} />
-      )}
+      <Combo
+        field={
+          <input
+            name="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={p.namePlaceholder}
+            aria-label={p.name}
+            required
+            autoComplete="off"
+          />
+        }
+      >
+        {finding && where.near && <Suggestions search={search} onPick={setLooking} onByHand={() => setPinning(true)} />}
+      </Combo>
       {finding && !where.near && name.trim().length >= 3 && (
         <div className={styles.suggest}>
           <p className={styles.suggestNote}>{s.noTripPlace}</p>
@@ -505,12 +510,12 @@ function ItemPlace({ item, tripId, where, faint }: { item: PlanItem; tripId: str
       )}
       {mode === "search" && (
         <>
-          <input className={styles.search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={s.searchPlaceholder} placeholder={s.searchPlaceholder} autoComplete="off" />
-          {looking ? (
-            <SpotConfirm spot={looking} onYes={() => put(looking)} onNo={() => setLooking(null)} />
-          ) : (
-            <Suggestions search={search} onPick={setLooking} onByHand={() => setMode("pin")} />
-          )}
+          <Combo
+            field={<input className={styles.search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={s.searchPlaceholder} placeholder={s.searchPlaceholder} autoComplete="off" />}
+          >
+            {!looking && <Suggestions search={search} onPick={setLooking} onByHand={() => setMode("pin")} />}
+          </Combo>
+          {looking && <SpotConfirm spot={looking} onYes={() => put(looking)} onNo={() => setLooking(null)} />}
           <button type="button" className={styles.quiet} onClick={() => setMode("idle")}>{s.cancel}</button>
         </>
       )}
@@ -545,9 +550,12 @@ function PlanMapView({
     <div className={styles.mapView}>
       <p className={styles.mapCount}>{s.onMapCount(placed.length, items.length)}</p>
       {where.near && (
-        <input className={styles.search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={s.searchPlaceholder} placeholder={s.searchPlaceholder} autoComplete="off" />
+        <Combo
+          field={<input className={styles.search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={s.searchPlaceholder} placeholder={s.searchPlaceholder} autoComplete="off" />}
+        >
+          {!looking && <Suggestions search={search} onPick={setLooking} onByHand={() => setPinning(true)} />}
+        </Combo>
       )}
-      {!looking && <Suggestions search={search} onPick={setLooking} onByHand={() => setPinning(true)} />}
       <div className={styles.mapBox}>
         <PlanMap
           key={JSON.stringify(placed)}

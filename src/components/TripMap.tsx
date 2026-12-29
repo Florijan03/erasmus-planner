@@ -13,6 +13,11 @@ export type MapPlace = { name: string; lat: number; lng: number };
 
 // From this zoom (a city) the plans' places show, and a tap is a place, not a town.
 export const CITY_ZOOM = 12;
+// The plans' places show earlier, as soon as a whole city fills the map.
+export const PLACES_ZOOM = 10;
+
+// The map's own places (a café, a church), named close up; see azulejoStyle.
+export const POI_LABEL = "poi_label";
 
 // The labels of places on the map that can be tapped to plan a Trip there.
 const PLACE_LABELS = ["label_city_capital", "label_city", "label_town", "label_village", "label_other"];
@@ -47,6 +52,36 @@ export async function azulejoStyle(hide: string[]): Promise<StyleSpecification> 
     else if (layer.id.startsWith("boundary")) paint["line-color"] = "#9cb1d0";
     else if (layer.type === "line" && layer.id.startsWith("highway")) paint["line-color"] = "#ffffff";
   }
+  // Cafés, sights, shops… (the map's own places, which positron leaves out),
+  // close up only: a small dot and the name.
+  style.layers.push(
+    {
+      id: "poi_dot",
+      type: "circle",
+      source: "openmaptiles",
+      "source-layer": "poi",
+      minzoom: 15,
+      filter: ["has", "name"],
+      paint: { "circle-radius": 3, "circle-color": "#b8ad97", "circle-stroke-color": "#ffffff", "circle-stroke-width": 1 },
+    },
+    {
+      id: POI_LABEL,
+      type: "symbol",
+      source: "openmaptiles",
+      "source-layer": "poi",
+      minzoom: 15,
+      filter: ["has", "name"],
+      layout: {
+        "text-field": ["coalesce", ["get", "name:hr"], ["get", "name:latin"], ["get", "name"]],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": 11,
+        "text-anchor": "top",
+        "text-offset": [0, 0.5],
+        "text-max-width": 8,
+      },
+      paint: { "text-color": "#6b6a63", "text-halo-color": "#f6f2e8", "text-halo-width": 1.2 },
+    },
+  );
   return style;
 }
 
@@ -79,7 +114,7 @@ export function TripMap({
   onPlace?: (place: MapPlace) => void;
   items?: MapItem[]; // the plans' places, shown only from a city's zoom
   onItem?: (id: string) => void;
-  onSpot?: (at: { lat: number; lng: number }) => void; // a tap on a city's map
+  onSpot?: (at: { lat: number; lng: number; name?: string }) => void; // a tap on a city's map
   spot?: { lat: number; lng: number } | null; // a dropped pin while it is being added
 }) {
   const { t } = useI18n();
@@ -143,8 +178,8 @@ export function TripMap({
         new maplibregl.Marker({ element: el }).setLngLat([trip.lng, trip.lat]).addTo(m);
       }
       // The plans' places (see below) show only close enough to a city.
-      m.on("zoom", () => m.getContainer().classList.toggle(styles.nearCity, m.getZoom() >= CITY_ZOOM));
-      m.getContainer().classList.toggle(styles.nearCity, m.getZoom() >= CITY_ZOOM);
+      m.on("zoom", () => m.getContainer().classList.toggle(styles.nearCity, m.getZoom() >= PLACES_ZOOM));
+      m.getContainer().classList.toggle(styles.nearCity, m.getZoom() >= PLACES_ZOOM);
       lib.current = maplibregl;
       setReady(true);
 
@@ -165,7 +200,19 @@ export function TripMap({
       m.on("click", (e) => {
         if (!expandable) return;
         if (!fullRef.current) return setFull(true);
-        if (onSpot && m.getZoom() >= CITY_ZOOM) return onSpot({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+        if (onSpot && m.getZoom() >= CITY_ZOOM) {
+          // A name on the map tapped: that place, where the map has it.
+          const { x, y } = e.point;
+          const [poi] = m.getLayer(POI_LABEL)
+            ? m.queryRenderedFeatures([[x - 12, y - 12], [x + 12, y + 12]], { layers: [POI_LABEL] })
+            : [];
+          if (poi?.geometry.type === "Point") {
+            const props = poi.properties as Record<string, string | undefined>;
+            const [lng, lat] = poi.geometry.coordinates;
+            return onSpot({ lat, lng, name: props["name:hr"] ?? props["name:latin"] ?? props.name });
+          }
+          return onSpot({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+        }
         if (!onPlace) return;
         const { x, y } = e.point;
         const [feature] = m.queryRenderedFeatures(

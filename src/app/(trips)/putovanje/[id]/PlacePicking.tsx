@@ -25,6 +25,28 @@ export function useNearSearch(query: string, near: PlanPlace | null) {
   return { active, waiting: active && found.q !== q, spots: found.q === q ? found.spots : [] };
 }
 
+// A field with its suggestions as a list dropping over what is below (it
+// scrolls on its own), shown while the field is in use; tapping elsewhere or
+// Escape puts it away, typing brings it back.
+export function Combo({ field, children }: { field: React.ReactNode; children: React.ReactNode }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div
+      className={styles.combo}
+      onFocus={() => setOpen(true)}
+      onInput={() => setOpen(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+      }}
+      onKeyDown={(e) => e.key === "Escape" && open && (e.stopPropagation(), setOpen(false))}
+    >
+      {field}
+      {/* Pressing a suggestion keeps the field's focus, so the list stays until the tap lands. */}
+      {open && <div onPointerDown={(e) => e.preventDefault()}>{children}</div>}
+    </div>
+  );
+}
+
 // The suggestions under a name, and always the way to a pin by hand.
 export function Suggestions({
   search,

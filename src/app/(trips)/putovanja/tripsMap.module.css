@@ -218,3 +218,15 @@
   color: var(--orange);
   font-weight: 700;
 }
+
+.toastActions {
+  display: flex;
+  flex: none;
+  gap: 14px;
+}
+
+.toastActions a {
+  color: var(--bg);
+  font-weight: 700;
+  text-decoration: underline;
+}

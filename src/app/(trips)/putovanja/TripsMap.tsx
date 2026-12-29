@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useState, useTransition } from "react";
-import { Sheet, useOpenTrip } from "@/components/CostSheet";
+import { useEffect, useLayoutEffect, useState, useTransition } from "react";
+import { Sheet } from "@/components/CostSheet";
 import type { MapItem } from "@/components/PlaceMaps";
 import { TripMap, type MapPlace, type MapTrip } from "@/components/TripMap";
 import { useI18n } from "@/i18n/I18n";
@@ -32,7 +32,6 @@ export function TripsMap({
   const { t } = useI18n();
   const m = t.map;
   const router = useRouter();
-  const openTrip = useOpenTrip();
   const [place, setPlace] = useState<MapPlace | null>(null);
   const [here, setHere] = useState<Here | null>(null);
   const [added, setAdded] = useState<Added | null>(null);
@@ -46,11 +45,15 @@ export function TripsMap({
   const newTrip = (p: MapPlace) =>
     `/putovanje/novo?${new URLSearchParams({ mjesto: p.name, lat: p.lat.toFixed(5), lng: p.lng.toFixed(5) })}`;
 
-  async function look(at: PlanPlace) {
+  // A tap close to a city: what is there (the name tapped on the map first).
+  async function look({ name, ...at }: PlanPlace & { name?: string }) {
     setAdded(null);
     setHere({ at, found: null });
     const found = await lookHere(at);
-    setHere((now) => (now && now.at === at ? { at, found } : now));
+    const tapped: Spot[] = name && !found.spots.some((s) => s.name === name)
+      ? [{ name, kind: null, area: null, city: found.town?.name ?? null, ...at }]
+      : [];
+    setHere((now) => (now && now.at === at ? { at, found: { ...found, spots: [...tapped, ...found.spots] } } : now));
   }
 
   return (
@@ -63,7 +66,7 @@ export function TripsMap({
           trips={trips}
           home={home}
           hint={m.hint}
-          onTrip={openTrip}
+          onTrip={(id) => router.push(`/putovanje/${id}`)}
           onPlace={setPlace}
           items={items}
           onItem={(id) => {
@@ -82,7 +85,7 @@ export function TripsMap({
         <ul className={styles.list}>
           {list.map((trip) => (
             <li key={trip.id}>
-              <button type="button" onClick={() => openTrip(trip.id)}>
+              <button type="button" onClick={() => router.push(`/putovanje/${trip.id}`)}>
                 <i style={{ backgroundColor: trip.colour }} aria-hidden />
                 <span>
                   {trip.name}
@@ -269,24 +272,35 @@ function HereCard({
   );
 }
 
-// "Alhambra is in the plan: Granada", with a way to take it back.
+// "Alhambra is in the plan: Granada", with the plan one tap away and a way
+// to take it back; it goes by itself after a few seconds.
 function AddedToast({ added, onGone }: { added: Added; onGone: () => void }) {
   const { t } = useI18n();
   const [, startUndo] = useTransition();
+  useEffect(() => {
+    const id = setTimeout(onGone, 6000);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per added place
+  }, [added.id]);
   return (
     <div className={styles.toast} role="status">
       <span>{t.spot.added(added.name, added.trip)}</span>
-      <button
-        type="button"
-        onClick={() =>
-          startUndo(async () => {
-            await deletePlanItem(added.id, added.tripId);
-            onGone();
-          })
-        }
-      >
-        {t.spot.undo}
-      </button>
+      <span className={styles.toastActions}>
+        <Link href={`/putovanje/${added.tripId}?stavka=${added.id}`} onClick={onGone}>
+          {t.spot.openPlan}
+        </Link>
+        <button
+          type="button"
+          onClick={() =>
+            startUndo(async () => {
+              await deletePlanItem(added.id, added.tripId);
+              onGone();
+            })
+          }
+        >
+          {t.spot.undo}
+        </button>
+      </span>
     </div>
   );
 }

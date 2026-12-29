@@ -25,7 +25,7 @@ import { CategoryIcon } from "./CategoryIcon";
 import { BinIcon, ChevronUpIcon, CopyIcon, ExternalIcon, LinkIcon, NoteIcon, PencilIcon } from "./Icons";
 import { PaidTick, usePaidPlan } from "./Payments";
 import { tripColours } from "./tripColor";
-import { useDragToClose } from "./useDragToClose";
+import { useDragToClose, useSheetTouch } from "./useDragToClose";
 import styles from "./CostSheet.module.css";
 
 type Student = { id: string; name: string };
@@ -109,12 +109,6 @@ export function CostButton({
   );
 }
 
-// Opens a Trip's sheet, e.g. from its marker on the map.
-export function useOpenTrip() {
-  const open = useContext(Open);
-  return (tripId: string) => open({ kind: "trip", id: tripId });
-}
-
 // A row that opens its Trip in the sheet.
 export function TripButton({
   tripId,
@@ -155,6 +149,7 @@ export function Sheet({
   const { t } = useI18n();
   const sheet = useRef<HTMLDivElement>(null);
   const dragHandle = useDragToClose(onClose, onExpand);
+  useSheetTouch(sheet, onClose, onExpand);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
