@@ -169,14 +169,13 @@ export function Sheet({
         {/* Pulled by the handle or the title: down closes, up opens the screen. */}
         <div className={styles.handle} {...dragHandle}>
           <span className={styles.grab} aria-hidden />
+          {/* Only on a phone, where the sheet is pulled up; a computer has none. */}
           {onExpand && hint && (
-            <button type="button" className={styles.pullHint} onClick={onExpand}>
-              {/* On a computer there is nothing to pull: a plain link. */}
-              <span className={`phone-only ${styles.pullText}`}>
+            <button type="button" className={`phone-only ${styles.pullHint}`} onClick={onExpand}>
+              <span className={styles.pullText}>
                 <ChevronUpIcon size={14} />
                 {hint}
               </span>
-              <span className="desk-only">{t.costView.openPage}</span>
             </button>
           )}
           {head}
