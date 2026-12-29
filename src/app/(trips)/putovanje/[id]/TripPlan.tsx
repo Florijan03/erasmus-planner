@@ -382,10 +382,8 @@ export function TripPlan({
 
   return (
     <>
-      {/* With the whole width (a computer, the list of Trips put away) the
-          plan is on the left and its map down the right; else the list or
-          the map, the map there even before the first item, to start from a pin. */}
-      {roomy ? (
+      {/* On a computer "Dodaj u plan" is on the line of what is done. */}
+      {wide ? (
         <div className={styles.progressAdd}>
           {progress || <span />}
           <button type="button" className={`btn ${styles.deskAddButton}`} onClick={() => onAddingChange(true)}>
@@ -398,6 +396,9 @@ export function TripPlan({
       ) : (
         progress
       )}
+      {/* With the whole width (a computer, the list of Trips put away) the
+          plan is on the left and its map down the right; else the list or
+          the map, the map there even before the first item, to start from a pin. */}
       <div ref={top} className={styles.stripTop} />
       <div className={stuck ? `${styles.strip} ${styles.stuck}` : styles.strip}>
         {roomy ? (

@@ -11,7 +11,7 @@ type Tab = "costs" | "plan";
 
 // Troškovi · Plan on a Trip. The choice is kept in the address (?prikaz=plan)
 // without loading the screen again, and the blue + adds to the open tab (on
-// a computer, a button under the tabs).
+// a computer, a button on the line of the tab's progress bar).
 export function TripTabs({
   initial,
   costs,
@@ -62,25 +62,6 @@ export function TripTabs({
             {key === "costs" ? t.plan.tabCosts : t.plan.tabPlan}
           </button>
         ))}
-      </div>
-
-      {/* On a computer there is no floating +: the same action as a button. */}
-      <div className={`desk-only ${styles.deskAdd}`}>
-        {tab === "plan" ? (
-          <button type="button" className={`btn ${styles.deskAddButton}`} onClick={() => setAdding(true)}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-            {t.plan.add}
-          </button>
-        ) : (
-          <Link href={`/trosak/novi?putovanje=${tripId}`} className={`btn ${styles.deskAddButton}`}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-            {t.trip.addCost}
-          </Link>
-        )}
       </div>
 
       <div role="tabpanel" hidden={tab !== "costs"}>

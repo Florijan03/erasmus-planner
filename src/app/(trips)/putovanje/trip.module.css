@@ -534,3 +534,44 @@ section.who {
   margin-top: 1px;
   color: var(--orange);
 }
+
+/* What is paid, and on a computer "Dodaj trošak putovanja" on its line. */
+.paidRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.paidRow > div > div {
+  margin: 0;
+}
+
+.paidRow:has(> div:empty) {
+  margin-bottom: 0;
+}
+
+/* Only on a computer (desk-only): its display is set there. */
+.addButton {
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 18px 0 14px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+@media (min-width: 1024px) {
+  .addButton {
+    display: inline-flex;
+  }
+
+  .paidRow {
+    gap: 20px;
+    margin-bottom: 10px;
+  }
+
+  .paidRow:has(> div:empty) {
+    margin-bottom: 10px;
+  }
+}

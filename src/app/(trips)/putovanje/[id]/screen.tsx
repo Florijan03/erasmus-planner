@@ -198,6 +198,16 @@ export function TripScreen({
           <>
           {/* One flat list; a tag says who pays each Cost. */}
           <section className={styles.section}>
+            {/* On a computer "Dodaj trošak putovanja" is on the line of what is paid. */}
+            <div className={styles.paidRow}>
+              <div>{inStay && view.categories.length > 0 && <TripPaid plan={mine.plan} viewerId={student.id} tripId={trip.id} />}</div>
+              <Link href={`/trosak/novi?putovanje=${trip.id}`} className={`btn desk-only ${styles.addButton}`}>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                {t.trip.addCost}
+              </Link>
+            </div>
             {dates === null && <p className={styles.hint}>{t.trip.noDatesCosts}</p>}
             {view.categories.length === 0 ? (
               <p className={styles.hint}>
@@ -206,7 +216,6 @@ export function TripScreen({
               </p>
             ) : (
               <>
-              {inStay && <TripPaid plan={mine.plan} viewerId={student.id} tripId={trip.id} />}
               <ul className={styles.list}>
                 {view.categories.flatMap((category) =>
                   category.costs.map((line) => {

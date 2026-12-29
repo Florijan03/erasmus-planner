@@ -346,12 +346,6 @@
   margin-top: 12px;
 }
 
-/* On a computer, the + as a button under the tabs (see TripTabs). */
-.deskAdd {
-  margin-top: 14px;
-  text-align: right;
-}
-
 .deskAddButton {
   min-height: 42px;
   padding: 0 18px 0 14px;
@@ -1158,10 +1152,6 @@
   :global(.page):has(:global([role="tabpanel"]):not([hidden]) .beside) {
     position: relative;
     padding-right: calc(51% + 8px);
-  }
-
-  :global(.page):has(:global([role="tabpanel"]):not([hidden]) .beside) .deskAdd {
-    display: none;
   }
 
   .beside {
