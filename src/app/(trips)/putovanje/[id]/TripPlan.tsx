@@ -2,8 +2,8 @@
 
 import { BinIcon, PencilIcon } from "@/components/Icons";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useActionState, useEffect, useLayoutEffect, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useLayoutEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { Sheet } from "@/components/CostSheet";
 import { PlanMap, type MapItem } from "@/components/PlaceMaps";
 import { useI18n } from "@/i18n/I18n";
@@ -106,14 +106,13 @@ export function TripPlan({
   // this Trip is already open; the address then forgets it, so the same link
   // opens it again next time.
   const router = useRouter();
-  const pathname = usePathname();
   const [asked, setAsked] = useState<string | undefined>(undefined);
   if (initialOpen !== asked) {
     setAsked(initialOpen);
     if (initialOpen) setOpenId(initialOpen);
   }
   useEffect(() => {
-    if (initialOpen) router.replace(`${pathname}?prikaz=plan`, { scroll: false });
+    if (initialOpen) router.replace(`${window.location.pathname}?prikaz=plan`, { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per asked item
   }, [initialOpen]);
   const [view, setView] = useState<"list" | "map">("list");
@@ -123,7 +122,6 @@ export function TripPlan({
   const opened = shown.find((item) => item.id === openId);
   const done = shown.filter((item) => item.status === "done").length;
 
-  const wide = useWide();
   const open = (id: string, how?: "edit" | "place") => {
     setOpenId(id);
     setOpenHow(how);
@@ -207,25 +205,15 @@ export function TripPlan({
           <small>{p.progress(done, shown.length)}</small>
         </div>
       )}
-      {/* On a computer the list and the map side by side; on a phone either,
-          the map there even before the first item, to start from a pin. */}
-      {wide ? (
-        <div className={styles.split}>
-          <div>{listView}</div>
-          <div className={styles.splitMap}>{mapView}</div>
-        </div>
-      ) : (
-        <>
-          <div className={styles.views} role="group" aria-label={`${t.spot.list} · ${t.spot.map}`}>
-            {(["list", "map"] as const).map((v) => (
-              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
-                {v === "list" ? t.spot.list : t.spot.map}
-              </button>
-            ))}
-          </div>
-          {view === "map" ? mapView : listView}
-        </>
-      )}
+      {/* The list or the map, the map there even before the first item, to start from a pin. */}
+      <div className={styles.views} role="group" aria-label={`${t.spot.list} · ${t.spot.map}`}>
+        {(["list", "map"] as const).map((v) => (
+          <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+            {v === "list" ? t.spot.list : t.spot.map}
+          </button>
+        ))}
+      </div>
+      {view === "map" ? mapView : listView}
 
       {adding && (
         <Sheet label={p.newTitle} onClose={() => onAddingChange(false)}>
@@ -422,7 +410,8 @@ function ItemSheet({
       {editing ? (
         <>
           <h2 className={styles.sheetTitle}>{p.editTitle}</h2>
-          <PlanForm tripId={tripId} item={item} onDone={() => setEditing(false)} />
+          {/* From the ⋯ menu straight to editing, saving closes it all. */}
+          <PlanForm tripId={tripId} item={item} onDone={() => (start === "edit" ? onClose() : setEditing(false))} />
         </>
       ) : (
         <>
@@ -440,7 +429,14 @@ function ItemSheet({
               {item.note}
             </p>
           )}
-          <ItemPlace item={item} tripId={tripId} where={where} faint={faint} start={start === "place"} />
+          <ItemPlace
+            item={item}
+            tripId={tripId}
+            where={where}
+            faint={faint}
+            start={start === "place"}
+            onLeave={start === "place" ? onClose : undefined}
+          />
           {item.url && (
             <a href={item.url} target="_blank" rel="noopener noreferrer" className={styles.openLink}>
               <Icon size={15}>{LINK_ICON}</Icon>
@@ -516,12 +512,14 @@ function ItemPlace({
   where,
   faint,
   start = false,
+  onLeave,
 }: {
   item: PlanItem;
   tripId: string;
   where: Where;
   faint: MapItem[];
   start?: boolean; // straight into finding its place
+  onLeave?: () => void; // started from the ⋯ menu: done or cancelled closes the sheet
 }) {
   const { t } = useI18n();
   const s = t.spot;
@@ -533,9 +531,11 @@ function ItemPlace({
   const put = (place: PlanPlace | null) =>
     startBusy(async () => {
       await setPlanPlace(item.id, tripId, place);
-      setMode("idle");
       setLooking(null);
+      if (onLeave) onLeave();
+      else setMode("idle");
     });
+  const cancel = () => (onLeave ? onLeave() : setMode("idle"));
 
   if (mode === "pin") {
     return (
@@ -544,7 +544,7 @@ function ItemPlace({
         faint={faint}
         title={item.name}
         saving={busy}
-        onCancel={() => setMode("idle")}
+        onCancel={cancel}
         onSave={put}
       />
     );
@@ -576,7 +576,7 @@ function ItemPlace({
             {(close) => !looking && <Suggestions search={search} onPick={setLooking} onByHand={() => setMode("pin")} onClose={close} />}
           </Combo>
           {looking && <SpotConfirm spot={looking} onYes={() => put(looking)} onNo={() => setLooking(null)} />}
-          <button type="button" className={styles.quiet} onClick={() => setMode("idle")}>{s.cancel}</button>
+          <button type="button" className={styles.quiet} onClick={cancel}>{s.cancel}</button>
         </>
       )}
     </div>
@@ -750,19 +750,6 @@ function NewPlace({ tripId, spot, at, onDone }: { tripId: string; spot: Spot | n
         {saving ? t.plan.saving : s.addToPlan}
       </button>
     </form>
-  );
-}
-
-// Whether the screen is a computer's: the plan and its map side by side.
-function useWide() {
-  return useSyncExternalStore(
-    (change) => {
-      const query = window.matchMedia("(min-width: 1024px)");
-      query.addEventListener("change", change);
-      return () => query.removeEventListener("change", change);
-    },
-    () => window.matchMedia("(min-width: 1024px)").matches,
-    () => false,
   );
 }
 

@@ -49,7 +49,9 @@ function Recorder() {
       const at = list.lastIndexOf(url);
       if (at >= 0) list.length = at + 1;
       else list.push(url);
-    } else if (Date.now() - replacing < 10_000 && list.length) {
+    } else if ((Date.now() - replacing < 10_000 || pathOf(list.at(-1) ?? "") === pathname) && list.length) {
+      // A form sent, or the same screen with another ?… (a tab chosen, an
+      // item opened from a map then forgotten): one place in the history.
       list[list.length - 1] = url;
     } else {
       list.push(url);

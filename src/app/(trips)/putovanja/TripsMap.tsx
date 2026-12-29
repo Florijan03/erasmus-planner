@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useState, useTransition } from "react";
 import { Sheet } from "@/components/CostSheet";
 import type { MapItem } from "@/components/PlaceMaps";
@@ -35,6 +35,10 @@ export function TripsMap({
   const [place, setPlace] = useState<MapPlace | null>(null);
   const [here, setHere] = useState<Here | null>(null);
   const [added, setAdded] = useState<Added | null>(null);
+  // Something opened from the map: its full screen goes, even when what
+  // opens is the screen already open beside it or under it.
+  const [closeSignal, setCloseSignal] = useState(0);
+  const leaveMap = () => setCloseSignal((n) => n + 1);
   // A Trip or a plan's place tapped on the map: asked before it opens.
   const [asking, setAsking] = useState<{ trip: string } | { item: string } | null>(null);
   useLayoutEffect(
@@ -76,6 +80,7 @@ export function TripsMap({
           onItem={(id) => setAsking({ item: id })}
           onSpot={look}
           spot={here?.at ?? null}
+          closeSignal={closeSignal}
         />
       </div>
       <p className={styles.note}>{trips.length === 0 ? m.empty : m.placeHint}</p>
@@ -130,14 +135,37 @@ export function TripsMap({
               setHere(null);
               setAdded(a);
             }}
-            onNewTrip={() => setHere(null)}
+            onNewTrip={() => {
+              setHere(null);
+              leaveMap();
+            }}
           />
         </Sheet>
       )}
 
-      {asking && <OpenAsk asking={asking} list={list} items={items} onClose={() => setAsking(null)} />}
+      {asking && (
+        <OpenAsk
+          asking={asking}
+          list={list}
+          items={items}
+          onClose={() => setAsking(null)}
+          onOpen={() => {
+            setAsking(null);
+            leaveMap();
+          }}
+        />
+      )}
 
-      {added && <AddedToast added={added} onGone={() => setAdded(null)} />}
+      {added && (
+        <AddedToast
+          added={added}
+          onGone={() => setAdded(null)}
+          onOpen={() => {
+            setAdded(null);
+            leaveMap();
+          }}
+        />
+      )}
     </>
   );
 }
@@ -282,13 +310,16 @@ function OpenAsk({
   list,
   items,
   onClose,
+  onOpen,
 }: {
   asking: { trip: string } | { item: string };
   list: { id: string; name: string; colour: string; dates: string; total: string }[];
   items: (MapItem & { tripId: string })[];
   onClose: () => void;
+  onOpen: () => void;
 }) {
   const { t } = useI18n();
+  const pathname = usePathname();
   const item = "item" in asking ? items.find((i) => i.id === asking.item) : undefined;
   const trip = list.find((x) => x.id === ("trip" in asking ? asking.trip : item?.tripId));
   if (!trip) return null;
@@ -302,7 +333,9 @@ function OpenAsk({
         </span>
         <h2 className={styles.placeName}>{item?.name ?? trip.name}</h2>
         {!item && <p className={styles.note}>{trip.total}</p>}
-        <Link href={href} className={styles.primary} onClick={onClose}>
+        {/* The Trip already open (beside the map on a computer): its address is
+            taken over, not added to the history. */}
+        <Link href={href} replace={pathname === `/putovanje/${trip.id}`} className={styles.primary} onClick={onOpen}>
           {item ? t.spot.openInPlan : t.spot.openTrip}
         </Link>
       </div>
@@ -312,8 +345,9 @@ function OpenAsk({
 
 // "Alhambra is in the plan: Granada", with the plan one tap away and a way
 // to take it back; it goes by itself after a few seconds.
-function AddedToast({ added, onGone }: { added: Added; onGone: () => void }) {
+function AddedToast({ added, onGone, onOpen }: { added: Added; onGone: () => void; onOpen: () => void }) {
   const { t } = useI18n();
+  const pathname = usePathname();
   const [, startUndo] = useTransition();
   useEffect(() => {
     const id = setTimeout(onGone, 6000);
@@ -324,7 +358,7 @@ function AddedToast({ added, onGone }: { added: Added; onGone: () => void }) {
     <div className={styles.toast} role="status">
       <span>{t.spot.added(added.name, added.trip)}</span>
       <span className={styles.toastActions}>
-        <Link href={`/putovanje/${added.tripId}?stavka=${added.id}`} onClick={onGone}>
+        <Link href={`/putovanje/${added.tripId}?stavka=${added.id}`} replace={pathname === `/putovanje/${added.tripId}`} onClick={onOpen}>
           {t.spot.openPlan}
         </Link>
         <button

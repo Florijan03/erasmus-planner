@@ -808,15 +808,3 @@
   color: var(--danger);
 }
 
-/* On a computer: the list and the map side by side, the map staying in view. */
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
-}
-
-.splitMap {
-  position: sticky;
-  top: 12px;
-}

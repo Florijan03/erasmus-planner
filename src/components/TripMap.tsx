@@ -105,6 +105,7 @@ export function TripMap({
   onItem,
   onSpot,
   spot = null,
+  closeSignal = 0,
 }: {
   trips: MapTrip[];
   home: MapPlace | null;
@@ -118,6 +119,7 @@ export function TripMap({
   onItem?: (id: string) => void;
   onSpot?: (at: { lat: number; lng: number; name?: string }) => void; // a tap on a city's map
   spot?: { lat: number; lng: number } | null; // a dropped pin while it is being added
+  closeSignal?: number; // raised when something is opened from the map: the full screen goes
 }) {
   const { t } = useI18n();
   const box = useRef<HTMLDivElement>(null);
@@ -142,6 +144,12 @@ export function TripMap({
   const [shownAt, setShownAt] = useState(pathname);
   if (shownAt !== pathname) {
     setShownAt(pathname);
+    setFull(false);
+  }
+  // Also when what is opened is the screen already open (same address).
+  const [closedAt, setClosedAt] = useState(closeSignal);
+  if (closedAt !== closeSignal) {
+    setClosedAt(closeSignal);
     setFull(false);
   }
 
