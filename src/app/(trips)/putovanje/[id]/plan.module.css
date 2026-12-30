@@ -1147,11 +1147,23 @@
     height: calc(100dvh - 81px - 48px);
   }
 
-  /* Sticky, so whatever its map opens (a sheet, the map over the whole
-     screen) is drawn in its layer: over the bar of days, the top bar and
-     the ⊟ of the list only when the whole layer is. */
-  .beside:has([role="dialog"], .mapFull) {
+  /* Sticky, so whatever its map opens is drawn in its layer: a sheet over
+     everything only when the whole layer is; the map over the whole screen
+     over the bar of days and the ⊟ of the list, under the top bar. */
+  .beside:has(.mapFull) {
+    z-index: 29;
+  }
+
+  .beside:has([role="dialog"]) {
     z-index: 45;
+  }
+
+  /* On a computer the map over the whole screen leaves the top bar (and
+     its menus) above it, to go elsewhere from it. */
+  :global(body:has(.deskbar)) .mapFull {
+    top: 81px;
+    z-index: 29;
+    height: auto; /* from under the top bar to the bottom, not the 100% beside the plan */
   }
 
   .mapBeside {
