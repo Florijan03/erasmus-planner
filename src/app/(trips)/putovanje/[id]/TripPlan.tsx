@@ -3,8 +3,10 @@
 import { BinIcon, PencilIcon } from "@/components/Icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useLayoutEffect, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { createPortal } from "react-dom";
+import { type CSSProperties, useActionState, useEffect, useLayoutEffect, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { Sheet } from "@/components/CostSheet";
+import { menuTop } from "@/components/menuPlace";
 import { useRoomy } from "@/components/Panes";
 import { PinMap, PlanMap, type MapItem } from "@/components/PlaceMaps";
 import { useI18n } from "@/i18n/I18n";
@@ -1119,14 +1121,18 @@ function ItemMenu({
   const p = t.plan;
   const [open, setOpen] = useState(false);
   const [moving, setMoving] = useState(false);
-  const [up, setUp] = useState(false); // opens above when there's no room below on screen
+  const [at, setAt] = useState<MenuAt | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [deleting, startDeleting] = useTransition();
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const outside = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const outside = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (!box.current?.contains(target) && !menu.current?.contains(target)) setOpen(false);
+    };
     const escape = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape);
@@ -1135,12 +1141,22 @@ function ItemMenu({
       document.removeEventListener("keydown", escape);
     };
   }, [open]);
-  // The room under it on screen, less the tab bar of the app on a phone.
-  const roomFor = (height: number) => {
-    const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tabbar")) || 0;
-    const below = window.innerHeight - bar - (button.current?.getBoundingClientRect().bottom ?? 0);
-    setUp(below < height);
-  };
+  // The menu is drawn on top of the whole page (over the bar of days, the
+  // tab bar, everything) under its ⋯, or over it when there's no room below;
+  // it follows the ⋯ as the page scrolls.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      if (button.current && menu.current && box.current) setAt(menuAt(button.current, menu.current, box.current));
+    };
+    place();
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
+    return () => {
+      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", place);
+    };
+  }, [open, moving, confirming]);
   const choose = (how: "edit" | "place") => {
     setOpen(false);
     onOpen(how);
@@ -1161,7 +1177,7 @@ function ItemMenu({
         aria-label={p.more(item.name)}
         aria-expanded={open}
         onClick={() => {
-          roomFor(200);
+          setAt(null);
           setOpen(!open);
           setMoving(false);
           setConfirming(false);
@@ -1169,106 +1185,131 @@ function ItemMenu({
       >
         <Icon size={18}>{KIND_ICONS.other}</Icon>
       </button>
-      {open && moving && (
-        <div className={up ? `${styles.menu} ${styles.menuUp}` : styles.menu} role="menu" aria-label={p.moveTitle}>
-          <button type="button" className={styles.menuHead} onClick={() => setMoving(false)}>
-            <Icon size={18}>
-              <path d="M15 5l-7 7 7 7" />
-            </Icon>
-            {p.moveTitle}
-          </button>
-          {days.map((d) => (
-            <button
-              key={d.day}
-              type="button"
-              role="menuitemradio"
-              aria-checked={item.day === d.day}
-              className={item.day === d.day ? styles.menuCurrent : undefined}
-              onClick={() => {
-                setOpen(false);
-                onMove(d.day);
-              }}
-            >
-              <span className={styles.menuDot} aria-hidden />
-              {d.label}
-              {item.day === d.day && tick}
-            </button>
-          ))}
-          <span className={styles.menuRule} aria-hidden />
-          <button
-            type="button"
-            role="menuitemradio"
-            aria-checked={!item.day}
-            className={!item.day ? styles.menuCurrent : undefined}
-            onClick={() => {
-              setOpen(false);
-              onMove(null);
-            }}
-          >
-            <span className={`${styles.menuDot} ${styles.menuDotNone}`} aria-hidden />
-            {p.noDay}
-            {!item.day && tick}
-          </button>
-        </div>
-      )}
-      {open && !moving && (
-        <div className={up ? `${styles.menu} ${styles.menuUp}` : styles.menu} role="menu">
-          {!item.place && (
-            <button type="button" role="menuitem" onClick={() => choose("place")}>
-              <PinGlyph size={15} />
-              {t.spot.addLocation}
-            </button>
-          )}
-          <button type="button" role="menuitem" onClick={() => choose("edit")}>
-            <PencilIcon />
-            {p.edit}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              roomFor(62 + (days.length + 1) * 44);
-              setMoving(true);
-              setConfirming(false);
-            }}
-          >
-            <Icon size={18}>
-              <rect x="3" y="5" width="18" height="15" rx="2" />
-              <path d="M3 10h18M8 3v4M16 3v4M10 15h5M13 13l2 2-2 2" />
-            </Icon>
-            {p.move}
-            <span className={styles.menuChevron} aria-hidden>
-              <Icon size={16}>
-                <path d="M9 5l7 7-7 7" />
-              </Icon>
-            </span>
-          </button>
-          {confirming ? (
-            <button
-              type="button"
-              role="menuitem"
-              className={styles.menuDanger}
-              disabled={deleting}
-              onClick={() =>
-                startDeleting(async () => {
-                  await deletePlanItem(item.id, tripId);
-                  setOpen(false);
-                })
-              }
-            >
-              <BinIcon />
-              {p.deleteYes}
-            </button>
-          ) : (
-            <button type="button" role="menuitem" className={styles.menuDanger} onClick={() => setConfirming(true)}>
-              <BinIcon />
-              {p.delete}
-            </button>
-          )}
-        </div>
-      )}
+      {open &&
+        createPortal(
+          <div ref={menu} className={styles.menu} style={menuStyle(at)} role="menu" aria-label={moving ? p.moveTitle : undefined}>
+            {moving ? (
+              <>
+                <button type="button" className={styles.menuHead} onClick={() => setMoving(false)}>
+                  <Icon size={18}>
+                    <path d="M15 5l-7 7 7 7" />
+                  </Icon>
+                  {p.moveTitle}
+                </button>
+                {days.map((d) => (
+                  <button
+                    key={d.day}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={item.day === d.day}
+                    className={item.day === d.day ? styles.menuCurrent : undefined}
+                    onClick={() => {
+                      setOpen(false);
+                      onMove(d.day);
+                    }}
+                  >
+                    <span className={styles.menuDot} aria-hidden />
+                    {d.label}
+                    {item.day === d.day && tick}
+                  </button>
+                ))}
+                <span className={styles.menuRule} aria-hidden />
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={!item.day}
+                  className={!item.day ? styles.menuCurrent : undefined}
+                  onClick={() => {
+                    setOpen(false);
+                    onMove(null);
+                  }}
+                >
+                  <span className={`${styles.menuDot} ${styles.menuDotNone}`} aria-hidden />
+                  {p.noDay}
+                  {!item.day && tick}
+                </button>
+              </>
+            ) : (
+              <>
+                {!item.place && (
+                  <button type="button" role="menuitem" onClick={() => choose("place")}>
+                    <PinGlyph size={15} />
+                    {t.spot.addLocation}
+                  </button>
+                )}
+                <button type="button" role="menuitem" onClick={() => choose("edit")}>
+                  <PencilIcon />
+                  {p.edit}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMoving(true);
+                    setConfirming(false);
+                  }}
+                >
+                  <Icon size={18}>
+                    <rect x="3" y="5" width="18" height="15" rx="2" />
+                    <path d="M3 10h18M8 3v4M16 3v4M10 15h5M13 13l2 2-2 2" />
+                  </Icon>
+                  {p.move}
+                  <span className={styles.menuChevron} aria-hidden>
+                    <Icon size={16}>
+                      <path d="M9 5l7 7-7 7" />
+                    </Icon>
+                  </span>
+                </button>
+                {confirming ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className={styles.menuDanger}
+                    disabled={deleting}
+                    onClick={() =>
+                      startDeleting(async () => {
+                        await deletePlanItem(item.id, tripId);
+                        setOpen(false);
+                      })
+                    }
+                  >
+                    <BinIcon />
+                    {p.deleteYes}
+                  </button>
+                ) : (
+                  <button type="button" role="menuitem" className={styles.menuDanger} onClick={() => setConfirming(true)}>
+                    <BinIcon />
+                    {p.delete}
+                  </button>
+                )}
+              </>
+            )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
+}
+
+type MenuAt = { top: number; left: number; colour: string };
+
+// Where a ⋯ menu goes on screen (see menuTop), never under the tab bar.
+function menuAt(button: HTMLElement, menu: HTMLElement, box: HTMLElement): MenuAt {
+  const root = document.documentElement;
+  const bar = parseFloat(getComputedStyle(root).getPropertyValue("--tabbar")) || 0;
+  const b = button.getBoundingClientRect();
+  const top = menuTop(b, menu.scrollHeight, window.innerHeight - bar - 8);
+  // Out of the Trip's screen, so it takes the Trip's colour along.
+  const colour = getComputedStyle(box).getPropertyValue("--tile").trim();
+  // Its right edge on the ⋯'s, kept on screen.
+  const left = Math.max(8, b.right - menu.offsetWidth);
+  return { top, left, colour };
+}
+
+function menuStyle(at: MenuAt | null): CSSProperties {
+  // Unseen until placed, which happens before it is painted.
+  if (!at) return { visibility: "hidden", top: 0, left: 0 };
+  return { top: `max(calc(env(safe-area-inset-top) + 8px), ${at.top}px)`, left: at.left, "--tile": at.colour } as CSSProperties;
 }
 
 // The days as a row of buttons, "Bez dana" first: an item's day.

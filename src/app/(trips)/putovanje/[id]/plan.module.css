@@ -768,12 +768,14 @@
   color: var(--soft);
 }
 
+/* Drawn on top of the whole page, by its ⋯ (see ItemMenu). */
 .menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 2px);
-  z-index: 8;
+  position: fixed;
+  z-index: 38;
   display: grid;
+  max-height: calc(100dvh - var(--tabbar) - env(safe-area-inset-top) - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   min-width: 190px;
   padding: 6px;
   border-radius: 14px;
@@ -806,12 +808,6 @@
   color: var(--danger);
 }
 
-
-
-.menuUp {
-  top: auto;
-  bottom: calc(100% + 2px);
-}
 
 /* The bar of days, beside Popis · Karta on a phone; it stays at the top
    while the plan scrolls, and runs to the edges of the screen. */

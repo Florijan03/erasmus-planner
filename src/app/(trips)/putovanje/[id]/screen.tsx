@@ -32,7 +32,7 @@ import { NoteIcon } from "@/components/Icons";
 import { SetDates } from "./SetDates";
 import { otherTrips, tripColour, tripColours } from "@/components/tripColor";
 
-// One Trip: who goes, my part and the whole Trip, its Costs. Editing it is
+// One Trip: who goes (top, by its name), my part and the whole Trip, its Costs. Editing it is
 // behind "Uredi" top right (see uredi/).
 export function TripScreen({
   student,
@@ -106,12 +106,30 @@ export function TripScreen({
       {/* On a computer "Uredi" sits on this line, the people just left of it. */}
       <div className={`trip-head ${styles.head}`}>
         <h1 className="title">{trip.name}</h1>
-        <span className={styles.avatars} aria-label={trip.participantIds.map(nameOf).join(", ")}>
-          {trip.participantIds.map((id) => (
-            <span key={id} className={id === student.id ? styles.me : undefined}>
-              {(id === student.id ? student.name : nameOf(id))[0]?.toUpperCase()}
-            </span>
-          ))}
+        {/* Who goes: their initials; with a mouse (or the keyboard) a card
+            with the name over each. */}
+        <span className={styles.avatars}>
+          {trip.participantIds.map((id) => {
+            const name = id === student.id ? student.name : nameOf(id);
+            return (
+              <span
+                key={id}
+                className={id === student.id ? `${styles.avatar} ${styles.me}` : styles.avatar}
+                role="img"
+                aria-label={id === trip.createdBy ? `${name}, ${t.trip.createdIt}` : name}
+                tabIndex={0}
+              >
+                {name[0]?.toUpperCase()}
+                <span className={styles.nameCard} aria-hidden>
+                  <b>
+                    {name}
+                    {id === student.id && <small> ({t.you})</small>}
+                  </b>
+                  {id === trip.createdBy && <small>{t.trip.createdIt}</small>}
+                </span>
+              </span>
+            );
+          })}
         </span>
         <Link href={`/putovanje/${trip.id}/uredi`} className={`desk-only ${styles.headEdit}`}>
           {t.costView.edit}
@@ -183,7 +201,7 @@ export function TripScreen({
         </p>
       )}
 
-      {/* Troškovi · Plan; "Tko ide" belongs with the Costs. */}
+      {/* Troškovi · Plan. */}
       <TripTabs
         initial={prikaz === "plan" || stavka ? "plan" : "costs"}
         initialOpen={stavka}
@@ -257,18 +275,6 @@ export function TripScreen({
             )}
           </section>
 
-          <section className={styles.who}>
-            <h2>{t.trip.whoGoes}</h2>
-            <p className={styles.whoLine}>
-              {trip.participantIds.map((id, i) => (
-                <span key={id}>
-                  {i > 0 && " · "}
-                  {nameOf(id)}
-                  {id === trip.createdBy && <small> ({t.trip.createdIt})</small>}
-                </span>
-              ))}
-            </p>
-          </section>
           </>
         }
       />

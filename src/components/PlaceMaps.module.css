@@ -20,10 +20,6 @@
   cursor: pointer;
 }
 
-.item {
-  position: relative;
-}
-
 /* An item in no day yet. */
 .loose {
   border: 2px dashed var(--c);
@@ -31,7 +27,8 @@
   color: var(--c);
 }
 
-/* Its day, on the map of every day. */
+/* Its day, on the map of every day. (The pin is placed by the map with
+   position: absolute, which also holds this; it must keep it.) */
 .item i {
   position: absolute;
   top: -8px;
