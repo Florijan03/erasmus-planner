@@ -1164,6 +1164,12 @@
     height: calc(100dvh - 81px - 48px);
   }
 
+  /* Sticky, so a sheet opened from its map is drawn in its layer: over the
+     bar of days only when the whole layer is. */
+  .beside:has([role="dialog"]) {
+    z-index: 45;
+  }
+
   .mapBeside {
     position: relative;
     height: 100%;
