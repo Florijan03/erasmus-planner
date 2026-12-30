@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { createPortal } from "react-dom";
 import { deleteCost } from "@/app/(costs)/trosak/actions";
 import { useI18n } from "@/i18n/I18n";
 import {
@@ -148,16 +149,31 @@ export function Sheet({
 }) {
   const { t } = useI18n();
   const sheet = useRef<HTMLDivElement>(null);
+  // Drawn on top of the whole page, out of wherever it is opened (a sticky
+  // map beside the plan, a list): nothing there can cover it. It takes the
+  // colour of the screen it is opened on (a Trip's) along.
+  const anchor = useRef<HTMLSpanElement>(null);
+  const layer = useRef<HTMLDivElement>(null);
+  const onPage = useSyncExternalStore(
+    noChange,
+    () => true,
+    () => false,
+  );
+  useLayoutEffect(() => {
+    if (!anchor.current || !layer.current) return;
+    const ink = getComputedStyle(anchor.current);
+    for (const name of ["--tile", "--tile-b"]) layer.current.style.setProperty(name, ink.getPropertyValue(name));
+  }, [onPage]);
   const dragHandle = useDragToClose(onClose, onExpand);
-  useSheetTouch(sheet, onClose, onExpand);
+  useSheetTouch(sheet, onClose, onExpand, onPage);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
     sheet.current?.focus();
     return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
-  return (
-    <>
+  }, [onClose, onPage]);
+  const body = (
+    <div ref={layer}>
       <button type="button" className={styles.backdrop} aria-label={label} tabIndex={-1} onClick={onClose} />
       <div ref={sheet} className={styles.sheet} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>
         {/* On a computer there is nothing to pull: a ✕ top right closes it. */}
@@ -182,9 +198,18 @@ export function Sheet({
         </div>
         {children}
       </div>
+    </div>
+  );
+  return (
+    <>
+      <span ref={anchor} hidden />
+      {/* Until the page is up (a sheet open from the start) it is drawn in place. */}
+      {onPage ? createPortal(body, document.body) : body}
     </>
   );
 }
+
+const noChange = () => () => {};
 
 // What a Cost means for me, on its sheet.
 function CostFacts({

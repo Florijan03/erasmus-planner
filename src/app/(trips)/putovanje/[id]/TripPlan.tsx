@@ -239,7 +239,9 @@ export function TripPlan({
     router.replace(`${window.location.pathname}?prikaz=plan`, { scroll: false });
   }
 
-  const groups = (list: PlanItem[]) =>
+  // A day's items by kind; under a day's heading (every day shown) the day
+  // has the count of what is done, so its kinds don't.
+  const groups = (list: PlanItem[], counted = true) =>
     planGroups(list).map((group) => (
       <section key={group.kind} className={styles.group}>
         <h2>
@@ -247,9 +249,11 @@ export function TripPlan({
             <Icon>{KIND_ICONS[group.kind]}</Icon>
             {p.kinds[group.kind]}
           </span>
-          <small>
-            {group.done}/{group.total}
-          </small>
+          {counted && (
+            <small>
+              {group.done}/{group.total}
+            </small>
+          )}
         </h2>
         <ul className={styles.list}>
           {group.items.map((item) => {
@@ -312,7 +316,7 @@ export function TripPlan({
                 </small>
               )}
             </h2>
-            {list.length > 0 ? groups(list) : <p className={styles.dayEmpty}>{day ? p.dayEmptyShort : p.noDayEmptyShort}</p>}
+            {list.length > 0 ? groups(list, false) : <p className={styles.dayEmpty}>{day ? p.dayEmptyShort : p.noDayEmptyShort}</p>}
           </section>
         );
       })
