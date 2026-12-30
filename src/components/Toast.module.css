@@ -1,9 +1,9 @@
-/* As the plan's note after moving an item (plan.module.css, .toast). */
+/* Above the + button on a phone, so it never covers the next thing to add. */
 .toast {
   position: fixed;
   left: 16px;
   right: 16px;
-  bottom: calc(var(--tabbar) + 20px + env(safe-area-inset-bottom));
+  bottom: calc(var(--tabbar) + 20px + 60px + 12px + env(safe-area-inset-bottom));
   z-index: 50;
   display: flex;
   align-items: center;

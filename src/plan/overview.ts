@@ -53,6 +53,16 @@ export function isPaid(plan: StayPlan, cost: Cost, month: MonthKey): boolean {
   return (plan.payments ?? []).some((p) => p.costId === cost.id && p.month === kept);
 }
 
+// Which month a Monthly Cost is ticked for when it is opened without one
+// (from the list of Costs): this month while it counts in it, else the first
+// month before the stay, the last after it. `today` is a date ("2026-10-14").
+export function monthToTick(months: MonthKey[], today: IsoDate): MonthKey | null {
+  const now = today.slice(0, 7);
+  if (months.length === 0) return null;
+  if (months.includes(now)) return now;
+  return now < months[0] ? months[0] : months[months.length - 1];
+}
+
 export type CostLine = {
   cost: Cost;
   myAmount: Cents; // per month it counts in

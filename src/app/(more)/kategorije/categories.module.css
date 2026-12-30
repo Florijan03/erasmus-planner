@@ -7,13 +7,23 @@
   color: var(--danger);
 }
 
+/* "U Košu · Vrati" and "Vraćeno" after a Category is binned or brought back. */
 .notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
   margin: 12px 0 0;
   padding: 10px 12px;
   border-radius: 10px;
   background: var(--card);
   border: 1px solid var(--rule);
   border-left: 5px solid var(--orange);
+}
+
+.notice button {
+  min-height: 44px;
 }
 
 .group {

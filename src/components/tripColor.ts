@@ -23,6 +23,14 @@ export function tripColour(trips: { id: string; startsOn: string | null }[], id:
   return style?.["--trip"] ?? "var(--tile)";
 }
 
+// The Student's live Trips with their colours, for a Trip Cost under +.
+export function tripsToPick(
+  trips: { id: string; name: string; startsOn: string | null; endsOn: string | null; deletedAt?: string | null }[],
+) {
+  const live = trips.filter((trip) => !trip.deletedAt);
+  return live.map((trip) => ({ id: trip.id, name: trip.name, startsOn: trip.startsOn, endsOn: trip.endsOn, colour: tripColour(live, trip.id) }));
+}
+
 // The other Trips with dates and their colours, for the calendar when
 // picking a Trip's dates (without the Trip being edited).
 export function otherTrips(

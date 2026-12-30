@@ -8,6 +8,8 @@ export const TEST_STUDENTS = {
   ana: "ana@erasmus.test",
   marko: "marko@erasmus.test",
   iva: "iva@erasmus.test",
+  petra: "petra@erasmus.test", // a long stay, many Trips and Costs (the rough edges)
+  luka: "luka@erasmus.test", // with Ana and Marko in Valencia; only in a database given the extra data by hand
 } as const;
 
 export type TestStudent = keyof typeof TEST_STUDENTS;

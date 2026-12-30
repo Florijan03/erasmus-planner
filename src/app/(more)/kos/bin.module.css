@@ -100,3 +100,12 @@
   font-size: 12px;
   color: var(--soft);
 }
+
+/* "Vraćeno" after something came back from the Bin. */
+.notice {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+}

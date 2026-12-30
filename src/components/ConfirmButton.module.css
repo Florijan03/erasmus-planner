@@ -1,0 +1,29 @@
+/* What will change, then yes or no. */
+.asking {
+  display: grid;
+  gap: 6px;
+  max-width: 34rem;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.buttons button:last-child {
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.danger {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--danger);
+  font-weight: 600;
+}

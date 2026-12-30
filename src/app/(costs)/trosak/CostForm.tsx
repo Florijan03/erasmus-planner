@@ -23,12 +23,16 @@ import {
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { useI18n } from "@/i18n/I18n";
 import { useLeave } from "@/components/NavHistory";
-import { deleteCost, restoreCost, saveCost, type CostFormState } from "./actions";
+import { deleteCost, restoreCost, saveCost, type CostError, type CostFormState } from "./actions";
 import styles from "./CostForm.module.css";
 import { keepOnFailure, sendKeeping } from "@/components/keepOnFailure";
 import { Sheet } from "@/components/CostSheet";
 import { createCategoryHere } from "@/app/(more)/kategorije/actions";
 import { showToast } from "@/components/Toast";
+
+// Which field a problem is about, to show it right under it.
+const AMOUNT_ERRORS: CostError[] = ["amount", "amount-zero", "amount-too-big"];
+const CATEGORY_ERRORS: CostError[] = ["category", "category-hidden"];
 
 type Props = {
   stay: { arrivesOn: string; departsOn: string; months: MonthKey[] };
@@ -107,6 +111,9 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
   // Whose Shares the Student typed, oldest first; everyone else gets the rest.
   const [typed, setTyped] = useState<string[]>([]);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [showExtras, setShowExtras] = useState(false);
+  const [found, setFound] = useState<CostError | null>(null);
+  const [dismissed, setDismissed] = useState<CostFormState | null>(null);
 
   const [state, save, saving] = useActionState(keepOnFailure(saveCost, { error: "failed" } as CostFormState), {} as CostFormState);
   const [deleteState, remove, deleting] = useActionState(
@@ -161,6 +168,13 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
       }
     : null;
   const splitProblem = split ? checkSplit(total, split) : null;
+  // How far the typed Shares are from the whole: + still to share out, − too much.
+  const splitOff =
+    split && splitMode !== "equal"
+      ? (splitMode === "percent" ? 10000 : total) - split.shares.reduce((s, x) => s + (x.value ?? 0), 0)
+      : 0;
+  const off =
+    splitMode === "percent" ? `${hundredthsText(Math.abs(splitOff))} %` : formatMoney(Math.abs(splitOff), lang);
   const shareOf = new Map(split ? shareAmounts(total, split).map((s) => [s.studentId, s.amount]) : []);
 
   function changeAmount(text: string) {
@@ -179,14 +193,13 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
     if (mode !== "equal") setShareInputs(equalInputs(mode, people, total));
   }
 
-  // Typing one Share fills in the others: 45 % leaves 55 % for the other person.
+  // Typing one Share fills in the others nobody has typed: 45 % leaves 55 %
+  // for the other person. What the Student typed is never changed for them;
+  // once every Share is typed, the note under them says what is left over or
+  // missing. Emptying a Share hands it back to be filled in.
   function changeShare(id: string, text: string) {
-    let nowTyped = [...typed.filter((t) => t !== id), id];
-    let rest = people.filter((p) => !nowTyped.includes(p));
-    if (rest.length === 0) {
-      nowTyped = [id];
-      rest = people.filter((p) => p !== id);
-    }
+    const nowTyped = text.trim() ? [...typed.filter((t) => t !== id), id] : typed.filter((t) => t !== id);
+    const rest = people.filter((p) => !nowTyped.includes(p));
     const inputs = { ...shareInputs, [id]: text };
     const filled = fillRemainingShares(
       splitMode === "percent" ? 10000 : total,
@@ -224,12 +237,42 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
   };
   const [line] = overview({ ...stay, trips: trip ? [trip] : [], costs: [draft] }, viewerId).costs;
   const others = students.filter((s) => s.id !== createdBy);
-  const errorCode = state.error ?? deleteState.error;
+  // A missing amount or Category is said before sending; a problem shows
+  // under its field and goes once something is changed.
+  const errorCode = found ?? (state !== dismissed ? state.error : undefined) ?? deleteState.error;
   const error = errorCode ? f.errors[errorCode] : undefined;
+  const at = !errorCode ? null : AMOUNT_ERRORS.includes(errorCode) ? "amount" : CATEGORY_ERRORS.includes(errorCode) ? "category" : "form";
+  const errorNote = (id: string) => (
+    <p id={id} className={styles.error} role="alert">
+      {error}
+    </p>
+  );
+  const clearError = () => {
+    if (!found && state === dismissed) return;
+    setFound(null);
+    setDismissed(state);
+  };
+  const submit = sendKeeping(save);
 
   return (
     <>
-      <form onSubmit={sendKeeping(save)} className={styles.form}>
+      <form
+        onSubmit={(e) => {
+          const missing = cents === null ? "amount" : !categoryId ? "category" : null;
+          setFound(missing);
+          setDismissed(state);
+          if (!missing) return submit(e);
+          e.preventDefault();
+          e.currentTarget.querySelector<HTMLElement>(missing === "amount" ? "[name=amount]" : "[name=categoryId]")?.focus({ preventScroll: true });
+          // The note in sight, clear of the Spremi bar at the bottom.
+          requestAnimationFrame(() =>
+            document.getElementById(`cost-${missing}-error`)?.scrollIntoView({ block: "center", behavior: "smooth" }),
+          );
+        }}
+        onChange={clearError}
+        noValidate
+        className={styles.form}
+      >
         {cost && <input type="hidden" name="id" value={cost.id} />}
         {trip && <input type="hidden" name="tripId" value={trip.id} />}
         {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
@@ -259,6 +302,8 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
                 aria-label={shared ? f.totalAmount : f.amount}
                 autoComplete="off"
                 required
+                aria-invalid={at === "amount" || undefined}
+                aria-describedby={at === "amount" ? "cost-amount-error" : undefined}
               />
               <b>€</b>
             </span>
@@ -284,6 +329,47 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
               </>
             )}
           </p>
+          {at === "amount" && errorNote("cost-amount-error")}
+
+          {/* What it is for, every time, right under how much. */}
+          <fieldset className={`${styles.field} ${styles.categories}`}>
+            <legend>{f.category}</legend>
+            <div className={styles.categoryGrid}>
+              {categories.map((c) => {
+                const allowed = canPlaceInCategory(c, people);
+                return (
+                  <label key={c.id} className={allowed ? undefined : styles.unavailable}>
+                    <input
+                      type="radio"
+                      name="categoryId"
+                      value={c.id}
+                      checked={categoryId === c.id}
+                      onChange={() => setCategoryId(c.id)}
+                      disabled={!allowed}
+                      required
+                    />
+                    <span className={c.kind === "built-in" ? undefined : styles.own}>
+                      <CategoryIcon name={c.name} builtIn={c.kind === "built-in"} />
+                      <small>{c.name}</small>
+                    </span>
+                  </label>
+                );
+              })}
+              {!trip && (
+                // A new Category right here: what is typed stays, and it is chosen.
+                <button type="button" className={styles.newCategory} onClick={() => setNewCategory(true)}>
+                  <b aria-hidden>+</b>
+                  <small>{f.newCategory}</small>
+                </button>
+              )}
+            </div>
+            {at === "category" && errorNote("cost-category-error")}
+            {shared && categories.some((c) => !canPlaceInCategory(c, people)) && (
+              <small className={styles.hint}>
+                {f.sharedNeedsCategory}
+              </small>
+            )}
+          </fieldset>
 
           {!trip && (
             <>
@@ -344,6 +430,9 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
             </>
           )}
 
+        </div>
+
+        <div className={styles.colSide}>
           {((others.length > 0 && !trip) || sharedTrip) && (
             <fieldset className={styles.field}>
               <legend>{f.whoPays}</legend>
@@ -428,7 +517,7 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
                                 name="participantIds"
                                 value={id}
                                 checked={on}
-                                disabled={id === createdBy}
+                                disabled={id === createdBy || !isCreator}
                                 onChange={(e) => toggle(id, e.target.checked)}
                               />
                             )}
@@ -453,82 +542,54 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
                       );
                     })}
                   </ul>
+                  {!isCreator && !sharedTrip && (
+                    <small className={styles.hint}>{f.onlyCreatorRemoves(nameOf(createdBy))}</small>
+                  )}
                   {cents !== null && splitProblem && (
-                    <p className={styles.outside}>{f.splitProblems[splitProblem]}</p>
+                    <p className={styles.outside} role="status">
+                      {f.splitProblems[splitProblem]}
+                      {splitOff !== 0 && ` ${splitOff > 0 ? f.splitLeft(off) : f.splitOver(off)}`}
+                    </p>
                   )}
                 </div>
               )}
             </fieldset>
           )}
+
+          {/* A link and a note are seldom needed: behind one line, open when filled. */}
+          {showExtras || url || note ? (
+            <>
+            <label className={styles.field}>
+              <span>
+                {f.link} <small>{t.optional}</small>
+              </span>
+              <input
+                name="url"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder={f.linkPlaceholder}
+                inputMode="url"
+                autoCapitalize="off"
+                autoComplete="off"
+              />
+            </label>
+
+            <label className={styles.field}>
+              <span>
+                {f.note} <small>{t.optional}</small>
+              </span>
+              <textarea name="note" value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
+            </label>
+            </>
+          ) : (
+            <button type="button" className={`text-action ${styles.moreFields}`} onClick={() => setShowExtras(true)}>
+              {f.linkOrNote}
+            </button>
+          )}
+
         </div>
 
-        <div className={styles.colSide}>
-          <fieldset className={styles.field}>
-            <legend>{f.category}</legend>
-            <div className={styles.categoryGrid}>
-              {categories.map((c) => {
-                const allowed = canPlaceInCategory(c, people);
-                return (
-                  <label key={c.id} className={allowed ? undefined : styles.unavailable}>
-                    <input
-                      type="radio"
-                      name="categoryId"
-                      value={c.id}
-                      checked={categoryId === c.id}
-                      onChange={() => setCategoryId(c.id)}
-                      disabled={!allowed}
-                      required
-                    />
-                    <span className={c.kind === "built-in" ? undefined : styles.own}>
-                      <CategoryIcon name={c.name} builtIn={c.kind === "built-in"} />
-                      <small>{c.name}</small>
-                    </span>
-                  </label>
-                );
-              })}
-              {!trip && (
-                // A new Category right here: what is typed stays, and it is chosen.
-                <button type="button" className={styles.newCategory} onClick={() => setNewCategory(true)}>
-                  <b aria-hidden>+</b>
-                  <small>{f.newCategory}</small>
-                </button>
-              )}
-            </div>
-            {shared && categories.some((c) => !canPlaceInCategory(c, people)) && (
-              <small className={styles.hint}>
-                {f.sharedNeedsCategory}
-              </small>
-            )}
-          </fieldset>
-
-          <label className={styles.field}>
-            <span>
-              {f.link} <small>{t.optional}</small>
-            </span>
-            <input
-              name="url"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder={f.linkPlaceholder}
-              inputMode="url"
-              autoCapitalize="off"
-              autoComplete="off"
-            />
-          </label>
-
-          <label className={styles.field}>
-            <span>
-              {f.note} <small>{t.optional}</small>
-            </span>
-            <textarea name="note" value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
-          </label>
-        </div>
-
-        {error && (
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
-        )}
+        {at === "form" && errorNote("cost-form-error")}
 
         <div className={styles.actions}>
           <button type="submit" className={`btn ${styles.save}`} disabled={saving || deleting}>

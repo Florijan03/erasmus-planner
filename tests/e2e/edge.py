@@ -149,7 +149,7 @@ with browser() as b:
         page.evaluate("""() => { document.querySelector('input[name=startsOn]').value = '2026-11-15'; document.querySelector('input[name=endsOn]').value = '2026-11-13'; }""")
         page.get_by_role("button", name="Napravi putovanje").click()
         page.wait_for_timeout(2500)
-        r.check("a Trip ending before it starts is refused by the server", sql("select count(*) from trips where name = 'Natraške'") == "0" and "greska" in page.url, page.url.replace(BASE, ""))
+        r.check("a Trip ending before it starts is refused by the server, and the form keeps its name", sql("select count(*) from trips where name = 'Natraške'") == "0" and page.get_by_placeholder("npr. Madrid").input_value() == "Natraške", page.url.replace(BASE, ""))
         r.check("… with a message", bool(alert_text(page)) or page.get_by_text(re.compile("prije|kraj|datum", re.I)).count() > 0, alert_text(page))
         # Over New Year, picked on the calendar: 30. 12. 2026. – 2. 1. 2027.
         page.goto(f"{BASE}/putovanje/novo")

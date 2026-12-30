@@ -153,17 +153,23 @@ function isForm(url: string) {
 // it was opened), unless that was another form.
 export function useLeave() {
   const router = useRouter();
-  return (href: string, { previous: anyPrevious = false } = {}) => {
+  // `then`: where to land once back there, when the screen should open with
+  // something to show (a Trip's plan with the items its new dates moved).
+  return (href: string, { previous: anyPrevious = false, then }: { previous?: boolean; then?: string } = {}) => {
     const list = read();
     let at = -1;
     if (anyPrevious && list.length > 1 && !isForm(list[list.length - 2])) at = list.length - 2;
     else for (let i = list.length - 2; i >= 0 && at < 0; i--) if (pathOf(list[i]) === pathOf(href)) at = i;
     if (at >= 0) {
-      window.addEventListener("popstate", () => setTimeout(() => router.refresh(), 0), { once: true });
+      window.addEventListener(
+        "popstate",
+        () => setTimeout(() => (then ? router.replace(then, { scroll: false }) : router.refresh()), 0),
+        { once: true },
+      );
       window.history.go(at - (list.length - 1));
     } else {
       replacing = Date.now();
-      router.replace(href);
+      router.replace(then ?? href);
     }
   };
 }
@@ -171,12 +177,19 @@ export function useLeave() {
 // After a form on another screen saved and came here with ?gotovo, steps
 // back to this screen's earlier place in the history, so the form drops out
 // of it (else going back would return to the form).
+// What came with ?gotovo besides it (?prikaz=plan&premjesteno=…) is kept, so
+// a notice about what saving did still shows there.
 function Arrived() {
   const leave = useLeave();
   const pathname = usePathname();
-  const done = useSearchParams().has("gotovo");
+  const search = useSearchParams();
+  const done = search.has("gotovo");
   useEffect(() => {
-    if (done) leave(pathname);
+    if (!done) return;
+    const rest = new URLSearchParams(search);
+    rest.delete("gotovo");
+    const then = rest.size ? `${pathname}?${rest}` : undefined;
+    leave(pathname, { then });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per arrival
   }, [done, pathname]);
   return null;
@@ -199,11 +212,6 @@ function cameFrom(): string {
   return previous && !isForm(previous) && pathOf(previous) !== here ? previous : "";
 }
 
-// The title the screen had when the Student was on it, if it was kept.
-function titleOf(url: string): string | undefined {
-  return typeof window === "undefined" ? undefined : places()[url]?.title;
-}
-
 function onRecord(change: () => void) {
   window.addEventListener(KEY, change);
   window.addEventListener("popstate", change);
@@ -213,43 +221,40 @@ function onRecord(change: () => void) {
   };
 }
 
-// The back link top left: back to the screen the Student came from, named
-// after it (Moj plan, Putovanja… or simply Natrag), like an iPhone app; with
-// nowhere to go back to in this app (a link opened straight away), to the
-// screen above (`href`, named by `children`).
+// The back link top left: to the screen above (`href`, named by `children`),
+// like an iPhone app, whichever way the Student came here.
 export function BackLink({
   href,
   className,
   icon,
   children,
-  labels,
-  fallback,
 }: {
   href: string;
   className?: string;
   icon: React.ReactNode;
-  children: React.ReactNode;
-  labels: Record<string, string>; // the tabs' screens by address
-  fallback: string; // any other screen: "Natrag"
+  children: React.ReactNode; // the name of the screen above
 }) {
   const router = useRouter();
   const leave = useLeave();
+  // Always the screen above, by its name; when that is the screen just
+  // before this one, going back returns to the same place in it.
   const came = useSyncExternalStore(onRecord, cameFrom, () => "") || null;
+  const backThere = !!came && pathOf(came) === pathOf(href);
   return (
     <Link
-      href={came ?? href}
+      href={href}
       className={className}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
-        if (came) {
+        if (backThere) {
           window.addEventListener("popstate", () => setTimeout(() => router.refresh(), 0), { once: true });
           window.history.back();
         } else leave(href);
       }}
     >
       {icon}
-      {came ? (labels[pathOf(came)] ?? titleOf(came) ?? fallback) : children}
+      {children}
     </Link>
   );
 }

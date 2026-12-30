@@ -43,6 +43,7 @@ export {
   exportRows,
   filterCostLines,
   isPaid,
+  monthToTick,
   paymentMonth,
   liveTrips,
   monthView,
@@ -84,6 +85,7 @@ export {
   type TripDateProblem,
   needsPlace,
   tripNights,
+  tripsForNewCost,
 } from "./trips";
 export { changeTripParticipants, type ParticipantChange } from "./trip-changes";
 export {
@@ -113,4 +115,4 @@ export {
   type PlanStatus,
 } from "./tripPlan";
 export { dayLabel, itemsOutside, MAX_PLAN_DAYS, planDay, tripDayCount, tripDays, type PlanDay } from "./planDays";
-export { distanceKm, placeLabel, placesFromNominatim, spotsFromPhoton, tripsNear, type Place, type Spot } from "./places";
+export { distanceKm, nearFirst, placeLabel, placesFromNominatim, spotsFromPhoton, tripsNear, type Place, type Spot } from "./places";

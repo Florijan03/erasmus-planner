@@ -2,6 +2,8 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { BACK_MORE, Topbar } from "@/components/Topbar";
 import { dictionary, type Dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
+import { ConfirmButton } from "@/components/ConfirmButton";
+import { restore } from "../kos/actions";
 import type { Student } from "@/lib/auth";
 import type { CategoryWithOwner } from "@/lib/categories";
 import type { ErasmusStay } from "@/lib/stays";
@@ -22,6 +24,7 @@ export function CategoriesScreen({
   usage,
   greska,
   obavijest,
+  binnedId,
 }: {
   student: Student;
   categories: CategoryWithOwner[];
@@ -29,6 +32,7 @@ export function CategoriesScreen({
   usage: CategoryUsage;
   greska?: string;
   obavijest?: string;
+  binnedId?: string; // the Category just sent to the Bin, to bring it back
 }) {
   const lang = student.language;
   const t = dictionary(lang);
@@ -53,10 +57,25 @@ export function CategoriesScreen({
           {error}
         </p>
       )}
-      {obavijest === "u-kosu" && (
+      {obavijest === "vraceno" && (
         <p className={styles.notice} role="status">
-          {c.inBin}
+          {c.restored}
         </p>
+      )}
+      {obavijest === "u-kosu" && (
+        <form action={restore} className={styles.notice} role="status">
+          <span>{c.inBin}</span>
+          {binnedId && (
+            <>
+              <input type="hidden" name="kind" value="category" />
+              <input type="hidden" name="id" value={binnedId} />
+              <input type="hidden" name="back" value="/kategorije" />
+              <button type="submit" className="text-action">
+                {t.toast.undo}
+              </button>
+            </>
+          )}
+        </form>
       )}
 
       <h2 className={styles.group}>{c.groupMine}</h2>
@@ -223,10 +242,7 @@ function MyCategory({
         {canDeleteCategory(category, student) && (
           <form action={deleteCategory} className={styles.deleteForm}>
             <input type="hidden" name="categoryId" value={category.id} />
-            <span>{c.deleteHint(shared)}</span>
-            <button type="submit" className={styles.danger}>
-              {c.delete}
-            </button>
+            <ConfirmButton label={c.delete} note={`${c.deleteHint(shared)} ${c.deleteWhat(usage)}`} className={styles.danger} />
           </form>
         )}
       </div>

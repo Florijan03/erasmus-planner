@@ -40,6 +40,22 @@ export function tripNights(trip: Dates): number | null {
 }
 
 // A Trip whose place hasn't been confirmed or skipped yet: opening it asks.
+// The Trips to offer under + for a new Cost, most likely first: the one under
+// way today, then the coming ones (soonest first), then the past ones
+// (latest first), then those without dates. `today` is a date ("2026-12-30").
+export function tripsForNewCost<T extends Dates>(trips: T[], today: IsoDate): T[] {
+  const rank = (trip: T) => {
+    if (!isDated(trip)) return [3, 0];
+    if (trip.startsOn <= today && today <= trip.endsOn) return [0, 0];
+    if (trip.startsOn > today) return [1, Date.parse(trip.startsOn)];
+    return [2, -Date.parse(trip.endsOn)];
+  };
+  return [...trips].sort((a, b) => {
+    const [ga, ka] = rank(a), [gb, kb] = rank(b);
+    return ga - gb || ka - kb;
+  });
+}
+
 export function needsPlace(trip: Trip): boolean {
   return !trip.place && !trip.placeSkipped;
 }

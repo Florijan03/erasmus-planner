@@ -15,6 +15,7 @@ type Tab = "costs" | "plan";
 export function TripTabs({
   initial,
   costs,
+  costsTotal,
   items,
   costIds,
   tripId,
@@ -26,6 +27,7 @@ export function TripTabs({
 }: {
   initial: Tab;
   costs: React.ReactNode;
+  costsTotal: string; // my part, on the Troškovi tab
   items: PlanItem[];
   costIds: string[]; // the Trip's Costs (not in the Bin), for items turned into one
   tripId: string;
@@ -44,6 +46,7 @@ export function TripTabs({
     if (initialOpen) setTab("plan");
   }
   const [adding, setAdding] = useState(false);
+  const done = items.filter((item) => item.status === "done").length;
   useLayoutEffect(() => () => setAdding(false), []);
 
   function choose(next: Tab) {
@@ -60,6 +63,8 @@ export function TripTabs({
         {(["costs", "plan"] as const).map((key) => (
           <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => choose(key)}>
             {key === "costs" ? t.plan.tabCosts : t.plan.tabPlan}
+            {/* What each holds: my part of the Costs, how much of the plan is done. */}
+            <span className={styles.tabCount}>{key === "costs" ? costsTotal : `${done}/${items.length}`}</span>
           </button>
         ))}
       </div>

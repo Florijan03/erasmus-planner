@@ -16,16 +16,19 @@ function text(form: FormData, name: string) {
   return String(form.get(name) ?? "").trim();
 }
 
+// What the Trip form shows after sending: the problem, as a key of
+// t.trip.errors. The form keeps what was typed.
+export type TripFormState = { error?: string };
+
 // Reads and checks a Trip's name and dates (none with "Datume određujem
-// kasnije", then how many days it is planned for); on a problem, goes back to
-// `page` with ?greska=<code>.
-async function tripFields(form: FormData, page: string) {
+// kasnije", then how many days it is planned for); on a problem, its code.
+async function tripFields(form: FormData) {
   const student = await getCurrentStudent();
   const stay = await getMyStay(student.id);
   if (!stay) redirect("/", RedirectType.replace);
 
   const name = text(form, "name");
-  if (!name) redirect(`${page}?greska=podaci`, RedirectType.replace);
+  if (!name) return { problem: "naziv" };
   if (form.get("datesLater") === "on") {
     const days = Math.round(Number(text(form, "dayCount")));
     const day_count = Number.isFinite(days) ? Math.min(MAX_PLAN_DAYS, Math.max(1, days)) : 1;
@@ -33,9 +36,9 @@ async function tripFields(form: FormData, page: string) {
   }
   const starts_on = text(form, "startsOn");
   const ends_on = text(form, "endsOn");
-  if (!DATE.test(starts_on) || !DATE.test(ends_on)) redirect(`${page}?greska=podaci`, RedirectType.replace);
+  if (!DATE.test(starts_on) || !DATE.test(ends_on)) return { problem: "datumi" };
   const problem = checkTripDates(stay, starts_on, ends_on);
-  if (problem) redirect(`${page}?greska=${problem}`, RedirectType.replace);
+  if (problem) return { problem };
   return { stay, fields: { name, starts_on, ends_on, day_count: null } };
 }
 
@@ -68,8 +71,10 @@ async function pickedPlace(form: FormData, lang: Language) {
 }
 
 // Creates a Trip with its creator and the chosen Students of the stay on it.
-export async function createTrip(form: FormData) {
-  const { stay, fields } = await tripFields(form, "/putovanje/novo");
+export async function createTrip(_: TripFormState, form: FormData): Promise<TripFormState> {
+  const checked = await tripFields(form);
+  if ("problem" in checked) return { error: checked.problem };
+  const { stay, fields } = checked;
   const student = await getCurrentStudent();
   const place = await pickedPlace(form, student.language);
   const stayStudents = stay.students.map((s) => s.id);
@@ -83,7 +88,7 @@ export async function createTrip(form: FormData) {
     .insert({ ...fields, ...place, stay_id: stay.id })
     .select("id")
     .single();
-  if (error) redirect("/putovanje/novo?greska=spremanje", RedirectType.replace);
+  if (error) return { error: "spremanje" };
 
   const { error: participantsError } = await supabase
     .from("trip_participants")
@@ -106,10 +111,11 @@ export async function createTrip(form: FormData) {
 
 // Edited on the Trip's edit screen; saved, back to the Trip (?gotovo steps
 // back over the edit screen, see ArrivedAfterSaving).
-export async function updateTrip(form: FormData) {
+export async function updateTrip(_: TripFormState, form: FormData): Promise<TripFormState> {
   const id = text(form, "tripId");
-  const page = `/putovanje/${id}/uredi`;
-  const { fields } = await tripFields(form, page);
+  const checked = await tripFields(form);
+  if ("problem" in checked) return { error: checked.problem };
+  const { fields } = checked;
   // A new name may be a new place: the Trip asks where it goes again.
   const before = await getTrip(id);
   const renamed = before && before.name !== fields.name;
@@ -124,7 +130,7 @@ export async function updateTrip(form: FormData) {
     )
     .eq("id", id)
     .select("id");
-  if (error || data.length === 0) redirect(`${page}?greska=spremanje`, RedirectType.replace);
+  if (error || data.length === 0) return { error: "spremanje" };
   revalidatePath("/", "layout"); // the Trips beside it on a computer (see Panes)
   redirect(withLeftOut(`/putovanje/${id}?gotovo`, leftOut), RedirectType.replace);
 }

@@ -31,7 +31,8 @@ export function SettingsScreen({
       <Topbar student={student} back={BACK_MORE} />
       <h1 className="title page-title">{s.title}</h1>
 
-      <div className={styles.me}>
+      {/* On a computer Više beside it already shows who this is. */}
+      <div className={`phone-only ${styles.me}`}>
         <span className={styles.avatar} aria-hidden>
           {student.name[0]?.toUpperCase()}
         </span>

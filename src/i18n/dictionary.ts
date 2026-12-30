@@ -20,6 +20,7 @@ const hr = {
   otherStudent: "drugi student",
   you: "ti",
   cancel: "Odustani",
+  confirmYes: (action: string) => `Da, ${action.charAt(0).toLowerCase()}${action.slice(1)}`,
   save: "Spremi",
   saving: "Spremam…",
   saveFailed: "Spremanje nije uspjelo. Pokušaj ponovno.",
@@ -112,6 +113,9 @@ const hr = {
     sheetTick: "Dodirni kad uplatiš svoj dio.",
     sheetUntick: "Dodirni ponovno da poništiš.",
     sheetOthers: "Ostali mjeseci imaju svoju kvačicu.",
+    everyMonth: "Plaćeno po mjesecima",
+    tickSoFar: (n: number) => `Označi do sada (${n})`,
+    paidCount: (done: number, of: number) => `${done} od ${of} ${plural("hr", of, ["mjeseca", "mjeseca", "mjeseci"])}`,
     legendTotal: "ukupno",
     legendPaid: "plaćeno",
     legendNeeded: "potrebno",
@@ -126,6 +130,7 @@ const hr = {
     undo: "Vrati",
     restored: (name: string) => `${name} je vraćen`,
     restoreFailed: "Vraćanje nije uspjelo; trošak je u Košu.",
+    notSaved: (name: string) => `Nije spremljeno · ${name}`,
   },
   failed: {
     title: "Nešto nije uspjelo",
@@ -133,6 +138,12 @@ const hr = {
     retry: "Pokušaj ponovno",
     signIn: "Prijavi se ponovno",
     form: "Nije spremljeno: veza ili prijava nije uspjela. Upisano je ostalo, pokušaj ponovno.",
+  },
+
+  notFound: {
+    title: "Toga ovdje nema",
+    text: "Možda je obrisano ili premješteno u Koš, ili više nisi na tom putovanju ili trošku.",
+    home: "Na moj plan",
   },
 
   theme: {
@@ -178,9 +189,12 @@ const hr = {
       "percent-sum": "Postoci moraju zajedno biti 100 %.",
       "amount-sum": "Iznosi moraju zajedno biti jednaki ukupnom iznosu.",
     },
+    splitLeft: (what: string) => `Još ${what} za raspodijeliti.`,
+    splitOver: (what: string) => `To je ${what} previše.`,
     category: "Kategorija",
     sharedCategory: " · zajednička",
     newCategory: "nova",
+    linkOrNote: "+ Poveznica ili bilješka",
     sharedNeedsCategory: "Zajednički trošak može biti samo u kategoriji koju vide svi sudionici.",
     link: "Poveznica",
     linkPlaceholder: "npr. rezervacija ili oglas",
@@ -206,6 +220,7 @@ const hr = {
     deleteYes: "Da, u koš",
     delete: "Obriši trošak",
     onlyCreatorDeletes: (name: string) => `Obrisati ga može samo ${name}, jer ga je dodao/la.`,
+    onlyCreatorRemoves: (name: string) => `Tko dijeli ovaj trošak, mijenja samo ${name}, jer ga je dodao/la.`,
     errors: {
       "no-stay": "Nisi u Erasmus boravku.",
       "not-editable": "Ovaj trošak ne možeš uređivati.",
@@ -246,6 +261,7 @@ const hr = {
 
   spot: {
     intoPlan: (name: string) => `${name} ide u plan ovog putovanja.`,
+    place: "Mjesto",
     suggestions: "Prijedlozi oko putovanja",
     searching: "Tražim…",
     none: "Ništa nije pronađeno oko putovanja. Pretraga ne prevodi, probaj lokalno ime (npr. „Catedral”).",
@@ -356,6 +372,7 @@ const hr = {
     day: "Dan",
     dayHintNew: "možeš promijeniti",
     dayHintEdit: "premjesti u drugi dan",
+    deleteItem: "Obriši stavku",
     movedTo: (name: string, day: string) => `${name} → ${day}`,
     addedTo: (day: string) => `Dodano u ${day}`,
     dayEmpty: "Za ovaj dan još nema ništa.",
@@ -387,6 +404,11 @@ const hr = {
     yourPart: (when: string) => `tvoj dio, ${when}`,
     forStayWord: "za boravak",
     everyMonth: "svaki mjesec",
+    byMonth: "Po mjesecima",
+    thisMonth: "ovaj mjesec",
+    monthPaid: "✓ plaćeno",
+    monthDue: (amount: string) => `još ${amount}`,
+    inCategory: (name: string, n: number) => `U kategoriji ${name}: ${n} ${plural("hr", n, ["trošak", "troška", "troškova"])}`,
     once: "jednom",
     notYours: "nije tvoj dio",
     timesMonths: (n: number) => `× ${n} mj.`,
@@ -422,6 +444,9 @@ const hr = {
   costs: {
     title: "Moji troškovi",
     summary: (n: number) => `${n} ${plural("hr", n, ["trošak", "troška", "troškova"])} · za cijeli boravak `,
+    ofTrips: (amount: string) => `od toga putovanja ${amount}`,
+    tripTitle: "Putovanje",
+    tripUndated: "datumi još nisu određeni · ne ulazi u zbroj",
     search: "Traži trošak",
     searchLabel: "Traži trošak po nazivu",
     allCategories: "Sve kategorije",
@@ -443,6 +468,7 @@ const hr = {
   trips: {
     title: "Putovanja",
     summary: (n: number) => `${n} ${plural("hr", n, ["putovanje", "putovanja", "putovanja"])} · ukupno `,
+    plusUndated: (amount: string) => ` · još ${amount} bez datuma, ne ulazi u zbroj`,
     none: "Još nema putovanja.",
     new: "+ Novo putovanje",
     countsIn: (month: string) => `ulazi u ${month}`,
@@ -478,6 +504,7 @@ const hr = {
     saving: "Spremam…",
     noDatesCosts: "Dok nema datume, troškovi putovanja ne ulaze ni u jedan mjesec ni u zbroj boravka.",
     tripTotal: "putovanje",
+    soloTotal: "za cijelo putovanje",
     wholeTripShort: "cijelo putovanje",
     outsideStay: "izvan boravka: promijeni datume ili ga obriši",
     going: "Idu: ",
@@ -504,6 +531,7 @@ const hr = {
     tagMine: "tvoj",
     tagPrivate: "privatni",
     shareSplit: (mine: number, others: string, rest: number) => `ti ${mine} % · ${others} ${rest} %`,
+    yourPartOf: (whole: string, share: number) => `tvoj dio (${share} %) · od ${whole}`,
     othersLabel: "ostali",
     nightsLine: (dates: string, nights: string, month: string) => `${dates} · ${nights} · ulazi u ${month}`,
     whoGoes: "Tko ide",
@@ -511,6 +539,11 @@ const hr = {
     remove: "Makni",
     leave: "Napusti putovanje",
     addPeople: "Dodaj na putovanje",
+    addPerson: "+ Dodaj osobu",
+    other: "Ostalo",
+    changeResplits: "Zajednički troškovi putovanja podijelit će se jednako na sve.",
+    changeResets: (names: string) => ` Posebna podjela vrijedi sada za: ${names}; nakon toga je jednaka.`,
+    changeBins: (n: number) => ` ${n} ${plural("hr", n, ["osobni trošak ide", "osobna troška idu", "osobnih troškova ide"])} u Koš.`,
     peopleHint:
       "Kad se sudionici promijene, zajednički troškovi dijele se jednako na sve, troškovi po osobi vrijede za svakoga, a osobni troškovi onoga tko ode idu u njegov Koš.",
     edit: "Uredi putovanje",
@@ -528,6 +561,8 @@ const hr = {
     countsInStart: "Svi troškovi putovanja ulaze u mjesec polaska.",
     errors: {
       podaci: "Upiši naziv i odaberi datume polaska i povratka.",
+      naziv: "Upiši naziv putovanja.",
+      datumi: "Odaberi datume polaska i povratka ili označi „Datume određujem kasnije”.",
       order: "Povratak ne može biti prije polaska.",
       "outside-stay": "Putovanje mora biti unutar Erasmus boravka.",
       potvrda: "Označi potvrdu da želiš obrisati putovanje.",
@@ -604,6 +639,8 @@ const hr = {
     deleteHint: (shared: boolean) =>
       `Kategorija i svi troškovi u njoj idu u Koš${shared ? ", i troškovi drugih sudionika" : ""}.`,
     delete: "Obriši kategoriju",
+    deleteWhat: (usage: string) => `Sada u njoj: ${usage}.`,
+    restored: "Kategorija i njezini troškovi su vraćeni.",
     groupMine: "Moje",
     usage: (n: number, amount: string) =>
       n === 0 ? "još prazna" : `${n} ${plural("hr", n, ["trošak", "troška", "troškova"])} · ${amount}`,
@@ -615,7 +652,8 @@ const hr = {
   bin: {
     title: "Koš",
     intro: "Obrisano čeka ovdje dok ga ne vratiš ili obrišeš zauvijek.",
-    introAdmin: " Kao administrator vidiš koš svih studenata.",
+    introAdmin: " Kao administrator vidiš i koš ostalih studenata iz svog boravka.",
+    restored: "Vraćeno: sada je opet u tvom planu.",
     empty: "Koš je prazan.",
     errors: {
       "putovanje-u-kosu": "Taj trošak je dio putovanja koje je u košu. Vrati cijelo putovanje.",
@@ -692,6 +730,10 @@ const hr = {
       "nije-pozvan": "Ova aplikacija je privatna, a tvoj e-mail nije na popisu pozvanih. Javi se administratoru.",
       prijava: "Prijava nije uspjela. Pokušaj ponovno.",
     } as Record<string, string>,
+    notInvitedAs: (email: string) =>
+      `${email} nije na popisu pozvanih. Prijavi se e-mailom na koji je stigla pozivnica ili zamoli osobu koja te pozvala da doda ovaj.`,
+    otherAccount: "Prijavi se drugim Google računom",
+    language: "Jezik",
   },
 
   admin: {
@@ -748,6 +790,9 @@ const hr = {
     takeOutWho: (email: string) => `Makni ${email}`,
     student: "Student",
     mustSignIn: "Pozvani student se mora jednom prijaviti prije nego ga možeš dodati.",
+    chooseStudent: "Odaberi studenta",
+    inOtherStay: "Već u drugom boravku (tada vidi onaj koji počinje kasnije)",
+    alreadyIn: (email: string, city: string) => `${email} · već u: ${city}`,
     city: "Grad",
     arrives: "Dolazak",
     departs: "Odlazak",
@@ -761,6 +806,8 @@ const hr = {
     stayCostHint: "najam, namirnice, izlasci…",
     newTrip: "Novo putovanje",
     newTripHint: "s datumima i ljudima",
+    tripCost: "Trošak putovanja",
+    tripCostHint: "odaberi putovanje",
   },
 };
 
@@ -774,6 +821,7 @@ const en: Dictionary = {
   otherStudent: "another student",
   you: "you",
   cancel: "Cancel",
+  confirmYes: (action: string) => `Yes, ${action.charAt(0).toLowerCase()}${action.slice(1)}`,
   save: "Save",
   saving: "Saving…",
   saveFailed: "Couldn't save. Please try again.",
@@ -866,6 +914,9 @@ const en: Dictionary = {
     sheetTick: "Tap once you have paid your part.",
     sheetUntick: "Tap again to undo.",
     sheetOthers: "Every other month has its own tick.",
+    everyMonth: "Paid by month",
+    tickSoFar: (n: number) => `Mark up to now (${n})`,
+    paidCount: (done: number, of: number) => `${done} of ${of} ${plural("en", of, ["month", "months"])}`,
     legendTotal: "total",
     legendPaid: "paid",
     legendNeeded: "needed",
@@ -880,6 +931,7 @@ const en: Dictionary = {
     undo: "Undo",
     restored: (name: string) => `${name} is back`,
     restoreFailed: "Couldn't bring it back; the cost is in the Bin.",
+    notSaved: (name: string) => `Not saved · ${name}`,
   },
   failed: {
     title: "Something went wrong",
@@ -887,6 +939,12 @@ const en: Dictionary = {
     retry: "Try again",
     signIn: "Sign in again",
     form: "Not saved: the connection or the sign-in failed. What you typed is still here, try again.",
+  },
+
+  notFound: {
+    title: "Nothing here",
+    text: "It may have been deleted or moved to the Bin, or you're no longer on that trip or cost.",
+    home: "To my plan",
   },
 
   theme: {
@@ -932,9 +990,12 @@ const en: Dictionary = {
       "percent-sum": "The percentages must add up to 100%.",
       "amount-sum": "The amounts must add up to the total.",
     },
+    splitLeft: (what: string) => `${what} still to share out.`,
+    splitOver: (what: string) => `That is ${what} too much.`,
     category: "Category",
     sharedCategory: " · shared",
     newCategory: "new",
+    linkOrNote: "+ Link or note",
     sharedNeedsCategory: "A shared cost can only be in a category that all participants can see.",
     link: "Link",
     linkPlaceholder: "e.g. the booking or the listing",
@@ -960,6 +1021,7 @@ const en: Dictionary = {
     deleteYes: "Yes, to the Bin",
     delete: "Delete cost",
     onlyCreatorDeletes: (name: string) => `Only ${name} can delete it, as they added it.`,
+    onlyCreatorRemoves: (name: string) => `Only ${name} changes who shares this cost, as they added it.`,
     errors: {
       "no-stay": "You're not in an Erasmus stay.",
       "not-editable": "You can't edit this cost.",
@@ -1000,6 +1062,7 @@ const en: Dictionary = {
 
   spot: {
     intoPlan: (name: string) => `${name} goes into this trip's plan.`,
+    place: "Place",
     suggestions: "Suggestions near the trip",
     searching: "Searching…",
     none: "Nothing found near the trip. The search doesn't translate, try the local name (e.g. “Catedral”).",
@@ -1110,6 +1173,7 @@ const en: Dictionary = {
     day: "Day",
     dayHintNew: "you can change it",
     dayHintEdit: "move it to another day",
+    deleteItem: "Delete item",
     movedTo: (name: string, day: string) => `${name} → ${day}`,
     addedTo: (day: string) => `Added to ${day}`,
     dayEmpty: "Nothing for this day yet.",
@@ -1138,6 +1202,11 @@ const en: Dictionary = {
     yourPart: (when: string) => `your part, ${when}`,
     forStayWord: "for the stay",
     everyMonth: "every month",
+    byMonth: "By month",
+    thisMonth: "this month",
+    monthPaid: "✓ paid",
+    monthDue: (amount: string) => `${amount} to pay`,
+    inCategory: (name: string, n: number) => `In ${name}: ${n} ${plural("en", n, ["cost", "costs"])}`,
     once: "once",
     notYours: "not your part",
     timesMonths: (n: number) => `× ${n} mo.`,
@@ -1173,6 +1242,9 @@ const en: Dictionary = {
   costs: {
     title: "My costs",
     summary: (n: number) => `${n} ${plural("en", n, ["cost", "costs"])} · for the whole stay `,
+    ofTrips: (amount: string) => `of which trips ${amount}`,
+    tripTitle: "Trip",
+    tripUndated: "dates not set yet · not counted",
     search: "Search costs",
     searchLabel: "Search costs by name",
     allCategories: "All categories",
@@ -1194,6 +1266,7 @@ const en: Dictionary = {
   trips: {
     title: "Trips",
     summary: (n: number) => `${n} ${plural("en", n, ["trip", "trips"])} · in total `,
+    plusUndated: (amount: string) => ` · ${amount} more without dates, not counted`,
     none: "No trips yet.",
     new: "+ New trip",
     countsIn: (month: string) => `counts in ${month}`,
@@ -1229,6 +1302,7 @@ const en: Dictionary = {
     saving: "Saving…",
     noDatesCosts: "Until it has dates, its costs count in no month and not in the stay's total.",
     tripTotal: "the trip",
+    soloTotal: "for the whole trip",
     wholeTripShort: "whole trip",
     outsideStay: "outside the stay: change the dates or delete it",
     going: "Going: ",
@@ -1255,6 +1329,7 @@ const en: Dictionary = {
     tagMine: "yours",
     tagPrivate: "private",
     shareSplit: (mine: number, others: string, rest: number) => `you ${mine}% · ${others} ${rest}%`,
+    yourPartOf: (whole: string, share: number) => `your part (${share}%) · of ${whole}`,
     othersLabel: "others",
     nightsLine: (dates: string, nights: string, month: string) => `${dates} · ${nights} · counts in ${month}`,
     whoGoes: "Who's going",
@@ -1262,6 +1337,11 @@ const en: Dictionary = {
     remove: "Remove",
     leave: "Leave the trip",
     addPeople: "Add to the trip",
+    addPerson: "+ Add someone",
+    other: "Other",
+    changeResplits: "The trip's shared costs will be split equally between everyone.",
+    changeResets: (names: string) => ` A custom split applies now to: ${names}; after this it is equal.`,
+    changeBins: (n: number) => ` ${n} personal ${plural("en", n, ["cost goes", "costs go"])} to the Bin.`,
     peopleHint:
       "When the participants change, shared costs are split equally between everyone, per-person costs apply to each, and the personal costs of whoever leaves go to their Bin.",
     edit: "Edit trip",
@@ -1279,6 +1359,8 @@ const en: Dictionary = {
     countsInStart: "All of a trip's costs count in the month it starts.",
     errors: {
       podaci: "Enter a name and choose the departure and return dates.",
+      naziv: "Enter the trip's name.",
+      datumi: "Choose the departure and return dates, or tick “I'll set the dates later”.",
       order: "The return can't be before the departure.",
       "outside-stay": "The trip must be within the Erasmus stay.",
       potvrda: "Tick the box to confirm you want to delete the trip.",
@@ -1352,6 +1434,8 @@ const en: Dictionary = {
     deleteHint: (shared: boolean) =>
       `The category and all its costs go to the Bin${shared ? ", including other participants' costs" : ""}.`,
     delete: "Delete category",
+    deleteWhat: (usage: string) => `In it now: ${usage}.`,
+    restored: "The category and its costs are back.",
     groupMine: "Mine",
     usage: (n: number, amount: string) => (n === 0 ? "empty so far" : `${n} ${plural("en", n, ["cost", "costs"])} · ${amount}`),
     sharedWith: (names: string) => `with ${names}`,
@@ -1362,7 +1446,8 @@ const en: Dictionary = {
   bin: {
     title: "Bin",
     intro: "Deleted things wait here until you restore them or delete them for good.",
-    introAdmin: " As the admin you see every student's Bin.",
+    introAdmin: " As the admin you also see the Bin of the other students in your stay.",
+    restored: "Restored: it's back in your plan.",
     empty: "The Bin is empty.",
     errors: {
       "putovanje-u-kosu": "That cost belongs to a trip that is in the Bin. Restore the whole trip.",
@@ -1439,6 +1524,10 @@ const en: Dictionary = {
       "nije-pozvan": "This app is private, and your email isn't on the invited list. Ask the admin.",
       prijava: "Signing in didn't work. Please try again.",
     } as Record<string, string>,
+    notInvitedAs: (email: string) =>
+      `${email} isn't on the invited list. Sign in with the email your invitation went to, or ask whoever invited you to add this one.`,
+    otherAccount: "Sign in with another Google account",
+    language: "Language",
   },
 
   admin: {
@@ -1495,6 +1584,9 @@ const en: Dictionary = {
     takeOutWho: (email: string) => `Remove ${email}`,
     student: "Student",
     mustSignIn: "An invited student has to sign in once before you can add them.",
+    chooseStudent: "Choose a student",
+    inOtherStay: "Already in another stay (they then see the one that starts later)",
+    alreadyIn: (email: string, city: string) => `${email} · already in: ${city}`,
     city: "City",
     arrives: "Arrival",
     departs: "Departure",
@@ -1508,6 +1600,8 @@ const en: Dictionary = {
     stayCostHint: "rent, groceries, going out…",
     newTrip: "New trip",
     newTripHint: "with dates and people",
+    tripCost: "Trip cost",
+    tripCostHint: "choose the trip",
   },
 };
 

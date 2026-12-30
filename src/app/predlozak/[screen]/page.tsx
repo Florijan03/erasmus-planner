@@ -13,7 +13,7 @@ import { ExportScreen } from "@/app/(more)/izvoz/screen";
 import { SettingsScreen } from "@/app/(more)/postavke/screen";
 import { Fresh } from "@/components/Fresh";
 import { TripMap } from "@/components/TripMap";
-import { otherTrips } from "@/components/tripColor";
+import { otherTrips, tripsToPick } from "@/components/tripColor";
 import { TripEditScreen } from "@/app/(trips)/putovanje/[id]/uredi/screen";
 import { CostScreen } from "@/app/(costs)/trosak/[id]/CostScreen";
 import { MoreScreen } from "@/app/(more)/vise/screen";
@@ -98,7 +98,7 @@ export default function PreviewPage({ params, searchParams }: PageProps<"/predlo
   return (
     <>
       <I18nProvider lang="hr">
-        <DeskBarView name="Ana" email="ana.horvat@gmail.com" isAdmin />
+        <DeskBarView name="Ana" email="ana.horvat@gmail.com" isAdmin trips={tripsToPick(fixturesIn("hr").myPlan.plan.trips ?? [])} />
       </I18nProvider>
       <Suspense fallback={null}>
         <Preview params={params} searchParams={searchParams} />
@@ -164,7 +164,7 @@ function render(
       const kora = [
         { id: "porto", name: "Porto", lat: 41.1579, lng: -8.6291, colour: "#a8860f" },
         { id: "madrid", name: "Madrid", lat: 40.4168, lng: -3.7038, colour: "#1f7a78" },
-        { id: "sevilla", name: "Sevilla", lat: 37.3891, lng: -5.9845, colour: "#c0452e" },
+        { id: "sevilla", name: "Sevilla", lat: 37.3891, lng: -5.9845, colour: "#b24e2a" },
       ];
       const size = { "mapa-kartica": [350, 250], "mapa-cijela": [390, 844], "mapa-mala": [350, 150] }[screen as "mapa-mala"];
       return (
@@ -222,7 +222,7 @@ function render(
             students={myPlan.stay.students}
             categories={[...stayCategories, ...tripCategories]}
             viewerId={me.id}
-            stayMonths={stayMonths(myPlan.stay.arrivesOn, myPlan.stay.departsOn)}
+            plan={myPlan.plan}
             back="/troskovi"
           />
         </>

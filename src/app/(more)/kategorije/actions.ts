@@ -86,9 +86,10 @@ export async function renameCategory(form: FormData) {
 export async function deleteCategory(form: FormData) {
   await getCurrentStudent();
   const supabase = await createClient();
-  const { error } = await supabase.rpc("bin_category", { category: text(form, "categoryId") });
+  const id = text(form, "categoryId");
+  const { error } = await supabase.rpc("bin_category", { category: id });
   if (error) fail("brisanje");
-  redirect("/kategorije?obavijest=u-kosu", RedirectType.replace);
+  redirect(`/kategorije?obavijest=u-kosu&id=${encodeURIComponent(id)}`, RedirectType.replace);
 }
 
 // Sets exactly which Students a Category is shared with. Shared with nobody,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPaid, monthView, overview, tripView, type Cost, type Payment, type StayPlan, type Trip } from "@/plan";
+import { isPaid, monthToTick, monthView, overview, tripView, type Cost, type Payment, type StayPlan, type Trip } from "@/plan";
 
 const ME = "me";
 const FRIEND = "friend";
@@ -83,5 +83,25 @@ describe("paying Costs", () => {
 
   it("counts nothing as paid until something is ticked", () => {
     expect(overview(plan([]), ME).paid).toBe(0);
+  });
+});
+
+describe("the month a Monthly Cost is ticked for, opened without one", () => {
+  const months = ["2026-09", "2026-10", "2026-11"];
+
+  it("is this month while the Cost counts in it", () => {
+    expect(monthToTick(months, "2026-10-14")).toBe("2026-10");
+  });
+
+  it("is the first month before the stay starts", () => {
+    expect(monthToTick(months, "2026-07-01")).toBe("2026-09");
+  });
+
+  it("is the last month after it ends", () => {
+    expect(monthToTick(months, "2027-02-01")).toBe("2026-11");
+  });
+
+  it("is nothing for a Cost that counts in no month", () => {
+    expect(monthToTick([], "2026-10-14")).toBeNull();
   });
 });

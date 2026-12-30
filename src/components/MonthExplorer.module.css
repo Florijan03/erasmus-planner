@@ -10,6 +10,18 @@
   scrollbar-width: none;
 }
 
+.grove[data-fade-end] {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+}
+
+.grove[data-fade-start] {
+  mask-image: linear-gradient(90deg, transparent, #000 24px);
+}
+
+.grove[data-fade-start][data-fade-end] {
+  mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 48px), transparent);
+}
+
 .month {
   flex: 1 0 56px;
   display: flex;
@@ -390,4 +402,23 @@
   height: 4px;
   rotate: 45deg;
   background: #fff;
+}
+
+/* This month's name, underlined in orange: the plan's "now". */
+.now {
+  text-decoration: underline;
+  text-decoration-color: var(--orange);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+/* With a month open on a phone, the months stay at the top as it scrolls. */
+@media (max-width: 1023px) {
+  :global(.overview[data-month-open]) .grove {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    padding-bottom: 6px;
+    background: var(--bg);
+  }
 }

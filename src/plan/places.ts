@@ -114,6 +114,19 @@ export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; ln
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
+// How far a Trip is likely to go from the stay: a weekend's or a holiday's
+// travel. A place of the same name farther away is seldom the one meant.
+const WITHIN_REACH_KM = 3000;
+
+// Places found by a Trip's name with those within reach of the stay first,
+// each group in the search's own order (Braga in Portugal before Braga in
+// Brazil, for a stay in Lisbon).
+export function nearFirst<T extends { lat: number; lng: number }>(places: T[], home: { lat: number; lng: number } | null): T[] {
+  if (!home) return places;
+  const near = places.filter((place) => distanceKm(place, home) <= WITHIN_REACH_KM);
+  return [...near, ...places.filter((place) => !near.includes(place))];
+}
+
 // The Trips whose place is within `maxKm` of a point, nearest first.
 export function tripsNear<T extends { lat: number; lng: number }>(trips: T[], point: { lat: number; lng: number }, maxKm = 40): T[] {
   return trips

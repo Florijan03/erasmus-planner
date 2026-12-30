@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { AddSheet } from "@/components/AddSheet";
+import { tripsToPick } from "@/components/tripColor";
 import { CostSheetProvider } from "@/components/CostSheet";
 import { Orange } from "@/components/Orange";
 import { Topbar } from "@/components/Topbar";
 import { MonthExplorer } from "@/components/MonthExplorer";
 import { PaymentsProvider } from "@/components/Payments";
-import { StayNeed, StayPaid } from "@/components/StayFigures";
+import { MonthsLegend, StayNeed, StayNeedLine, StayPaid } from "@/components/StayFigures";
 import type { Student } from "@/lib/auth";
 import type { MyPlan } from "@/lib/my-plan";
 import { I18nProvider } from "@/i18n/I18n";
@@ -42,6 +43,18 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
           {/* The stay, then what it comes to: the total in the big orange, the
               average and the Trips beside it. On a computer the months sit to
               the right of it. */}
+          {/* With a month open on a phone, the stay shrinks to this one line
+              (see MonthExplorer), so the month starts near the top. */}
+          <div className="stay-compact">
+            <Orange size={38} leaf />
+            <div>
+              <b>{stay.city}</b>
+              <StayNeedLine plan={mine.plan} viewerId={student.id} />
+            </div>
+            <Link href="/putovanja" className="stay-compact-link">
+              {t.overview.tripsLink(liveTrips(mine.plan).length)}{"\u00a0"}›
+            </Link>
+          </div>
           <h1 className="title city">{stay.city}</h1>
           <p className="sub">
             {formatDate(stay.arrivesOn, lang)} – {formatDate(stay.departsOn, lang)} · {t.overview.months(plan.months.length)}
@@ -60,7 +73,7 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
               </div>
               <StayPaid plan={mine.plan} viewerId={student.id} />
               <Link href="/putovanja" className="stay-link">
-                {t.overview.tripsLink(liveTrips(mine.plan).length)} ›
+                {t.overview.tripsLink(liveTrips(mine.plan).length)}{"\u00a0"}›
               </Link>
             </div>
           </div>
@@ -77,24 +90,9 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
         </section>
 
         <section className="overview-months">
-          {/* The months' legend: the grey figure is the month's whole, the ring what is
-              paid, the red figure what is still needed. */}
           <div className="months-head">
             <h2 className="section-title">{t.overview.monthsTitle}</h2>
-            <p className="months-legend">
-              <span>
-                <i className="legend-total" aria-hidden />
-                {t.paid.legendTotal}
-              </span>
-              <span>
-                <i className="legend-paid" aria-hidden />
-                {t.paid.legendPaid}
-              </span>
-              <span>
-                <i className="legend-needed" aria-hidden />
-                {t.paid.legendNeeded}
-              </span>
-            </p>
+            <MonthsLegend plan={mine.plan} viewerId={student.id} />
           </div>
 
           <CostSheetProvider plan={mine.plan} viewerId={student.id} students={mine.stay.students} query="?od=pregled">
@@ -108,7 +106,7 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
       </div>
       </PaymentsProvider>
 
-      <AddSheet />
+      <AddSheet trips={tripsToPick(mine.plan.trips ?? [])} />
     </I18nProvider>
   );
 }

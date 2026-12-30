@@ -28,15 +28,30 @@ export function Menu({ name, email, isAdmin }: { name: string; email: string; is
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const items: Item[] = [
-    { href: "/", label: t.menu.plan, icon: ICONS.plan },
-    { href: "/troskovi", label: t.menu.costs, icon: ICONS.costs },
-    { href: "/putovanja", label: t.menu.trips, icon: ICONS.trips },
-    { href: "/kategorije", label: t.menu.categories, icon: ICONS.categories },
-    { href: "/izvoz", label: t.menu.export, icon: ICONS.export },
-    { href: "/kos", label: t.menu.bin, icon: ICONS.bin },
-    { href: "/postavke", label: t.menu.settings, icon: ICONS.settings },
-    ...(isAdmin ? [{ href: "/admin", label: t.menu.admin, icon: ICONS.admin }] : []),
+  // The three main screens, then the same groups as Više: Plan, Aplikacija.
+  const groups: { label?: string; items: Item[] }[] = [
+    {
+      items: [
+        { href: "/", label: t.menu.plan, icon: ICONS.plan },
+        { href: "/troskovi", label: t.menu.costs, icon: ICONS.costs },
+        { href: "/putovanja", label: t.menu.trips, icon: ICONS.trips },
+      ],
+    },
+    {
+      label: t.more.plan,
+      items: [
+        { href: "/kategorije", label: t.menu.categories, icon: ICONS.categories },
+        { href: "/izvoz", label: t.menu.export, icon: ICONS.export },
+        { href: "/kos", label: t.menu.bin, icon: ICONS.bin },
+      ],
+    },
+    {
+      label: t.more.app,
+      items: [
+        { href: "/postavke", label: t.menu.settings, icon: ICONS.settings },
+        ...(isAdmin ? [{ href: "/admin", label: t.menu.admin, icon: ICONS.admin }] : []),
+      ],
+    },
   ];
 
   return (
@@ -68,18 +83,23 @@ export function Menu({ name, email, isAdmin }: { name: string; email: string; is
                 {email}
               </span>
             </div>
-            {items.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={styles.item}
-                aria-current={pathname === item.href ? "page" : undefined}
-                onNavigate={() => setOpen(false)}
-                onClick={() => setOpen(false)}
-              >
-                <Icon>{item.icon}</Icon>
-                {item.label}
-              </Link>
+            {groups.map((group) => (
+              <div key={group.label ?? "main"} className={group.label ? styles.group : undefined}>
+                {group.label && <p className={styles.groupLabel}>{group.label}</p>}
+                {group.items.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={styles.item}
+                    aria-current={pathname === item.href ? "page" : undefined}
+                    onNavigate={() => setOpen(false)}
+                    onClick={() => setOpen(false)}
+                  >
+                    <Icon>{item.icon}</Icon>
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
             ))}
             <form action={signOut} onSubmit={forgetOfflineCopies} className={styles.signOut}>
               <button type="submit" className={styles.item}>

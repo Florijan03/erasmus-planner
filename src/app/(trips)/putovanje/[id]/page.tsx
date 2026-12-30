@@ -5,7 +5,7 @@ import { listCategories } from "@/lib/categories";
 import { loadMyPlan } from "@/lib/my-plan";
 import { listPlanItems } from "@/lib/tripPlan";
 import { cityPlace, searchPlaces } from "@/lib/geocode";
-import { liveTrips, needsPlace } from "@/plan";
+import { liveTrips, nearFirst, needsPlace } from "@/plan";
 import { TripScreen } from "./screen";
 
 
@@ -20,7 +20,7 @@ export default function TripPage({ params, searchParams }: PageProps<"/putovanje
 }
 
 async function Trip({ params, searchParams }: PageProps<"/putovanje/[id]">) {
-  const [{ id }, { obavijest, prikaz, stavka, premjesteno }] = await Promise.all([params, searchParams]);
+  const [{ id }, { obavijest, prikaz, stavka, premjesteno, tiho }] = await Promise.all([params, searchParams]);
   const student = await getCurrentStudent();
   const [mine, tripCategories, planItems] = await Promise.all([
     loadMyPlan(student),
@@ -44,8 +44,9 @@ async function Trip({ params, searchParams }: PageProps<"/putovanje/[id]">) {
       tripId={id}
       planItems={planItems}
       home={home}
-      placeSuggestions={placeSuggestions}
+      placeSuggestions={nearFirst(placeSuggestions, home)}
       prikaz={typeof prikaz === "string" ? prikaz : undefined}
+      quiet={tiho !== undefined}
       stavka={typeof stavka === "string" ? stavka : undefined}
       premjesteno={typeof premjesteno === "string" ? premjesteno : undefined}
       obavijest={typeof obavijest === "string" ? obavijest : undefined}

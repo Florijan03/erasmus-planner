@@ -7,6 +7,23 @@
   color: var(--ink);
 }
 
+.ofTrips {
+  display: block;
+  font-size: 14px;
+}
+
+/* A Trip's name links to the Trip; its dates under it. */
+.tripHead a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tripDates {
+  margin: 6px 0 0;
+  color: var(--soft);
+  font-size: 14px;
+}
+
 .section {
   margin-top: 24px;
 }

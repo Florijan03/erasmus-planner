@@ -10,7 +10,6 @@ import type { MyPlan } from "@/lib/my-plan";
 import {
   formatMoney,
   formatTripDates,
-  monthName,
   stayMonths,
   tripDayCount,
   tripDays,
@@ -30,7 +29,7 @@ import { TripTabs } from "./TripTabs";
 import { AskForPlace } from "../PlaceQuestion";
 import { NoteIcon } from "@/components/Icons";
 import { SetDates } from "./SetDates";
-import { otherTrips, tripColour, tripColours } from "@/components/tripColor";
+import { otherTrips, tripColour } from "@/components/tripColor";
 
 // One Trip: who goes (top, by its name), my part and the whole Trip, its Costs. Editing it is
 // behind "Uredi" top right (see uredi/).
@@ -43,6 +42,7 @@ export function TripScreen({
   home,
   placeSuggestions,
   prikaz,
+  quiet,
   stavka,
   premjesteno,
   obavijest,
@@ -55,6 +55,7 @@ export function TripScreen({
   home: Place | null;
   placeSuggestions: Place[];
   prikaz?: string;
+  quiet?: boolean; // opened for the Student (?tiho): no place question popping up
   stavka?: string; // a plan item to open
   premjesteno?: string; // plan items new dates left without a day ("id:day,…")
   obavijest?: string;
@@ -74,8 +75,6 @@ export function TripScreen({
   const inStay = !!view.month && stayMonths(mine.stay.arrivesOn, mine.stay.departsOn).includes(view.month);
   const dates = formatTripDates(trip, lang);
   const myShare = view.total > 0 ? Math.round((view.myTotal / view.total) * 100) : 0;
-  const others = trip.participantIds.filter((id) => id !== student.id);
-  const othersName = others.length === 1 ? nameOf(others[0]) : t.trip.othersLabel;
 
   // My Costs get a circle to tick once the Trip is in the stay (see PaidItem).
   const tickable = (line: CostLine) => line.myAmount > 0 && inStay;
@@ -146,24 +145,18 @@ export function TripScreen({
           items={planItems}
         />
       ) : (
+        // When and where in one line.
         <p className={styles.when}>
-          {inStay
-            ? t.trip.nightsLine(dates, t.dates.nights(tripNights(trip)!), monthName(view.month!, lang))
-            : dates}
+          {[inStay ? `${dates} · ${t.dates.nights(tripNights(trip)!)}` : dates, trip.place && placeLabel(trip.place)]
+            .filter(Boolean)
+            .join(" · ")}
           {!inStay && <span className="outside-tag"> · {t.trip.outsideStay}</span>}
         </p>
       )}
-      {trip.place && (
-        <p className={styles.place}>
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-            <path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z" />
-            <circle cx="12" cy="10" r="2.2" />
-          </svg>
-          {placeLabel(trip.place)}
-        </p>
-      )}
+      {dates === null && trip.place && <p className={styles.when}>{placeLabel(trip.place)}</p>}
       {needsPlace(trip) && (
         <AskForPlace
+          quiet={quiet}
           tripId={trip.id}
           tripName={trip.name}
           suggestions={placeSuggestions}
@@ -172,28 +165,11 @@ export function TripScreen({
         />
       )}
 
-      <div className={styles.split} style={tripColours(liveTrips(mine.plan)).get(trip.id)}>
-        <div className={styles.two}>
-          <div>
-            <b className="num">{formatMoney(view.myTotal, lang)}</b>
-            <small>{shared ? t.trip.yourPart : t.trip.tripTotal}</small>
-          </div>
-          {shared && (
-            <div className={styles.right}>
-              <b className={`num ${styles.whole}`}>{formatMoney(view.total, lang)}</b>
-              <small>{t.trip.wholeTripShort}</small>
-            </div>
-          )}
-        </div>
-        {shared && view.total > 0 && (
-          <>
-            <span className={styles.share} aria-hidden>
-              <i style={{ width: `${myShare}%` }} />
-            </span>
-            <small>{t.trip.shareSplit(myShare, othersName, 100 - myShare)}</small>
-          </>
-        )}
-      </div>
+      {/* My part, and of how much, in one line. */}
+      <p className={styles.money}>
+        <b className="num">{formatMoney(view.myTotal, lang)}</b>{" "}
+        {shared ? t.trip.yourPartOf(formatMoney(view.total, lang), myShare) : t.trip.soloTotal}
+      </p>
 
       {justCopied && (
         <p className={styles.notice} role="status">
@@ -211,6 +187,7 @@ export function TripScreen({
         items={planItems}
         costIds={view.categories.flatMap((c) => c.costs.map((line) => line.cost.id))}
         tripId={trip.id}
+        costsTotal={formatMoney(view.myTotal, lang)}
         students={mine.stay.students}
         costs={
           <>
@@ -249,8 +226,10 @@ export function TripScreen({
                             {whoPays(line)} · {names.get(category.categoryId) ?? t.other}
                           </small>
                         </span>
+                        {/* My part; someone else's own Cost in grey at its full amount
+                            (it counts nothing towards mine). */}
                         <span className={line.myAmount ? "num" : `num ${styles.notMine}`}>
-                          {formatMoney(line.myAmount, lang)}
+                          {formatMoney(line.myAmount || line.cost.amount, lang)}
                         </span>
                       </>
                     );

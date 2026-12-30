@@ -109,7 +109,7 @@ async function Admin({ searchParams }: Pick<PageProps<"/admin">, "searchParams">
       {section === "boravak" && (
         <section className={styles.section}>
           {stays.map((stay) => (
-            <StayCard key={stay.id} stay={stay} students={students} lang={admin.language} />
+            <StayCard key={stay.id} stay={stay} stays={stays} students={students} lang={admin.language} />
           ))}
           <details className={styles.card}>
             <summary className={styles.newStay}>{a.newStay}</summary>
@@ -175,10 +175,12 @@ function BuiltInList({ title, categories, t }: { title: string; categories: Buil
 
 function StayCard({
   stay,
+  stays,
   students,
   lang,
 }: {
   stay: ErasmusStay;
+  stays: ErasmusStay[];
   students: { id: string; email: string }[];
   lang: Language;
 }) {
@@ -186,6 +188,11 @@ function StayCard({
   const a = t.admin;
   const months = stayMonths(stay.arrivesOn, stay.departsOn);
   const notInStay = students.filter((s) => !stay.students.some((m) => m.id === s.id));
+  // A Student already in another stay is listed apart, with its city: added
+  // here too, they would see whichever stay starts later (see getMyStay).
+  const elsewhere = (id: string) => stays.find((other) => other.id !== stay.id && other.students.some((m) => m.id === id));
+  const free = notInStay.filter((s) => !elsewhere(s.id));
+  const taken = notInStay.filter((s) => elsewhere(s.id));
 
   return (
     <article className={styles.card}>
@@ -229,10 +236,23 @@ function StayCard({
       {notInStay.length > 0 ? (
         <form action={addStudentToStay} className={styles.inline}>
           <input type="hidden" name="stayId" value={stay.id} />
-          <select name="studentId" aria-label={a.student} required>
-            {notInStay.map((s) => (
+          {/* Nothing chosen to begin with, so a stray tap on Dodaj adds nobody. */}
+          <select name="studentId" aria-label={a.student} required defaultValue="">
+            <option value="" disabled>
+              {a.chooseStudent}
+            </option>
+            {free.map((s) => (
               <option key={s.id} value={s.id}>{s.email}</option>
             ))}
+            {taken.length > 0 && (
+              <optgroup label={a.inOtherStay}>
+                {taken.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {a.alreadyIn(s.email, elsewhere(s.id)!.city)}
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </select>
           <button type="submit" className="btn">{a.add}</button>
         </form>

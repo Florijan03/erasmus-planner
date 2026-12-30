@@ -8,13 +8,24 @@ import { useI18n } from "@/i18n/I18n";
 import { MORE_ICON, NAV_ICONS, NavIcon } from "./NavIcon";
 import { forgetOfflineCopies } from "./OfflineSupport";
 import { Orange } from "./Orange";
+import { TripCostPicker, type PickTrip } from "./TripCostPicker";
 import { TABS, tabOf } from "./TabBar";
 import styles from "./DeskBar.module.css";
 
 // On a computer the tab bar, the + and the ≡ menu become one bar across the
 // top: the four parts of the app as tabs, "+ Dodaj" with the same two
 // choices as the + sheet, and the Student's own menu under their initial.
-export function DeskBarView({ name, email, isAdmin }: { name: string; email: string; isAdmin: boolean }) {
+export function DeskBarView({
+  name,
+  email,
+  isAdmin,
+  trips,
+}: {
+  name: string;
+  email: string;
+  isAdmin: boolean;
+  trips: PickTrip[];
+}) {
   const { t } = useI18n();
   const pathname = usePathname();
   const current = tabOf(pathname);
@@ -93,6 +104,7 @@ export function DeskBarView({ name, email, isAdmin }: { name: string; email: str
                     <small>{t.add.newTripHint}</small>
                   </span>
                 </Link>
+                <TripCostPicker trips={trips} onPick={close} />
               </div>
             )}
           </div>

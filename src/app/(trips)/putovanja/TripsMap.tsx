@@ -23,7 +23,11 @@ export function TripsMap({
   list,
   home,
   items = [],
+  part = "all",
+  fill = false,
 }: {
+  part?: "all" | "map" | "list"; // on a computer the map beside, the Trips on the left
+  fill?: boolean; // the map as tall as its side
   trips: MapTrip[];
   list: { id: string; name: string; colour: string; dates: string; total: string; placed: boolean }[]; // every Trip
   home: MapPlace | null;
@@ -33,6 +37,15 @@ export function TripsMap({
   const m = t.map;
   const router = useRouter();
   const [place, setPlace] = useState<MapPlace | null>(null);
+  // Beside the list on a computer: the height of the side under the top bar.
+  const [fillHeight, setFillHeight] = useState(() => (typeof window === "undefined" ? 600 : Math.max(360, window.innerHeight - 82)));
+  useEffect(() => {
+    if (!fill) return;
+    const measure = () => setFillHeight(Math.max(360, window.innerHeight - 82));
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [fill]);
   const [here, setHere] = useState<Here | null>(null);
   const [added, setAdded] = useState<Added | null>(null);
   // Something opened from the map: its full screen goes, even when what
@@ -65,7 +78,8 @@ export function TripsMap({
 
   return (
     <>
-      <div className={styles.map}>
+      {part !== "list" && (
+      <div className={fill ? `${styles.map} ${styles.fill}` : styles.map}>
         {/* Built again when a Trip or its place changes, so a new one shows at
             once; the plans' places follow without that. */}
         <TripMap
@@ -81,13 +95,15 @@ export function TripsMap({
           onSpot={look}
           spot={here?.at ?? null}
           closeSignal={closeSignal}
+          height={fill ? fillHeight : undefined}
         />
       </div>
-      <p className={styles.note}>{trips.length === 0 ? m.empty : m.placeHint}</p>
+      )}
+      {part !== "map" && <p className={styles.note}>{trips.length === 0 ? m.empty : m.placeHint}</p>}
 
       {/* Every Trip under the map, in its colour; a Trip not on the map yet
           offers adding its place (its screen asks). */}
-      {list.length > 0 && (
+      {part !== "map" && list.length > 0 && (
         <ul className={styles.list}>
           {list.map((trip) => (
             <li key={trip.id}>

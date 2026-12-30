@@ -8,6 +8,7 @@ import { type CSSProperties, useActionState, useEffect, useLayoutEffect, useOpti
 import { Sheet } from "@/components/CostSheet";
 import { menuTop } from "@/components/menuPlace";
 import { useRoomy } from "@/components/Panes";
+import { showToast } from "@/components/Toast";
 import { PlanMap, type MapItem } from "@/components/PlaceMaps";
 import { useI18n } from "@/i18n/I18n";
 import {
@@ -168,19 +169,35 @@ export function TripPlan({
     const item = shown.find((i) => i.id === id);
     return item ? [{ item, from: Number(day) }] : [];
   });
-  const [toast, setToast] = useState<string | null>(null);
   const [pulse, setPulse] = useState<DayPick | null>(null);
-  useEffect(() => {
-    if (!toast) return;
-    const id = setTimeout(() => setToast(null), 2600);
-    return () => clearTimeout(id);
-  }, [toast]);
+  // With a mouse an item is dragged onto another day (its part of the plan,
+  // or its chip in the bar of days); ⋯ → Premjesti does the same anywhere.
+  const canDrag = useCanDrag();
+  const [dragged, setDragged] = useState<string | null>(null);
+  const [dropOn, setDropOn] = useState<DayPick | null>(null);
+  const dropTarget = (day: number | null) =>
+    !dragged
+      ? {}
+      : {
+          onDragOver: (e: React.DragEvent) => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+            setDropOn(day ?? "none");
+          },
+          onDragLeave: () => setDropOn(null),
+          onDrop: (e: React.DragEvent) => {
+            e.preventDefault();
+            const item = shown.find((i) => i.id === dragged);
+            setDragged(null);
+            setDropOn(null);
+            if (item) moveTo(item, day);
+          },
+        };
   const wide = useWide();
   // Closed when the Student leaves the Trip (e.g. turning an item into a
   // Cost), so it isn't found open on coming back.
   useLayoutEffect(() => () => setOpenId(null), []);
   const opened = shown.find((item) => item.id === openId);
-  const done = shown.filter((item) => item.status === "done").length;
   const label = (day: number | null) => (day ? dayLabel(days[day - 1] ?? { day, date: null }, lang) : p.noDay);
   const inPick = (item: PlanItem) =>
     pick === "all" || (pick === "none" ? !item.day : item.day === pick);
@@ -218,22 +235,35 @@ export function TripPlan({
     if (stuck) top.current?.scrollIntoView({ block: "start" });
   }
 
-  function moveTo(item: PlanItem, day: number | null) {
-    if ((item.day ?? null) === day) return;
+  // Moved at once and saved behind. The note comes once it is saved, with
+  // the way back to the day it was on; if it isn't saved, the item goes back
+  // and the note says so, with a way to try again.
+  function moveTo(item: PlanItem, day: number | null, undo = true) {
+    const from = item.day ?? null;
+    if (from === day) return;
+    setPulse(day ?? "none");
     startTransition(async () => {
       change({ id: item.id, patch: { day } });
-      await setPlanDay(item.id, tripId, day);
+      const saved = await setPlanDay(item.id, tripId, day).catch(() => false);
+      if (!saved) notSaved(item.name, () => moveTo(item, day, undo));
+      else if (undo)
+        showToast({
+          text: p.movedTo(item.name, label(day)),
+          action: { label: t.toast.undo, run: () => moveTo({ ...item, day }, from, false) },
+        });
     });
-    setToast(p.movedTo(item.name, label(day)));
-    setPulse(day ?? "none");
   }
 
   function changeStatus(item: PlanItem, status: PlanStatus) {
     startTransition(async () => {
       change({ id: item.id, patch: { status } });
-      await setPlanStatus(item.id, tripId, status);
+      const saved = await setPlanStatus(item.id, tripId, status).catch(() => false);
+      if (!saved) notSaved(item.name, () => changeStatus(item, status));
     });
   }
+
+  const notSaved = (name: string, retry: () => void) =>
+    showToast({ text: t.toast.notSaved(name), action: { label: t.failed.retry, run: retry } });
 
   function closeNotice() {
     setNotice(undefined);
@@ -260,7 +290,20 @@ export function TripPlan({
           {group.items.map((item) => {
             const isDone = item.status === "done";
             return (
-              <li key={item.id} className={isDone ? styles.done : undefined}>
+              <li
+                key={item.id}
+                className={[isDone ? styles.done : "", dragged === item.id ? styles.dragged : ""].join(" ")}
+                draggable={canDrag}
+                onDragStart={(e) => {
+                  e.dataTransfer.setData("text/plain", item.name);
+                  e.dataTransfer.effectAllowed = "move";
+                  setDragged(item.id);
+                }}
+                onDragEnd={() => {
+                  setDragged(null);
+                  setDropOn(null);
+                }}
+              >
                 <button
                   type="button"
                   className={styles.tick}
@@ -282,9 +325,10 @@ export function TripPlan({
                       {linkHost(item.url)}
                     </span>
                   )}
+                  {/* Under the name, so a long name and the status never meet. */}
+                  {item.status === "booked" && <span className={styles.booked}>{p.booked}</span>}
+                  {item.status === "to_book" && <span className={styles.toBook}>{p.toBook}</span>}
                 </button>
-                {item.status === "booked" && <span className={styles.booked}>{p.booked}</span>}
-                {item.status === "to_book" && <span className={styles.toBook}>{p.toBook}</span>}
                 <ItemMenu
                   item={item}
                   tripId={tripId}
@@ -308,7 +352,11 @@ export function TripPlan({
       [...days.map((d) => d.day), null].map((day) => {
         const list = ofDay(day);
         return (
-          <section key={day ?? "none"} className={styles.dayPart}>
+          <section
+            key={day ?? "none"}
+            className={dropOn === (day ?? "none") ? `${styles.dayPart} ${styles.dropOn}` : styles.dayPart}
+            {...dropTarget(day)}
+          >
             <h2 className={day ? styles.dayHead : `${styles.dayHead} ${styles.dayHeadNone}`}>
               <span>{label(day)}</span>
               {list.length > 0 && (
@@ -349,9 +397,11 @@ export function TripPlan({
             d === "none" ? styles.chipNone : "",
             d === "none" && alert ? styles.chipAlert : "",
             pulse === d ? styles.chipPulse : "",
+            d !== "all" && dropOn === d ? styles.dropOn : "",
           ].join(" ")}
           onAnimationEnd={() => setPulse(null)}
           onClick={() => choose(d)}
+          {...(d !== "all" && dropTarget(d === "none" ? null : d))}
         >
           {d === "all" ? p.allDays : label(d === "none" ? null : d)}
         </button>
@@ -375,24 +425,16 @@ export function TripPlan({
       where={where}
       beside={roomy}
       onOpen={(id) => open(id)}
-      onAdded={(day) => setToast(p.addedTo(label(day)))}
+      onAdded={(day) => showToast({ text: p.addedTo(label(day)) })}
     />
   );
-  const progress = shown.length > 0 && (
-    <div className={styles.progress}>
-      <span aria-hidden>
-        <i style={{ width: `${(done / shown.length) * 100}%` }} />
-      </span>
-      <small>{p.progress(done, shown.length)}</small>
-    </div>
-  );
-
+  // How much is done is on the Plan tab itself (see TripTabs).
   return (
     <>
-      {/* On a computer "Dodaj u plan" is on the line of what is done. */}
-      {wide ? (
+      {/* On a computer "Dodaj u plan" above the plan, on the right. */}
+      {wide && (
         <div className={styles.progressAdd}>
-          {progress || <span />}
+          <span />
           <button type="button" className={`btn ${styles.deskAddButton}`} onClick={() => onAddingChange(true)}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
               <path d="M12 5v14M5 12h14" />
@@ -400,8 +442,6 @@ export function TripPlan({
             {p.add}
           </button>
         </div>
-      ) : (
-        progress
       )}
       {/* With the whole width (a computer, the list of Trips put away) the
           plan is on the left and its map down the right; else the list or
@@ -411,15 +451,22 @@ export function TripPlan({
         {roomy ? (
           bar
         ) : (
+          // The days, and the map as one button at the end of their row.
           <div className={styles.stripRow}>
-            <div className={styles.views} role="group" aria-label={`${t.spot.list} · ${t.spot.map}`}>
-              {(["list", "map"] as const).map((v) => (
-                <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
-                  {v === "list" ? t.spot.list : t.spot.map}
-                </button>
-              ))}
-            </div>
             {bar}
+            <button
+              type="button"
+              className={styles.mapToggle}
+              aria-pressed={view === "map"}
+              aria-label={t.spot.map}
+              title={t.spot.map}
+              onClick={() => setView(view === "map" ? "list" : "map")}
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
+                <path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" />
+                <path d="M9 4v13.5M15 6.5V20" />
+              </svg>
+            </button>
           </div>
         )}
       </div>
@@ -467,7 +514,7 @@ export function TripPlan({
             faint={mapItems(shown, where.colour)}
             onDone={(day) => {
               onAddingChange(false);
-              setToast(p.addedTo(label(day)));
+              showToast({ text: p.addedTo(label(day)) });
               setPulse(day ?? "none");
             }}
           />
@@ -489,20 +536,12 @@ export function TripPlan({
           onDay={(day) => moveTo(opened, day)}
           onSaved={(day) => {
             if ((opened.day ?? null) !== day) {
-              setToast(p.movedTo(opened.name, label(day)));
+              showToast({ text: p.movedTo(opened.name, label(day)) });
               setPulse(day ?? "none");
             }
           }}
           onClose={() => setOpenId(null)}
         />
-      )}
-      {toast && (
-        <div className={styles.toast} role="status">
-          <Icon size={16}>
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
-          </Icon>
-          <span>{toast}</span>
-        </div>
       )}
     </>
   );
@@ -717,35 +756,17 @@ function ItemSheet({
             {p.kinds[item.kind]}
             {author && ` · ${author}`}
           </span>
-          <h2 className={styles.sheetTitle}>{item.name}</h2>
-          {item.note && (
-            <p className={styles.note}>
-              <small>{p.note}</small>
-              {item.note}
-            </p>
-          )}
-          <ItemPlace
-            item={item}
-            tripId={tripId}
-            where={where}
-            faint={faint}
-            start={start === "place"}
-            onLeave={onClose}
-          />
-          {item.url && (
-            <a href={item.url} target="_blank" rel="noopener noreferrer" className={styles.openLink}>
-              <Icon size={15}>{LINK_ICON}</Icon>
-              {linkHost(item.url)}
-              <span>{p.open} ›</span>
-            </a>
-          )}
-          <DayPicker
-            days={days}
-            value={item.day ?? null}
-            onChange={onDay}
-            hint={p.dayHintEdit}
-            label={(d) => (d ? dayLabel(days[d - 1], lang) : p.noDay)}
-          />
+          {/* What changes on the go first (status, day), then what it is
+              (note, link, place), then the one thing to do with it. */}
+          <div className={styles.itemHead}>
+            <h2 className={styles.sheetTitle}>{item.name}</h2>
+            {!confirming && (
+              <button type="button" className={styles.editButton} onClick={() => setEditing(true)}>
+                <PencilIcon />
+                {p.edit}
+              </button>
+            )}
+          </div>
           <div className={styles.statuses} role="radiogroup" aria-label={p.status}>
             {([...BOOKING, "done"] as const).map((status) => (
               <button
@@ -759,13 +780,43 @@ function ItemSheet({
               </button>
             ))}
           </div>
+          <DayPicker
+            days={days}
+            value={item.day ?? null}
+            onChange={onDay}
+            label={(d) => (d ? dayLabel(days[d - 1], lang) : p.noDay)}
+          />
+          {item.note && (
+            <p className={styles.note}>
+              <small>{p.note}</small>
+              {item.note}
+            </p>
+          )}
+          {item.url && (
+            <a href={item.url} target="_blank" rel="noopener noreferrer" className={styles.openLink}>
+              <Icon size={15}>{LINK_ICON}</Icon>
+              {linkHost(item.url)}
+              <span>{p.open} ›</span>
+            </a>
+          )}
+          <ItemPlace
+            item={item}
+            tripId={tripId}
+            where={where}
+            faint={faint}
+            start={start === "place"}
+            compact
+            onLeave={onClose}
+          />
           <div className={styles.actions}>
             {costId ? (
               <Link href={`/trosak/${costId}/uredi`} className={styles.primary} onClick={onClose}>
+                <span className={styles.euro} aria-hidden>€</span>
                 {p.editCost}
               </Link>
             ) : (
               <Link href={`/trosak/novi?putovanje=${tripId}&stavka=${item.id}`} className={styles.primary} onClick={onClose}>
+                <span className={styles.euro} aria-hidden>€</span>
                 {p.toCost}
               </Link>
             )}
@@ -777,7 +828,8 @@ function ItemSheet({
                   disabled={deleting}
                   onClick={() =>
                     startDeleting(async () => {
-                      if (await deletePlanItem(item.id, tripId)) onClose();
+                      if (await deletePlanItem(item.id, tripId).catch(() => false)) onClose();
+                      else showToast({ text: t.toast.notSaved(item.name) });
                     })
                   }
                 >
@@ -788,16 +840,9 @@ function ItemSheet({
                 </button>
               </>
             ) : (
-              <>
-                <button type="button" onClick={() => setEditing(true)}>
-                  <PencilIcon />
-                  {p.edit}
-                </button>
-                <button type="button" className={styles.danger} onClick={() => setConfirming(true)}>
-                  <BinIcon />
-                  {p.delete}
-                </button>
-              </>
+              <button type="button" className={styles.deleteQuiet} onClick={() => setConfirming(true)}>
+                {p.deleteItem}
+              </button>
             )}
           </div>
         </>
@@ -814,6 +859,7 @@ function ItemPlace({
   where,
   faint,
   start = false,
+  compact = false,
   onLeave,
 }: {
   item: PlanItem;
@@ -821,11 +867,13 @@ function ItemPlace({
   where: Where;
   faint: MapItem[];
   start?: boolean; // straight into finding its place
+  compact?: boolean; // a small map, its actions behind "Mjesto ›" (the item's sheet)
   onLeave?: () => void; // a place saved, or finding one cancelled: the sheet goes
 }) {
   const { t } = useI18n();
   const s = t.spot;
   const [mode, setMode] = useState<"idle" | "pin" | "search">(start ? (where.near ? "search" : "pin") : "idle");
+  const [showActions, setShowActions] = useState(!compact);
   const [query, setQuery] = useState(item.name);
   const [looking, setLooking] = useState<Spot | null>(null);
   const [busy, startBusy] = useTransition();
@@ -856,12 +904,21 @@ function ItemPlace({
     <div className={styles.itemPlace}>
       {item.place && mode === "idle" && (
         <>
-          <PlanMap key={`${item.place.lat},${item.place.lng}`} items={mapItems([item], where.colour)} centre={item.place} height={140} />
-          <div className={styles.placeActions}>
-            <button type="button" onClick={() => setMode("pin")}>{s.move}</button>
-            {where.near && <button type="button" onClick={() => setMode("search")}>{s.searchAgain}</button>}
-            <button type="button" disabled={busy} onClick={() => put(null)}>{s.remove}</button>
+          <div className={compact ? styles.mapCompact : undefined}>
+            <PlanMap key={`${item.place.lat},${item.place.lng}`} items={mapItems([item], where.colour)} centre={item.place} height={compact ? 110 : 140} />
+            {compact && (
+              <button type="button" className={styles.placeToggle} aria-expanded={showActions} onClick={() => setShowActions(!showActions)}>
+                {s.place} {showActions ? "‹" : "›"}
+              </button>
+            )}
           </div>
+          {showActions && (
+            <div className={styles.placeActions}>
+              <button type="button" onClick={() => setMode("pin")}>{s.move}</button>
+              {where.near && <button type="button" onClick={() => setMode("search")}>{s.searchAgain}</button>}
+              <button type="button" disabled={busy} onClick={() => put(null)}>{s.remove}</button>
+            </div>
+          )}
         </>
       )}
       {!item.place && mode === "idle" && (
@@ -1139,6 +1196,44 @@ function ItemMenu({
       </Icon>
     </span>
   );
+  const dayChoices = (
+    <>
+      {days.map((d) => (
+        <button
+          key={d.day}
+          type="button"
+          role="menuitemradio"
+          aria-checked={item.day === d.day}
+          className={item.day === d.day ? styles.menuCurrent : undefined}
+          onClick={() => {
+            setOpen(false);
+            onMove(d.day);
+          }}
+        >
+          <span className={styles.menuDot} aria-hidden />
+          {d.label}
+          {item.day === d.day && tick}
+        </button>
+      ))}
+      <span className={styles.menuRule} aria-hidden />
+      <button
+        type="button"
+        role="menuitemradio"
+        aria-checked={!item.day}
+        className={!item.day ? styles.menuCurrent : undefined}
+        onClick={() => {
+          setOpen(false);
+          onMove(null);
+        }}
+      >
+        <span className={`${styles.menuDot} ${styles.menuDotNone}`} aria-hidden />
+        {p.noDay}
+        {!item.day && tick}
+      </button>
+    </>
+  );
+  // A short Trip's days are right in the menu: one tap to move.
+  const daysInMenu = days.length <= SHORT_TRIP_DAYS;
   return (
     <div ref={box} className={styles.menuBox}>
       <button
@@ -1167,38 +1262,7 @@ function ItemMenu({
                   </Icon>
                   {p.moveTitle}
                 </button>
-                {days.map((d) => (
-                  <button
-                    key={d.day}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={item.day === d.day}
-                    className={item.day === d.day ? styles.menuCurrent : undefined}
-                    onClick={() => {
-                      setOpen(false);
-                      onMove(d.day);
-                    }}
-                  >
-                    <span className={styles.menuDot} aria-hidden />
-                    {d.label}
-                    {item.day === d.day && tick}
-                  </button>
-                ))}
-                <span className={styles.menuRule} aria-hidden />
-                <button
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={!item.day}
-                  className={!item.day ? styles.menuCurrent : undefined}
-                  onClick={() => {
-                    setOpen(false);
-                    onMove(null);
-                  }}
-                >
-                  <span className={`${styles.menuDot} ${styles.menuDotNone}`} aria-hidden />
-                  {p.noDay}
-                  {!item.day && tick}
-                </button>
+                {dayChoices}
               </>
             ) : (
               <>
@@ -1212,25 +1276,34 @@ function ItemMenu({
                   <PencilIcon />
                   {p.edit}
                 </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMoving(true);
-                    setConfirming(false);
-                  }}
-                >
-                  <Icon size={18}>
-                    <rect x="3" y="5" width="18" height="15" rx="2" />
-                    <path d="M3 10h18M8 3v4M16 3v4M10 15h5M13 13l2 2-2 2" />
-                  </Icon>
-                  {p.move}
-                  <span className={styles.menuChevron} aria-hidden>
-                    <Icon size={16}>
-                      <path d="M9 5l7 7-7 7" />
+                {daysInMenu ? (
+                  <>
+                    <span className={styles.menuRule} aria-hidden />
+                    <span className={styles.menuLabel}>{p.moveTitle}</span>
+                    {dayChoices}
+                    <span className={styles.menuRule} aria-hidden />
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMoving(true);
+                      setConfirming(false);
+                    }}
+                  >
+                    <Icon size={18}>
+                      <rect x="3" y="5" width="18" height="15" rx="2" />
+                      <path d="M3 10h18M8 3v4M16 3v4M10 15h5M13 13l2 2-2 2" />
                     </Icon>
-                  </span>
-                </button>
+                    {p.move}
+                    <span className={styles.menuChevron} aria-hidden>
+                      <Icon size={16}>
+                        <path d="M9 5l7 7-7 7" />
+                      </Icon>
+                    </span>
+                  </button>
+                )}
                 {confirming ? (
                   <button
                     type="button"
@@ -1239,7 +1312,8 @@ function ItemMenu({
                     disabled={deleting}
                     onClick={() =>
                       startDeleting(async () => {
-                        await deletePlanItem(item.id, tripId);
+                        if (!(await deletePlanItem(item.id, tripId).catch(() => false)))
+                          showToast({ text: t.toast.notSaved(item.name) });
                         setOpen(false);
                       })
                     }
@@ -1294,7 +1368,7 @@ function DayPicker({
   days: PlanDay[];
   value: number | null;
   onChange: (day: number | null) => void;
-  hint: string;
+  hint?: string;
   label: (day: number | null) => string;
 }) {
   const { t } = useI18n();
@@ -1302,7 +1376,7 @@ function DayPicker({
     <div className={styles.dayField}>
       <p className={styles.dayFieldLabel}>
         {t.plan.day}
-        <small>{hint}</small>
+        {hint && <small>{hint}</small>}
       </p>
       <div className={styles.dayRow} role="radiogroup" aria-label={t.plan.day}>
         {[null, ...days.map((d) => d.day)].map((d) => (
@@ -1322,15 +1396,27 @@ function DayPicker({
   );
 }
 
-// Whether the screen is a computer's.
-function useWide() {
+// Up to this many days, a plan item's ⋯ lists them itself.
+const SHORT_TRIP_DAYS = 4;
+
+function useMedia(media: string) {
   return useSyncExternalStore(
     (change) => {
-      const query = window.matchMedia("(min-width: 1024px)");
+      const query = window.matchMedia(media);
       query.addEventListener("change", change);
       return () => query.removeEventListener("change", change);
     },
-    () => window.matchMedia("(min-width: 1024px)").matches,
+    () => window.matchMedia(media).matches,
     () => false,
   );
+}
+
+// Whether the screen is a computer's.
+function useWide() {
+  return useMedia("(min-width: 1024px)");
+}
+
+// Whether items can be dragged to another day: with a mouse or trackpad.
+function useCanDrag() {
+  return useMedia("(pointer: fine)");
 }

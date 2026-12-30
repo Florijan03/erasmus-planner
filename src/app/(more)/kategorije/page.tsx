@@ -19,7 +19,7 @@ export default function CategoriesPage({ searchParams }: PageProps<"/kategorije"
 
 async function Categories({ searchParams }: Pick<PageProps<"/kategorije">, "searchParams">) {
   const student = await getCurrentStudent();
-  const [{ greska, obavijest }, categories, stay, mine] = await Promise.all([
+  const [{ greska, obavijest, id }, categories, stay, mine] = await Promise.all([
     searchParams,
     listCategories(student),
     getMyStay(student.id),
@@ -34,6 +34,7 @@ async function Categories({ searchParams }: Pick<PageProps<"/kategorije">, "sear
       usage={usage}
       greska={typeof greska === "string" ? greska : undefined}
       obavijest={typeof obavijest === "string" ? obavijest : undefined}
+      binnedId={typeof id === "string" ? id : undefined}
     />
   );
 }

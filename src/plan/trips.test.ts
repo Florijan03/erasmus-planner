@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkTripDates, monthView, overview, tripView, type Cost, type Trip } from "@/plan";
+import { checkTripDates, monthView, overview, tripsForNewCost, tripView, type Cost, type Trip } from "@/plan";
 
 const ME = "me";
 const FRIEND = "friend";
@@ -124,5 +124,25 @@ describe("a Trip without dates", () => {
     const view = tripView(undatedPlan, ME, "lisbon");
     expect(view.month).toBeNull();
     expect(view.myTotal).toBe(8000);
+  });
+});
+
+describe("the Trips offered for a new Cost under +", () => {
+  const trip = (id: string, startsOn: string | null, endsOn: string | null) => ({ id, startsOn, endsOn });
+  const past = trip("past", "2026-10-09", "2026-10-11");
+  const recent = trip("recent", "2026-12-04", "2026-12-07");
+  const now = trip("now", "2026-12-28", "2027-01-02");
+  const soon = trip("soon", "2027-01-10", "2027-01-12");
+  const later = trip("later", "2027-01-15", "2027-01-17");
+  const undated = trip("undated", null, null);
+
+  it("puts the Trip under way first, then the coming ones, then the latest past ones, then those without dates", () => {
+    const order = tripsForNewCost([undated, past, later, recent, soon, now], "2026-12-30").map((t) => t.id);
+    expect(order).toEqual(["now", "soon", "later", "recent", "past", "undated"]);
+  });
+
+  it("counts a Trip as under way on its first and last day", () => {
+    expect(tripsForNewCost([soon, now], "2027-01-02")[0].id).toBe("now");
+    expect(tripsForNewCost([recent, soon], "2027-01-10")[0].id).toBe("soon");
   });
 });

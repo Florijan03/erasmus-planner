@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { placeLabel, placesFromNominatim } from "@/plan";
+import { nearFirst, placeLabel, placesFromNominatim, type Place } from "@/plan";
 
 describe("places found by name", () => {
   it("are read as name, country and position, without repeats", () => {
@@ -19,5 +19,25 @@ describe("places found by name", () => {
     expect(placeLabel({ name: "Lisabon", country: "Portugal", lat: 0, lng: 0 })).toBe("Lisabon, Portugal");
     expect(placeLabel({ name: "Lisbon", country: "SAD", region: "Maine", lat: 0, lng: 0 })).toBe("Lisbon, Maine, SAD");
     expect(placeLabel({ name: "Atlantida", country: null, lat: 0, lng: 0 })).toBe("Atlantida");
+  });
+});
+
+describe("places found by a Trip's name, for a stay in Lisbon", () => {
+  const lisbon = { lat: 38.72, lng: -9.14 };
+  const braga = (country: string, lat: number, lng: number): Place => ({ name: "Braga", country, lat, lng });
+  const brazil = braga("Brazil", -4.3, -39.0);
+  const portugal = braga("Portugal", 41.55, -8.42);
+  const spain = { name: "Porto", country: "Spain", lat: 42.15, lng: -6.86 };
+
+  it("puts the places within reach of the stay before those on other continents", () => {
+    expect(nearFirst([brazil, portugal], lisbon)).toEqual([portugal, brazil]);
+  });
+
+  it("keeps the search's own order among the places within reach", () => {
+    expect(nearFirst([spain, brazil, portugal], lisbon)).toEqual([spain, portugal, brazil]);
+  });
+
+  it("keeps the order as it is without a stay city on the map", () => {
+    expect(nearFirst([brazil, portugal], null)).toEqual([brazil, portugal]);
   });
 });

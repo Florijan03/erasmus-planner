@@ -11,9 +11,13 @@ import { TabBar } from "./TabBar";
 // `web` is where it leads instead in a browser, which has no Više tab.
 export type Back = ({ href: string; label: string } | { href: string; menu: keyof Dictionary["menu"] }) & {
   web?: Back;
+  tabRoot?: boolean;
 };
 
 export const BACK_HOME: Back = { href: "/", menu: "plan" };
+// A tab's own screen (Troškovi, Putovanja, Više): in the home-screen app the
+// tab bar is the way around, so it has no back link there.
+export const BACK_TAB_ROOT: Back = { ...BACK_HOME, tabRoot: true };
 export const BACK_TRIPS: Back = { href: "/putovanja", menu: "trips" };
 export const BACK_COSTS: Back = { href: "/troskovi", menu: "costs" };
 export const BACK_MORE: Back = { href: "/vise", menu: "more", web: BACK_HOME };
@@ -38,8 +42,6 @@ export function Topbar({
     <BackLink
       href={to.href}
       className={className}
-      labels={{ "/": t.menu.plan, "/troskovi": t.menu.costs, "/putovanja": t.menu.trips, "/vise": t.tabs.more }}
-      fallback={t.goBack}
       icon={
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden>
           <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -57,9 +59,11 @@ export function Topbar({
           <DeskStrip colour={strip} />
         </>
       )}
-      <div className={back ? "topbar" : "topbar root"}>
+      <div className={!back ? "topbar root" : back.tabRoot ? "topbar tab-root" : "topbar"}>
         {back ? (
-          back.web ? (
+          back.tabRoot ? (
+            link(back, "back only-web")
+          ) : back.web ? (
             <>
               {link(back, "back only-app")}
               {link(back.web, "back only-web")}

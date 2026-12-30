@@ -8,7 +8,8 @@ import { I18nProvider } from "@/i18n/I18n";
 import { getCurrentStudent } from "@/lib/auth";
 import { listCategories } from "@/lib/categories";
 import { loadMyPlan } from "@/lib/my-plan";
-import { costDetails, liveTrips, stayMonths } from "@/plan";
+import { costDetails, liveTrips } from "@/plan";
+import { PaymentsProvider } from "@/components/Payments";
 import { tripColour } from "@/components/tripColor";
 import { CostScreen } from "./CostScreen";
 
@@ -55,14 +56,16 @@ async function Cost({ params, searchParams }: PageProps<"/trosak/[id]">) {
           </Link>
         )}
       </div>
+      <PaymentsProvider plan={mine.plan}>
       <CostScreen
         details={details}
         students={mine.stay.students}
         categories={[...mine.categories, ...tripCategories]}
         viewerId={student.id}
-        stayMonths={stayMonths(mine.stay.arrivesOn, mine.stay.departsOn)}
+        plan={mine.plan}
         back={trip ? `/putovanje/${trip.id}` : fromOverview ? "/" : "/troskovi"}
       />
+      </PaymentsProvider>
       </TripInk>
     </I18nProvider>
   );

@@ -18,7 +18,7 @@ export default function BinPage({ searchParams }: PageProps<"/kos">) {
 
 async function Bin({ searchParams }: Pick<PageProps<"/kos">, "searchParams">) {
   const student = await getCurrentStudent();
-  const [mine, tripCategories, { greska }] = await Promise.all([
+  const [mine, tripCategories, { greska, obavijest }] = await Promise.all([
     loadMyPlan(student),
     listCategories(student, "trip"),
     searchParams,
@@ -30,6 +30,7 @@ async function Bin({ searchParams }: Pick<PageProps<"/kos">, "searchParams">) {
       mine={mine}
       tripCategories={tripCategories}
       greska={typeof greska === "string" ? greska : undefined}
+      obavijest={typeof obavijest === "string" ? obavijest : undefined}
     />
   );
 }

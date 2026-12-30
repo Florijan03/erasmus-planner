@@ -17,13 +17,15 @@ import {
   formatTripDates,
   isDated,
   isPaid,
+  monthToTick,
   monthName,
+  monthShortName,
   tripNights,
   type MonthKey,
 } from "@/plan";
 import { CategoryIcon } from "./CategoryIcon";
 import { BinIcon, ChevronUpIcon, CopyIcon, ExternalIcon, LinkIcon, NoteIcon, PencilIcon } from "./Icons";
-import { PaidTick, usePaidPlan } from "./Payments";
+import { PaidTick, usePaidPlan, useTick } from "./Payments";
 import { tripColours } from "./tripColor";
 import { useDragToClose, useSheetTouch } from "./useDragToClose";
 import styles from "./CostSheet.module.css";
@@ -265,8 +267,18 @@ function CostFacts({
         </div>
       )}
 
-      {cost.url && <CostLink url={cost.url} label={v.link} />}
+    </>
+  );
+}
 
+// The Cost's link and note, under whether it is paid.
+function CostExtras({ details }: { details: CostDetails }) {
+  const { t } = useI18n();
+  const v = t.costView;
+  const { cost } = details;
+  return (
+    <>
+      {cost.url && <CostLink url={cost.url} label={v.link} />}
       {cost.note && (
         <p className={styles.note}>
           <NoteIcon className={styles.noteIcon} label={v.note} />
@@ -359,16 +371,62 @@ export function CostActions({
   );
 }
 
-// Whether my part of the Cost is paid, with the same circle as in the month:
-// a Monthly Cost for the month it was opened from, any other Cost once.
-function PaidRow({ details, month, plan }: { details: CostDetails; month?: MonthKey; plan: StayPlan }) {
+// Whether my part of the Cost is paid. A Monthly Cost of several months: one
+// row of its months to tick, the month it was opened from (from the list of
+// Costs, this month) outlined, and the months gone by ticked in one go. Any
+// other Cost: the one circle, as in the month.
+export function PaidRow({ details, month, plan }: { details: CostDetails; month?: MonthKey; plan: StayPlan }) {
   const { lang, t } = useI18n();
   const p = t.paid;
+  const tick = useTick();
   const { cost, myAmount, months } = details;
   const monthly = cost.recurrence.kind === "monthly" && !cost.tripId;
-  const at = monthly ? month : months[0];
+  // Today on this device, wherever the stay is.
+  const today = new Intl.DateTimeFormat("en-CA").format(new Date());
+  const at = monthly ? (month ?? monthToTick(months, today)) : months[0];
   if (!myAmount || !at) return null;
   const paid = isPaid(plan, cost, at); // the provider's plan, with what is paid right now
+  const name = cost.name;
+  const due = months.filter((m) => m <= today.slice(0, 7) && !isPaid(plan, cost, m));
+  if (monthly && tick && months.length > 1) {
+    const done = months.filter((m) => isPaid(plan, cost, m)).length;
+    return (
+      <div className={styles.monthTicks}>
+        <p className={styles.paidHead}>
+          <b>{p.sheetOnce}</b>
+          <span>
+            {p.paidCount(done, months.length)}
+            {due.length > 1 && (
+              <>
+                {" · "}
+                <button type="button" className="text-action" onClick={() => due.forEach((m) => tick(cost, m, name))}>
+                  {p.tickSoFar(due.length)}
+                </button>
+              </>
+            )}
+          </span>
+        </p>
+        <div role="group" aria-label={p.everyMonth} style={{ "--months": Math.min(months.length, 6) } as React.CSSProperties}>
+          {months.map((m) => {
+            const on = isPaid(plan, cost, m);
+            return (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={on}
+                aria-label={on ? p.unmark(`${name}, ${monthName(m, lang)}`) : p.mark(`${name}, ${monthName(m, lang)}`)}
+                className={m === at ? styles.nowMonth : undefined}
+                onClick={() => tick(cost, m, name)}
+              >
+                {monthShortName(m, lang)}
+                {on && <span aria-hidden> ✓</span>}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
   return (
     <>
       <div className={paid ? `${styles.paidRow} ${styles.paidOn}` : styles.paidRow}>
@@ -378,7 +436,6 @@ function PaidRow({ details, month, plan }: { details: CostDetails; month?: Month
           <small>{paid ? p.sheetUntick : p.sheetTick}</small>
         </div>
       </div>
-      {monthly && <small className={styles.paidNote}>{p.sheetOthers}</small>}
     </>
   );
 }
@@ -416,6 +473,7 @@ function CostSheet({
     >
       <CostFacts details={details} students={students} categories={categories} viewerId={viewerId} />
       <PaidRow details={details} month={month} plan={plan} />
+      <CostExtras details={details} />
       <CostActions
         details={details}
         editHref={`/trosak/${costId}/uredi${query}`}
@@ -452,7 +510,10 @@ function TripSheet({
   const { trip } = view;
   const shared = trip.participantIds.length > 1;
   const nameOf = (id: string) => (id === viewerId ? t.you : (students.find((s) => s.id === id)?.name ?? t.otherStudent));
-  const lines = view.categories.flatMap((c) => c.costs).sort((a, b) => b.cost.amount - a.cost.amount);
+  // Biggest for me first; someone else's own Costs (nothing of mine) last.
+  const lines = view.categories
+    .flatMap((c) => c.costs)
+    .sort((a, b) => b.myAmount - a.myAmount || b.cost.amount - a.cost.amount);
   const shown = lines.slice(0, 3);
   const whoPays = (cost: (typeof lines)[number]["cost"]) =>
     cost.sharing === "shared"
@@ -512,7 +573,10 @@ function TripSheet({
                 {line.cost.name}
                 <small>{whoPays(line.cost)}</small>
               </span>
-              <b className="num">{formatMoney(line.cost.amount, lang)}</b>
+              {/* My part, as in "tvoj dio" above; someone else's own Cost in grey. */}
+              <b className={line.myAmount ? "num" : `num ${styles.notMine}`}>
+                {formatMoney(line.myAmount || line.cost.amount, lang)}
+              </b>
             </li>
           ))}
           {lines.length > shown.length && <li className={styles.more}>{v.moreCosts(lines.length - shown.length)}</li>}

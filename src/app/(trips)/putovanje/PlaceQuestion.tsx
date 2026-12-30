@@ -10,9 +10,14 @@ import { findPlaces, saveTripPlace } from "./placeActions";
 import styles from "./place.module.css";
 
 // Asks where the Trip goes as soon as its screen opens, while it has no
-// place; until answered it asks again each time the Trip is opened.
-export function AskForPlace(props: Omit<React.ComponentProps<typeof PlaceQuestion>, "open" | "onClose">) {
-  const [open, setOpen] = useState(true);
+// place; until answered it asks again each time the Trip is opened. Not when
+// the Trip was opened for the Student (`quiet`: Putovanja on a computer
+// opening the next Trip), so nothing pops up unasked.
+export function AskForPlace({
+  quiet = false,
+  ...props
+}: Omit<React.ComponentProps<typeof PlaceQuestion>, "open" | "onClose"> & { quiet?: boolean }) {
+  const [open, setOpen] = useState(!quiet);
   return <PlaceQuestion {...props} open={open} onClose={() => setOpen(false)} />;
 }
 
@@ -50,20 +55,22 @@ export function PlaceQuestion({
   const [failed, setFailed] = useState(false);
   const [saving, startSaving] = useTransition();
 
-  // Results follow the typing, a moment after it stops.
+  // Results follow the typing, a moment after it stops, those near the stay first.
+  const homeLat = home?.lat;
+  const homeLng = home?.lng;
   useEffect(() => {
     if (!searching) return;
     const q = query.trim();
     if (q.length < 2) return;
     const id = setTimeout(async () => {
       setLooking(true);
-      const found = await findPlaces(q);
+      const found = await findPlaces(q, homeLat === undefined || homeLng === undefined ? null : { lat: homeLat, lng: homeLng });
       setResults(found);
       setPicked(null);
       setLooking(false);
     }, 450);
     return () => clearTimeout(id);
-  }, [query, searching]);
+  }, [query, searching, homeLat, homeLng]);
 
   function save(place: Place | null) {
     setFailed(false);

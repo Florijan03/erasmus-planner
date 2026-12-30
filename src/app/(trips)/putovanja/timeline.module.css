@@ -50,6 +50,33 @@
   font-size: 13.5px;
 }
 
+/* A month with no Trip: one quiet line, its name in grey, its ring smaller. */
+.quiet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  padding-bottom: 10px;
+}
+
+.quiet h2 {
+  font-size: 19px;
+  color: var(--soft);
+}
+
+.quiet .free {
+  margin: 0;
+  font-size: 13px;
+}
+
+.quiet::before {
+  top: 7px;
+  left: -24px;
+  width: 6px;
+  height: 6px;
+  border-color: var(--soft);
+}
+
 /* A Trip: a card, with its colour tile on the line. */
 .stop {
   position: relative;

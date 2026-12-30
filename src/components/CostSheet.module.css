@@ -52,7 +52,9 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  margin: -4px 0 6px;
+  min-height: 44px;
+  margin: -14px 0 -4px;
+  padding: 0 12px;
   color: var(--soft);
   font-size: 12.5px;
 }
@@ -367,6 +369,11 @@
   font-weight: 600;
 }
 
+.tripCosts b.notMine {
+  color: var(--soft);
+  font-weight: 500;
+}
+
 .tripCosts .more {
   min-height: 0;
   padding: 10px 0 0;
@@ -476,8 +483,8 @@
   top: 8px;
   right: 8px;
   z-index: 3;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   color: var(--soft);
 }
@@ -501,4 +508,64 @@
   .tripHead {
     padding-right: 34px;
   }
+}
+
+/* A Monthly Cost's paid block: "Plaćeno · 2 od 5 mjeseci", then its months
+   in one row of equal chips (six to a row at most), ticked green once paid,
+   the month it is about outlined. */
+.monthTicks {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 12px;
+}
+
+.paidHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 10px;
+  margin: 0;
+}
+
+.paidHead b {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.paidHead span {
+  color: var(--soft);
+  font-size: 13.5px;
+}
+
+.paidHead :global(.text-action) {
+  font-size: 13.5px;
+}
+
+.monthTicks > div {
+  display: grid;
+  grid-template-columns: repeat(var(--months, 5), minmax(0, 1fr));
+  gap: 6px;
+}
+
+.monthTicks > div button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.monthTicks > div button[aria-pressed="true"] {
+  border-color: var(--paid);
+  background: color-mix(in srgb, var(--paid) 16%, var(--card));
+  color: var(--paid);
+}
+
+.monthTicks > div button.nowMonth {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
 }

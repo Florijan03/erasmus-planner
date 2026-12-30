@@ -36,3 +36,24 @@
   color: var(--danger);
   font-size: 14px;
 }
+
+/* Hrvatski · English, before there is a Student to keep it on. */
+.languages {
+  display: flex;
+  gap: 4px;
+  margin-top: 20px;
+}
+
+.languages button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 99px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.languages button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}

@@ -21,7 +21,10 @@ async function run(fn: string, form: FormData) {
         : "nije-uspjelo";
     redirect(`/kos?greska=${code}`, RedirectType.replace);
   }
-  redirect("/kos", RedirectType.replace);
+  // Brought back from the screen it was deleted on ("Vrati"): back there.
+  const back = String(form.get("back") ?? "");
+  if (fn === "restore" && back === "/kategorije") redirect("/kategorije?obavijest=vraceno", RedirectType.replace);
+  redirect(fn === "restore" ? "/kos?obavijest=vraceno" : "/kos", RedirectType.replace);
 }
 
 export async function restore(form: FormData) {

@@ -105,3 +105,83 @@ insert into public.trip_plan_items (trip_id, created_by, kind, name, note, url, 
   ('d5eed000-0000-4000-8000-000000000001', 'a5eed000-0000-4000-8000-000000000001', 'eat', 'Bar El Comercio', 'Churros ujutro', null, 'want', 2, null, null),
   ('d5eed000-0000-4000-8000-000000000001', 'a5eed000-0000-4000-8000-000000000001', 'other', 'Ponijeti punjač za vlak', null, null, 'done', 3, null, null),
   ('d5eed000-0000-4000-8000-000000000001', 'a5eed000-0000-4000-8000-000000000002', 'visit', 'Casa de Pilatos', null, null, 'want', null, null, null);
+
+-- Petra: the rough edges of the overview on a computer — a stay of ten
+-- months, many Trips (two in one month, one without dates, a long name),
+-- many Costs with long names and large amounts, some months paid.
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, email_change, email_change_token_new, recovery_token)
+values ('00000000-0000-0000-0000-000000000000', 'a5eed000-0000-4000-8000-000000000004', 'authenticated', 'authenticated',
+  'petra@erasmus.test', extensions.crypt('lokalna-lozinka-1', extensions.gen_salt('bf')), now(),
+  '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '');
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (gen_random_uuid(), 'a5eed000-0000-4000-8000-000000000004', 'a5eed000-0000-4000-8000-000000000004',
+  '{"sub":"a5eed000-0000-4000-8000-000000000004","email":"petra@erasmus.test","email_verified":true}', 'email', now(), now(), now());
+insert into public.invited_emails (email, is_admin) values ('petra@erasmus.test', false);
+insert into public.students (id, email, is_admin, display_name)
+values ('a5eed000-0000-4000-8000-000000000004', 'petra@erasmus.test', false, 'Petra');
+insert into public.erasmus_stays (id, city, arrives_on, departs_on)
+values ('b5eed000-0000-4000-8000-000000000003', 'Barcelona', '2026-09-01', '2027-06-30');
+insert into public.stay_students (stay_id, student_id)
+values ('b5eed000-0000-4000-8000-000000000003', 'a5eed000-0000-4000-8000-000000000004');
+
+insert into public.costs (stay_id, created_by, name, amount_cents, category_id, recurrence, start_month, end_month, month, sharing)
+select 'b5eed000-0000-4000-8000-000000000003', 'a5eed000-0000-4000-8000-000000000004', c.name, c.cents,
+  (select id from public.categories where kind = 'built_in' and scope = 'stay' and name = c.category),
+  c.recurrence, c.start_month, c.end_month, c.month, 'personal'
+from (values
+  ('Najam stana u Gràciji s pogledom na Sagradu Famíliju', 72000, 'Stanovanje', 'monthly', null, null, null),
+  ('Režije (struja, voda, plin)', 6500, 'Stanovanje', 'monthly', null, null, null),
+  ('Polog za stan', 144000, 'Stanovanje', 'one_off', null, null, '2026-09'),
+  ('Namirnice', 22000, 'Namirnice', 'monthly', null, null, null),
+  ('Mjesečna karta T-usual', 4000, 'Prijevoz', 'monthly', null, null, null),
+  ('Mobitel', 1500, 'Mobitel i internet', 'monthly', null, null, null),
+  ('Teretana', 3990, 'Ostalo', 'monthly', '2026-10', '2027-05', null),
+  ('Zdravstveno osiguranje za cijelu godinu', 38900, 'Zdravlje i osiguranje', 'one_off', null, null, '2026-09'),
+  ('Upisnina i školarina', 1234567, 'Studij', 'one_off', null, null, '2026-09'),
+  ('Laptop', 129900, 'Stvari za stan', 'one_off', null, null, '2026-11'),
+  ('Koncert u Palau de la Música', 6500, 'Izlasci', 'one_off', null, null, '2026-12'),
+  ('Večera za rođendan', 8750, 'Jelo vani', 'one_off', null, null, '2027-03'),
+  ('Tečaj katalonskog', 15000, 'Studij', 'monthly', '2027-02', '2027-04', null),
+  ('Ljetni smještaj (prije povratka)', 0, 'Stanovanje', 'one_off', null, null, '2027-06')
+) as c (name, cents, category, recurrence, start_month, end_month, month)
+where c.cents > 0;
+
+insert into public.trips (id, stay_id, created_by, name, starts_on, ends_on, day_count, place_name, place_country, place_lat, place_lng) values
+  ('d5eed000-0000-4000-8000-000000000011', 'b5eed000-0000-4000-8000-000000000003', 'a5eed000-0000-4000-8000-000000000004', 'Girona', '2026-10-03', '2026-10-04', null, 'Girona', 'Španjolska', 41.9794, 2.8214),
+  ('d5eed000-0000-4000-8000-000000000012', 'b5eed000-0000-4000-8000-000000000003', 'a5eed000-0000-4000-8000-000000000004', 'Montserrat', '2026-10-18', '2026-10-18', null, 'Montserrat', 'Španjolska', 41.5934, 1.8376),
+  ('d5eed000-0000-4000-8000-000000000013', 'b5eed000-0000-4000-8000-000000000003', 'a5eed000-0000-4000-8000-000000000004', 'Pariz', '2026-11-12', '2026-11-16', null, 'Pariz', 'Francuska', 48.8566, 2.3522),
+  ('d5eed000-0000-4000-8000-000000000014', 'b5eed000-0000-4000-8000-000000000003', 'a5eed000-0000-4000-8000-000000000004', 'Božić kod kuće u Zagrebu i Novom Vinodolskom', '2026-12-20', '2027-01-06', null, 'Zagreb', 'Hrvatska', 45.8150, 15.9819),
+  ('d5eed000-0000-4000-8000-000000000015', 'b5eed000-0000-4000-8000-000000000003', 'a5eed000-0000-4000-8000-000000000004', 'Valencia Fallas', '2027-03-15', '2027-03-19', null, 'Valencia', 'Španjolska', 39.4699, -0.3763),
+  ('d5eed000-0000-4000-8000-000000000016', 'b5eed000-0000-4000-8000-000000000003', 'a5eed000-0000-4000-8000-000000000004', 'Mallorca', '2027-05-01', '2027-05-04', null, 'Palma', 'Španjolska', 39.5696, 2.6502),
+  ('d5eed000-0000-4000-8000-000000000017', 'b5eed000-0000-4000-8000-000000000003', 'a5eed000-0000-4000-8000-000000000004', 'Sitges', '2027-05-22', '2027-05-22', null, 'Sitges', 'Španjolska', 41.2371, 1.8059),
+  ('d5eed000-0000-4000-8000-000000000018', 'b5eed000-0000-4000-8000-000000000003', 'a5eed000-0000-4000-8000-000000000004', 'Andaluzija', null, null, 7, null, null, null, null),
+  ('d5eed000-0000-4000-8000-000000000019', 'b5eed000-0000-4000-8000-000000000003', 'a5eed000-0000-4000-8000-000000000004', 'Lisabon i Porto', '2027-04-08', '2027-04-14', null, 'Lisabon', 'Portugal', 38.7223, -9.1393);
+
+insert into public.trip_participants (trip_id, student_id)
+select id, 'a5eed000-0000-4000-8000-000000000004' from public.trips where stay_id = 'b5eed000-0000-4000-8000-000000000003';
+
+insert into public.costs (stay_id, trip_id, created_by, name, amount_cents, category_id, recurrence, month, sharing)
+select 'b5eed000-0000-4000-8000-000000000003', c.trip, 'a5eed000-0000-4000-8000-000000000004', c.name, c.cents,
+  (select id from public.categories where kind = 'built_in' and scope = 'trip' and name = c.category), 'one_off', null, 'personal'
+from (values
+  ('d5eed000-0000-4000-8000-000000000011'::uuid, 'Vlak', 2400, 'Prijevoz'), ('d5eed000-0000-4000-8000-000000000011'::uuid, 'Hostel', 3500, 'Smještaj'),
+  ('d5eed000-0000-4000-8000-000000000012'::uuid, 'Žičara i vlak', 3200, 'Prijevoz'),
+  ('d5eed000-0000-4000-8000-000000000013'::uuid, 'Let Barcelona – Pariz', 14900, 'Prijevoz'), ('d5eed000-0000-4000-8000-000000000013'::uuid, 'Apartman na Montmartreu', 42000, 'Smještaj'), ('d5eed000-0000-4000-8000-000000000013'::uuid, 'Louvre', 2200, 'Hrana'),
+  ('d5eed000-0000-4000-8000-000000000014'::uuid, 'Let za Zagreb i natrag', 23800, 'Prijevoz'),
+  ('d5eed000-0000-4000-8000-000000000015'::uuid, 'Bus', 3000, 'Prijevoz'),
+  ('d5eed000-0000-4000-8000-000000000016'::uuid, 'Trajekt', 9800, 'Prijevoz'), ('d5eed000-0000-4000-8000-000000000016'::uuid, 'Hotel', 31000, 'Smještaj'),
+  ('d5eed000-0000-4000-8000-000000000019'::uuid, 'Let', 12000, 'Prijevoz'), ('d5eed000-0000-4000-8000-000000000019'::uuid, 'Hosteli', 21000, 'Smještaj')
+) as c (trip, name, cents, category);
+
+-- Paid: all of September, the rent of October and November.
+insert into public.cost_payments (cost_id, student_id, month)
+select k.id, 'a5eed000-0000-4000-8000-000000000004', case when k.recurrence = 'monthly' then '2026-09' end
+from public.costs k
+where k.stay_id = 'b5eed000-0000-4000-8000-000000000003' and k.trip_id is null
+  and (k.recurrence = 'monthly' and k.start_month is null or k.month = '2026-09');
+insert into public.cost_payments (cost_id, student_id, month)
+select k.id, 'a5eed000-0000-4000-8000-000000000004', m.month
+from public.costs k cross join (values ('2026-10'), ('2026-11')) as m (month)
+where k.name like 'Najam stana%';

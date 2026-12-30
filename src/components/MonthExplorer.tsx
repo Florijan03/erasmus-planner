@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   isPaid,
   liveTrips,
@@ -41,10 +41,49 @@ const Check = () => (
 export function MonthExplorer({ plan: given, viewerId, categoryNames }: Props) {
   const { lang, t } = useI18n();
   const p = t.paid;
+  // This month on this device, known only in the browser (no mismatch with the server's render).
+  const thisMonth = useSyncExternalStore(
+    noChange,
+    () => new Intl.DateTimeFormat("en-CA").format(new Date()).slice(0, 7),
+    () => null,
+  );
   const plan = usePaidPlan(given);
   const [selected, setSelected] = useState<MonthKey | null>(null);
+  // More months than fit (a long stay on a phone): the strip opens on this
+  // month and fades at the edges it can still scroll to.
+  const grove = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: false, end: false });
+  useEffect(() => {
+    const el = grove.current;
+    if (!el) return;
+    const measure = () =>
+      setEdges({ start: el.scrollLeft > 4, end: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+    const now = el.querySelector<HTMLElement>("[aria-current=date]")?.closest("button");
+    if (now && el.scrollWidth > el.clientWidth) el.scrollLeft = now.offsetLeft - (el.clientWidth - now.offsetWidth) / 2;
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      el.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [thisMonth]);
   const stay = overview(plan, viewerId);
-  const view = selected ? monthView(plan, viewerId, selected) : null;
+  // On a computer a month is always open: the one chosen, or else this one,
+  // the first with something still to pay, or the first. On a phone none
+  // until one is tapped.
+  const wide = useSyncExternalStore(onResize, () => window.matchMedia("(min-width: 1024px)").matches, () => false);
+  const fallback =
+    stay.months.find((m) => m.month === thisMonth) ?? stay.months.find((m) => m.total > m.paid) ?? stay.months[0];
+  const shown = selected ?? (wide ? (fallback?.month ?? null) : null);
+  // While a month is open the overview shrinks the stay to one line (phone).
+  useEffect(() => {
+    const box = grove.current?.closest(".overview");
+    if (!box) return;
+    if (shown) box.setAttribute("data-month-open", "");
+    else box.removeAttribute("data-month-open");
+  }, [shown]);
+  const view = shown ? monthView(plan, viewerId, shown) : null;
   const colours = tripColours(liveTrips(plan));
   const kindOf = (id: string) => plan.categories?.find((c) => c.id === id)?.kind;
   // Bars are against the month's biggest Category or Trip, so the order reads.
@@ -64,9 +103,16 @@ export function MonthExplorer({ plan: given, viewerId, categoryNames }: Props) {
 
   return (
     <>
-      <div className={styles.grove} role="group" aria-label={t.month.group}>
+      <div
+        ref={grove}
+        className={styles.grove}
+        data-fade-start={edges.start || undefined}
+        data-fade-end={edges.end || undefined}
+        role="group"
+        aria-label={t.month.group}
+      >
         {stay.months.map(({ month, total, paid }) => {
-          const on = month === selected;
+          const on = month === shown;
           const done = total > 0 && paid >= total;
           return (
             <button
@@ -77,7 +123,7 @@ export function MonthExplorer({ plan: given, viewerId, categoryNames }: Props) {
               onClick={() => setSelected(on ? null : month)}
             >
               <span className={styles.fruit}>
-                <Orange size={46} leaf={on} dim={!!selected && !on} />
+                <Orange size={46} leaf={on} dim={!!shown && !on} />
                 {/* A ring round the orange, green as far as the month is paid. */}
                 <svg className={styles.ring} viewBox="0 0 56 56" width="56" height="56" aria-hidden>
                   <circle cx="28" cy="28" r="26" pathLength="100" />
@@ -89,25 +135,30 @@ export function MonthExplorer({ plan: given, viewerId, categoryNames }: Props) {
                   </span>
                 )}
               </span>
-              <b>{monthShortName(month, lang)}</b>
+              {/* This month underlined, so the plan has a "now". */}
+              <b className={month === thisMonth ? styles.now : undefined} aria-current={month === thisMonth ? "date" : undefined}>
+                {monthShortName(month, lang)}
+              </b>
               <small className="num">{formatWholeEuros(total, lang)}</small>
-              {total > 0 && (
-                <small className={done ? `num ${styles.settled}` : `num ${styles.due}`}>
-                  {done ? p.done : formatWholeEuros(total - paid, lang)}
-                </small>
+              {/* What is still to pay only once some of it is paid; before,
+                  it would just repeat the total. */}
+              {done ? (
+                <small className={`num ${styles.settled}`}>{p.done}</small>
+              ) : (
+                paid > 0 && <small className={`num ${styles.due}`}>{formatWholeEuros(total - paid, lang)}</small>
               )}
             </button>
           );
         })}
       </div>
 
-      {!view || !selected ? (
+      {!view || !shown ? (
         <p className={styles.pick}>{t.month.pick}</p>
       ) : (
         <section aria-live="polite">
           <div className={styles.heading}>
             <h2>
-              {monthName(selected, lang)} <small>{selected.slice(0, 4)}{t.month.yearSuffix}</small>
+              {monthName(shown, lang)} <small>{shown.slice(0, 4)}{t.month.yearSuffix}</small>
             </h2>
             <b className="num">{money(view.total)}</b>
           </div>
@@ -131,7 +182,7 @@ export function MonthExplorer({ plan: given, viewerId, categoryNames }: Props) {
             view.categories.map((category) => {
               // Paid Costs go to the bottom of their Category, as on a Trip's plan.
               const lines = [...category.costs].sort(
-                (a, b) => Number(isPaid(plan, a.cost, selected)) - Number(isPaid(plan, b.cost, selected)),
+                (a, b) => Number(isPaid(plan, a.cost, shown)) - Number(isPaid(plan, b.cost, shown)),
               );
               const left = category.total - category.paid;
               return (
@@ -158,11 +209,11 @@ export function MonthExplorer({ plan: given, viewerId, categoryNames }: Props) {
                   <ul className={styles.costs}>
                     {/* Each Cost with its paid circle and its Category's icon. */}
                     {lines.map((line) => {
-                      const paid = isPaid(plan, line.cost, selected);
+                      const paid = isPaid(plan, line.cost, shown);
                       return (
                         <li key={line.cost.id} className={paid ? `${styles.cost} ${styles.paid}` : styles.cost}>
-                          <PaidTick cost={line.cost} month={selected} name={line.cost.name} plan={plan} />
-                          <CostButton costId={line.cost.id} month={selected} className={styles.costBody}>
+                          <PaidTick cost={line.cost} month={shown} name={line.cost.name} plan={plan} />
+                          <CostButton costId={line.cost.id} month={shown} className={styles.costBody}>
                             <span className={styles.costIcon} aria-hidden>
                               <CategoryIcon
                                 name={categoryNames[category.categoryId] ?? ""}
@@ -219,4 +270,11 @@ export function MonthExplorer({ plan: given, viewerId, categoryNames }: Props) {
       )}
     </>
   );
+}
+
+const noChange = () => () => {};
+
+function onResize(change: () => void) {
+  window.addEventListener("resize", change);
+  return () => window.removeEventListener("resize", change);
 }

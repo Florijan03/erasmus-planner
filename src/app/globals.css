@@ -29,27 +29,28 @@
   --on-orange: #1f2a1c;
 
   /* Twenty colours for the Trips (see tripColours), taken in the order the
-     Trips leave; all of them carry white text and the white diamond. */
-  --trip-1: #1f7a78; /* Tirkiz */
-  --trip-2: #c0452e; /* Terakota */
-  --trip-3: #a8860f; /* Senf */
-  --trip-4: #5e7d2a; /* Maslina */
+     Trips leave; all of them carry white text and the white diamond, and read
+     as text on the cream (each at least 4.5:1 against both). */
+  --trip-1: #1e7876; /* Tirkiz */
+  --trip-2: #b24e2a; /* Terakota: warmer than --danger, so a Save button never reads as an error */
+  --trip-3: #856a0c; /* Senf */
+  --trip-4: #587527; /* Maslina */
   --trip-5: #8e3346; /* Vino */
   --trip-6: #1d5f73; /* Petrolej */
   --trip-7: #9a5a2c; /* Cimet */
   --trip-8: #2f6a4f; /* Bor */
   --trip-9: #6d4a5c; /* Smokva */
-  --trip-10: #77752a; /* Mahovina */
-  --trip-11: #2f8a6e; /* Žad */
+  --trip-10: #716f28; /* Mahovina */
+  --trip-11: #297960; /* Žad */
   --trip-12: #56687a; /* Škriljevac */
   --trip-13: #6b3a2a; /* Kesten */
-  --trip-14: #4f8a3a; /* Paprat */
-  --trip-15: #7d6b55; /* Kamen */
-  --trip-16: #3f7d96; /* Čelik */
+  --trip-14: #457832; /* Paprat */
+  --trip-15: #7b6a54; /* Kamen */
+  --trip-16: #3a748b; /* Čelik */
   --trip-17: #474c52; /* Grafit */
   --trip-18: #194d4a; /* Ponoć */
-  --trip-19: #66867c; /* Agava */
-  --trip-20: #a5664e; /* Glina */
+  --trip-19: #58736b; /* Agava */
+  --trip-20: #975d47; /* Glina */
 
   --font-display: var(--font-dm-serif-display), Georgia, serif;
   --font-text: var(--font-dm-sans), system-ui, sans-serif;
@@ -342,6 +343,12 @@ textarea:focus {
   box-shadow: inset 0 0 0 2px var(--tile);
 }
 
+/* A field the note under it says is wrong, red while it is being fixed too. */
+:is(input, select, textarea)[aria-invalid="true"],
+:is(input, select, textarea)[aria-invalid="true"]:focus {
+  box-shadow: inset 0 0 0 2px var(--danger);
+}
+
 input::placeholder,
 textarea::placeholder {
   color: var(--soft);
@@ -489,6 +496,11 @@ input[type="search"] {
   margin-top: 40px;
 }
 
+/* A tab's own screen in the home-screen app: no back row at all. */
+:root[data-display="app"] .topbar.tab-root {
+  display: none;
+}
+
 :root[data-display="app"] .topbar.root {
   min-height: 0;
   padding-top: 10px;
@@ -579,7 +591,7 @@ input[type="search"] {
   flex: 1;
   display: grid;
   place-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 4px;
   border-radius: 9px;
   color: var(--ink);
@@ -612,6 +624,66 @@ input[type="search"] {
   margin: 6px 0 0;
   color: var(--soft);
   font-size: 15px;
+}
+
+/* The stay in one line, shown instead of the big orange while a month is
+   open on a phone; the months then stay at the top as the month scrolls. */
+.stay-compact {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .overview[data-month-open] .overview-stay > :not(.stay-compact),
+  .overview[data-month-open] .months-head {
+    display: none;
+  }
+
+  .overview[data-month-open] .stay-compact {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 4px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: var(--card);
+    border: 1px solid var(--rule);
+  }
+
+  .stay-compact > div {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .stay-compact > div > b {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 1.05;
+    color: var(--tile);
+  }
+
+  .stay-compact > div > span {
+    color: var(--soft);
+    font-size: 13.5px;
+  }
+
+  .stay-compact > div > span b {
+    color: var(--ink);
+    font-size: 16px;
+  }
+
+  .stay-compact-link {
+    margin-left: auto;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    color: var(--tile);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+  }
 }
 
 .stay-hero {
@@ -836,6 +908,11 @@ input[type="search"] {
     grid-template-columns: 340px minmax(0, 1fr);
   }
 
+  /* Every page under Više one width, as the forms: 640px of content. */
+  body:has(.deskbar) .panes[data-kind="more"] > .pane-main > .page {
+    max-width: calc(640px + 96px);
+  }
+
   body:has(.deskbar) .panes > .pane-list,
   body:has(.deskbar) .panes > .pane-main {
     display: block;
@@ -877,6 +954,10 @@ input[type="search"] {
   }
 
   /* A Trip's band of tiles runs across the whole right side. */
+  body:has(.deskbar) .panes[data-kind="trips"] > .pane-main {
+    position: relative;
+  }
+
   body:has(.deskbar) .pane-main {
     position: relative;
   }
@@ -979,8 +1060,8 @@ input[type="search"] {
     z-index: 4;
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     border-radius: 10px;
     color: var(--soft);
   }
@@ -1033,4 +1114,20 @@ input[type="search"] {
   color: var(--soft);
   font-size: 14px;
   text-align: center;
+}
+
+/* A screen that isn't there (app/not-found.tsx): the dim orange, what
+   happened and the way back, centred. */
+.not-found {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 70vh;
+  text-align: center;
+}
+
+.not-found .hint {
+  max-width: 34ch;
+  margin: 0;
 }

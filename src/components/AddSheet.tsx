@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/I18n";
+import { TripCostPicker, type PickTrip } from "./TripCostPicker";
 import { useDragToClose, useSheetTouch } from "./useDragToClose";
 import styles from "./AddSheet.module.css";
 
@@ -21,9 +22,9 @@ function Icon({ d }: { d: string }) {
 }
 
 // The blue +: a small sheet from the bottom asks what to add, a cost of the
-// stay or a new Trip (a Trip's Costs are added on the Trip), so it works the
-// same on every screen and never opens the wrong form.
-export function AddSheet() {
+// stay, a new Trip, or a cost of one of the Trips, so it works the same on
+// every screen and never opens the wrong form.
+export function AddSheet({ trips = [] }: { trips?: PickTrip[] }) {
   const { t } = useI18n();
   const a = t.add;
   const [open, setOpen] = useState(false);
@@ -72,6 +73,7 @@ export function AddSheet() {
                 <small>{a.newTripHint}</small>
               </span>
             </Link>
+            <TripCostPicker trips={trips} onPick={close} />
           </div>
         </>
       )}

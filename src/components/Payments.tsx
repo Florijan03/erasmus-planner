@@ -5,30 +5,39 @@ import { setPaid } from "@/app/paymentActions";
 import { useI18n } from "@/i18n/I18n";
 import { isPaid, paymentMonth, type Cost, type MonthKey, type Payment, type StayPlan } from "@/plan";
 import styles from "./Payments.module.css";
+import { showToast } from "./Toast";
 
-type Paying = { plan: StayPlan; toggle: (cost: Cost, month: MonthKey) => void };
+type Paying = { plan: StayPlan; toggle: (cost: Cost, month: MonthKey, name: string) => void };
 const Paid = createContext<Paying | null>(null);
 
 const same = (a: Payment, b: Payment) => a.costId === b.costId && a.month === b.month;
 
 // What the Student has paid, ticked at once and saved behind: a tick shows
 // straight away and the screens' numbers follow; the saved state replaces it
-// when the server answers.
+// when the server answers. When it isn't saved (no internet, a refusal) the
+// tick goes back and a note says so, with a way to try again.
 export function PaymentsProvider({ plan, children }: { plan: StayPlan; children: React.ReactNode }) {
+  const { t } = useI18n();
   const [payments, change] = useOptimistic(plan.payments ?? [], (current, next: { payment: Payment; paid: boolean }) =>
     next.paid ? [...current.filter((p) => !same(p, next.payment)), next.payment] : current.filter((p) => !same(p, next.payment)),
   );
   const [, startTransition] = useTransition();
   const live = useMemo(() => ({ ...plan, payments }), [plan, payments]);
-  const toggle = (cost: Cost, month: MonthKey) => {
-    const payment = { costId: cost.id, month: paymentMonth(cost, month) };
-    const paid = !isPaid(live, cost, month);
+  const save = (payment: Payment, paid: boolean, name: string) =>
     startTransition(async () => {
       change({ payment, paid });
-      await setPaid(payment.costId, payment.month, paid);
+      const saved = await setPaid(payment.costId, payment.month, paid).catch(() => false);
+      if (!saved)
+        showToast({ text: t.toast.notSaved(name), action: { label: t.failed.retry, run: () => save(payment, paid, name) } });
     });
-  };
+  const toggle = (cost: Cost, month: MonthKey, name: string) =>
+    save({ costId: cost.id, month: paymentMonth(cost, month) }, !isPaid(live, cost, month), name);
   return <Paid.Provider value={{ plan: live, toggle }}>{children}</Paid.Provider>;
+}
+
+// Ticking a Cost paid (or back) for a month, from anywhere under the provider.
+export function useTick(): ((cost: Cost, month: MonthKey, name: string) => void) | null {
+  return useContext(Paid)?.toggle ?? null;
 }
 
 // The plan with what is paid as the Student sees it right now.
@@ -48,7 +57,7 @@ export function PaidTick({ cost, month, name, plan }: { cost: Cost; month: Month
       className={paid ? `${styles.tick} ${styles.on}` : styles.tick}
       aria-pressed={paid}
       aria-label={paid ? t.paid.unmark(name) : t.paid.mark(name)}
-      onClick={() => paying?.toggle(cost, month)}
+      onClick={() => paying?.toggle(cost, month, name)}
     >
       <span aria-hidden>
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">

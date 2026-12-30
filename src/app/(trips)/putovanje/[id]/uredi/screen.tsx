@@ -10,6 +10,7 @@ import { otherTrips, tripColour } from "@/components/tripColor";
 import { PlaceRow } from "../../PlaceQuestion";
 import { changeParticipants, copyTrip, deleteTrip, updateTrip } from "../../actions";
 import { TripForm } from "../../TripForm";
+import { ConfirmButton } from "@/components/ConfirmButton";
 import styles from "../../trip.module.css";
 
 // Editing a Trip, behind "Uredi" on the Trip: its name and dates, who goes,
@@ -40,6 +41,76 @@ export function TripEditScreen({
     if (id === student.id) return t.you;
     return mine.stay.students.find((s) => s.id === id)?.name ?? t.otherStudent;
   };
+
+  // What a change of who goes will do, said before it is done.
+  const tripCosts = mine.plan.costs.filter((c) => c.tripId === trip.id && !c.deletedAt);
+  const custom = tripCosts.filter((c) => c.sharing === "shared" && c.split && c.split.mode !== "equal");
+  const resplit = t.trip.changeResplits + (custom.length ? t.trip.changeResets(custom.map((c) => c.name).join(", ")) : "");
+  const binned = (id: string) => {
+    const n = tripCosts.filter((c) => c.sharing === "personal" && c.createdBy === id).length;
+    return n ? t.trip.changeBins(n) : "";
+  };
+
+  const x = (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  );
+  // Who goes, as one chip each: ✕ takes someone off (the creator) or leaves
+  // (anyone else), after saying what it does; "+ Dodaj osobu" opens who can
+  // still come (the creator). Each its own form, so beside the Trip's form.
+  const people = (
+    <section className={styles.people} aria-label={t.trip.whoGoes}>
+      <span className={styles.peopleLabel}>{t.trip.whoGoes}</span>
+      <ul>
+        {trip.participantIds.map((id) => (
+          <li key={id}>
+            <span>
+              {nameOf(id)}
+              {id === trip.createdBy && <small> · {t.trip.createdIt}</small>}
+            </span>
+            {isCreator && id !== trip.createdBy && (
+              <form action={changeParticipants}>
+                <input type="hidden" name="tripId" value={trip.id} />
+                <input type="hidden" name="change" value="remove" />
+                <input type="hidden" name="studentId" value={id} />
+                <ConfirmButton label={`${t.trip.remove} ${nameOf(id)}`} note={resplit + binned(id)} className={styles.chipX}>
+                  {x}
+                </ConfirmButton>
+              </form>
+            )}
+            {!isCreator && id === student.id && (
+              <form action={changeParticipants}>
+                <input type="hidden" name="tripId" value={trip.id} />
+                <input type="hidden" name="change" value="leave" />
+                <ConfirmButton label={t.trip.leave} note={resplit + binned(id)} className={styles.chipX}>
+                  {x}
+                </ConfirmButton>
+              </form>
+            )}
+          </li>
+        ))}
+        {isCreator && notOnTrip.length > 0 && (
+          <li className={styles.addPerson}>
+            <details>
+              <summary>{t.trip.addPerson}</summary>
+              <form action={changeParticipants} className={styles.addPeople}>
+                <input type="hidden" name="tripId" value={trip.id} />
+                <input type="hidden" name="change" value="add" />
+                {notOnTrip.map((s) => (
+                  <label key={s.id}>
+                    <input type="checkbox" name="studentId" value={s.id} />
+                    <span>{s.name}</span>
+                  </label>
+                ))}
+                <ConfirmButton label={t.trip.addPeople} note={resplit} />
+              </form>
+            </details>
+          </li>
+        )}
+      </ul>
+    </section>
+  );
 
   const colour = tripColour(liveTrips(mine.plan), trip.id);
   return (
@@ -73,70 +144,23 @@ export function TripEditScreen({
           lang={lang}
           submitLabel={t.save}
           otherTrips={otherTrips(mine.plan.trips ?? [], trip.id)}
+          placeRow={
+            <PlaceRow
+              tripId={trip.id}
+              tripName={trip.name}
+              label={trip.place ? placeLabel(trip.place) : null}
+              home={home}
+              colour={colour}
+            />
+          }
+          people={people}
         />
       </Fresh>
 
-      <PlaceRow
-        tripId={trip.id}
-        tripName={trip.name}
-        label={trip.place ? placeLabel(trip.place) : null}
-        home={home}
-        colour={tripColour(liveTrips(mine.plan), trip.id)}
-      />
 
-      <section className={styles.who}>
-        <h2>{t.trip.whoGoes}</h2>
-        <ul className={styles.whoList}>
-          {trip.participantIds.map((id) => (
-            <li key={id}>
-              <span>
-                {nameOf(id)}
-                {id === trip.createdBy && <small> · {t.trip.createdIt}</small>}
-              </span>
-              {isCreator && id !== trip.createdBy && (
-                <form action={changeParticipants}>
-                  <input type="hidden" name="tripId" value={trip.id} />
-                  <input type="hidden" name="change" value="remove" />
-                  <input type="hidden" name="studentId" value={id} />
-                  <button type="submit" className={styles.danger}>
-                    {t.trip.remove}
-                  </button>
-                </form>
-              )}
-              {!isCreator && id === student.id && (
-                <form action={changeParticipants}>
-                  <input type="hidden" name="tripId" value={trip.id} />
-                  <input type="hidden" name="change" value="leave" />
-                  <button type="submit" className={styles.danger}>
-                    {t.trip.leave}
-                  </button>
-                </form>
-              )}
-            </li>
-          ))}
-        </ul>
-        {isCreator && notOnTrip.length > 0 && (
-          <form action={changeParticipants} className={styles.addPeople}>
-            <input type="hidden" name="tripId" value={trip.id} />
-            <input type="hidden" name="change" value="add" />
-            {notOnTrip.map((s) => (
-              <label key={s.id}>
-                <input type="checkbox" name="studentId" value={s.id} />
-                <span>{s.name}</span>
-              </label>
-            ))}
-            <button type="submit" className="btn">
-              {t.trip.addPeople}
-            </button>
-          </form>
-        )}
-        {(isCreator ? trip.participantIds.length > 1 || notOnTrip.length > 0 : true) && (
-          <p className={styles.hint}>
-            {t.trip.peopleHint}
-          </p>
-        )}
-      </section>
-
+      {/* Copying and the Bin apart from the form, under "Ostalo". */}
+      <section className={styles.other}>
+        <h2>{t.trip.other}</h2>
       <form action={copyTrip} className={styles.copyTrip}>
         <input type="hidden" name="tripId" value={trip.id} />
         <button type="submit">{t.trip.copy}</button>
@@ -155,6 +179,7 @@ export function TripEditScreen({
       ) : (
         <p className={styles.hint}>{t.trip.onlyCreatorDeletes(nameOf(trip.createdBy))}</p>
       )}
+      </section>
 
 
 

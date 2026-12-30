@@ -75,7 +75,9 @@
   translate: 0 -50%;
   white-space: nowrap;
   font: 700 12.5px/1.4 var(--font-text);
-  color: var(--ink);
+  /* The map's tiles stay light in the dark theme too, so the label stays
+     dark on them with a light halo, whatever the theme. */
+  color: #1d2733;
   text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
 }
 
@@ -94,7 +96,7 @@
   left: 50%;
   top: calc(100% + 2px);
   translate: -50% 0;
-  color: var(--tile);
+  color: #1f4e8c; /* the light theme's --tile: the tiles stay light */
 }
 
 .hint {

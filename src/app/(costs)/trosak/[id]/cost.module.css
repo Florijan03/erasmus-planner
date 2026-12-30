@@ -174,3 +174,90 @@
   margin-top: 1px;
   color: var(--soft);
 }
+
+/* On a computer the Cost and its months side by side; on a phone the
+   months under it. */
+.main {
+  display: grid;
+  min-width: 0;
+}
+
+.side {
+  min-width: 0;
+  margin-top: 28px;
+}
+
+.side h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+}
+
+.byMonth {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.byMonth li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(96px, auto);
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 16px;
+}
+
+.byMonth li > span:last-child {
+  text-align: right;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.byMonth small {
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.byMonth .current > span:first-child {
+  font-weight: 700;
+}
+
+.isPaid {
+  color: var(--paid);
+}
+
+.isDue {
+  color: var(--due);
+}
+
+.inCategory {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  color: var(--soft);
+  text-decoration: none;
+}
+
+.inCategory b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (min-width: 1024px) {
+  .screen {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 44px;
+    align-items: start;
+  }
+
+  .side {
+    margin-top: 54px;
+  }
+}

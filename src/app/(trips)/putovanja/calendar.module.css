@@ -176,3 +176,50 @@
   background: var(--card);
   box-shadow: inset 3px 0 0 var(--trip, var(--tile));
 }
+
+/* On a computer the calendar or the map fills the side beside the list,
+   over its "pick a Trip" note, while no Trip is open. */
+.beside {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow-y: auto;
+  padding: 28px 48px 48px;
+  background: var(--bg);
+}
+
+.beside .calendar {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.beside .nav h2 {
+  font-size: 34px;
+}
+
+.beside .week {
+  min-height: 104px;
+}
+
+.beside .day {
+  font-size: 15px;
+}
+
+.beside .bar {
+  padding-block: 4px;
+  font-size: 14px;
+}
+
+/* Its month's Trips on the left, under that month's name. */
+.listMonth {
+  margin: 18px 0 4px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 22px;
+  color: var(--tile);
+}
+
+.listMonth small {
+  color: var(--soft);
+  font-size: 14px;
+}

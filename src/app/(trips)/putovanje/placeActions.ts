@@ -4,11 +4,14 @@ import { revalidatePath } from "next/cache";
 import { getCurrentStudent } from "@/lib/auth";
 import { searchPlaces } from "@/lib/geocode";
 import { createClient } from "@/lib/supabase/server";
-import type { Place } from "@/plan";
+import { nearFirst, type Place } from "@/plan";
 
-export async function findPlaces(query: string): Promise<Place[]> {
+// Places found by name, those within reach of the stay city (`near`) first.
+export async function findPlaces(query: string, near: { lat: number; lng: number } | null): Promise<Place[]> {
   const student = await getCurrentStudent();
-  return searchPlaces(query.slice(0, 120), student.language);
+  const found = await searchPlaces(query.slice(0, 120), student.language);
+  const home = near && Number.isFinite(near.lat) && Number.isFinite(near.lng) ? { lat: near.lat, lng: near.lng } : null;
+  return nearFirst(found, home);
 }
 
 function validPlace(place: Place): boolean {

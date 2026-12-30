@@ -1,4 +1,4 @@
-import { BACK_HOME, Topbar } from "@/components/Topbar";
+import { BACK_TAB_ROOT, Topbar } from "@/components/Topbar";
 import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
 import type { Student } from "@/lib/auth";
@@ -19,6 +19,7 @@ import {
   type TripView,
 } from "@/plan";
 import { AddSheet } from "@/components/AddSheet";
+import { tripsToPick } from "@/components/tripColor";
 import { tripColours } from "@/components/tripColor";
 import { CostSheetProvider } from "@/components/CostSheet";
 import { CurrentLink } from "@/components/CurrentLink";
@@ -45,7 +46,9 @@ export function TripsScreen({
   const t = dictionary(lang);
   const { stay } = mine;
   const trips = liveTrips(mine.plan).map((trip) => tripView(mine.plan, student.id, trip.id));
-  const total = trips.reduce((sum, v) => sum + v.myTotal, 0);
+  // As on the overview: only Trips with dates count; those without are said apart.
+  const total = trips.filter((v) => isDated(v.trip)).reduce((sum, v) => sum + v.myTotal, 0);
+  const undatedTotal = trips.filter((v) => !isDated(v.trip)).reduce((sum, v) => sum + v.myTotal, 0);
   const months = stayMonths(stay.arrivesOn, stay.departsOn);
   const firstMonth = months[0];
   const lastMonth = months[months.length - 1];
@@ -93,13 +96,10 @@ export function TripsScreen({
               ? t.trips.departure(formatDate(stay.departsOn, lang))
               : null;
         return (
-          <li key={month} className={styles.month}>
+          // A month with no Trip is one quiet line, so the Trips lead.
+          <li key={month} className={inMonth.length ? styles.month : `${styles.month} ${styles.quiet}`}>
             <h2>{monthName(month, lang)}</h2>
-            <p className={styles.free}>
-              {[edge, inMonth.length === 0 ? t.trips.noTrips : null, t.trips.freeWeekends(free)]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
+            <p className={styles.free}>{[edge, t.trips.freeWeekends(free)].filter(Boolean).join(" · ")}</p>
             {inMonth.map(stop)}
           </li>
         );
@@ -123,11 +123,12 @@ export function TripsScreen({
   return (
     <I18nProvider lang={lang}>
       <CostSheetProvider plan={mine.plan} viewerId={student.id} students={mine.stay.students} openBeside>
-      <Topbar student={student} back={BACK_HOME} />
+      <Topbar student={student} back={BACK_TAB_ROOT} />
       <h1 className="title page-title">{t.trips.title}</h1>
       <p className="page-summary">
         {t.trips.summary(trips.length)}
         <b className="num">{formatMoney(total, lang)}</b>
+        {undatedTotal > 0 && <span>{t.trips.plusUndated(formatMoney(undatedTotal, lang))}</span>}
       </p>
 
       <TripsView
@@ -173,7 +174,7 @@ export function TripsScreen({
         list={timeline}
       />
 
-      <AddSheet />
+      <AddSheet trips={tripsToPick(mine.plan.trips ?? [])} />
       </CostSheetProvider>
     </I18nProvider>
   );

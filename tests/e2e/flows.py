@@ -14,6 +14,13 @@ r = Results("flows")
 only = sys.argv[1:]  # run some flows only: python3 flows.py costs plan
 
 
+def open_days(page):
+    """A short Trip lists its days right in ⋯; a longer one behind Premjesti."""
+    more = page.get_by_role("menuitem", name=re.compile("Premjesti"))
+    if more.count():
+        more.click()
+
+
 def want(name):
     return not only or name in only
 
@@ -113,9 +120,9 @@ with browser() as b:
         settle(page)
         r.check("… and shows after reloading", page.get_by_text("Museo de Bellas Artes").count() > 0)
 
-        # ⋯ → Premjesti → ned 15. 11.
+        # ⋯ → (Premjesti, on a longer Trip) → ned 15. 11.
         page.get_by_role("button", name="Još za „Museo de Bellas Artes”").click()
-        page.get_by_role("menuitem", name=re.compile("Premjesti")).click()
+        open_days(page)
         page.get_by_role("menuitemradio", name=re.compile("ned 15. 11.")).click()
         page.wait_for_timeout(1500)
         r.check("moving it from ⋯ saves the new day (3)", sql("select day from trip_plan_items where name = 'Museo de Bellas Artes'") == "3")
@@ -128,7 +135,7 @@ with browser() as b:
 
         # Back to Bez dana
         page.get_by_role("button", name="Još za „Museo de Bellas Artes”").click()
-        page.get_by_role("menuitem", name=re.compile("Premjesti")).click()
+        open_days(page)
         page.get_by_role("menuitemradio", name=re.compile("Bez dana")).click()
         page.wait_for_timeout(1500)
         r.check("moving it to Bez dana saves no day", sql("select coalesce(day::text, 'none') from trip_plan_items where name = 'Museo de Bellas Artes'") == "none")
@@ -156,11 +163,12 @@ with browser() as b:
         page.wait_for_timeout(5000)
         canvas = page.locator(".maplibregl-canvas").first
         box = canvas.bounding_box()
-        # A click on the small map opens it over the whole screen (as its hint
-        # says); there, "Granada" as the map of Spain first opens (1440 × 900).
+        # A click on the map beside the list opens it over the whole screen (as
+        # its hint says); there, "Granada" as the map of Spain first opens
+        # (1440 × 900, from the tall map beside).
         page.mouse.click(box["x"] + 300, box["y"] + 200)
         page.wait_for_timeout(3000)
-        page.mouse.click(697, 529)
+        page.mouse.click(653, 693)
         sheet = page.get_by_role("dialog")
         try:
             sheet.wait_for(timeout=8000)

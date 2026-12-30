@@ -23,11 +23,13 @@ export function BinScreen({
   mine,
   tripCategories,
   greska,
+  obavijest,
 }: {
   student: Student;
   mine: MyPlan;
   tripCategories: CategoryWithOwner[];
   greska?: string;
+  obavijest?: string;
 }) {
   const lang = student.language;
   const t = dictionary(lang);
@@ -53,6 +55,11 @@ export function BinScreen({
         {b.intro}
         {student.isAdmin && b.introAdmin}
       </p>
+      {obavijest === "vraceno" && (
+        <p className={styles.notice} role="status">
+          {b.restored}
+        </p>
+      )}
       {error && (
         <p className={styles.error} role="alert">
           {error}

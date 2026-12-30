@@ -14,8 +14,11 @@ export async function GET(request: NextRequest) {
 
   const { data: invited } = await supabase.rpc("claim_invitation");
   if (!invited) {
+    // The page says which email it was, so the Student sees why.
+    const { data } = await supabase.auth.getUser();
     await supabase.auth.signOut();
-    return NextResponse.redirect(`${origin}/prijava?greska=nije-pozvan`);
+    const email = data.user?.email ? `&email=${encodeURIComponent(data.user.email)}` : "";
+    return NextResponse.redirect(`${origin}/prijava?greska=nije-pozvan${email}`);
   }
 
   return NextResponse.redirect(`${origin}/`);

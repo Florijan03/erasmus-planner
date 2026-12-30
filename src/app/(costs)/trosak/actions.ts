@@ -111,13 +111,18 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
           : "personal";
   const shared = sharing === "shared";
   const stayStudents = stay.students.map((s) => s.id);
+  // Who shares someone else's Cost stays as its creator set it: anyone else
+  // changing it would change the others' Shares behind their backs.
+  const keepsSharers = !!existing && createdBy !== student.id && shared && !sharedTrip;
   const participantIds = !shared
     ? [createdBy]
     : sharedTrip
       ? trip.participantIds
-      : [createdBy, ...form.getAll("participantIds").map(String)].filter(
-          (pid, i, all) => all.indexOf(pid) === i && stayStudents.includes(pid),
-        );
+      : keepsSharers
+        ? (existing.split?.shares ?? []).map((s) => s.studentId)
+        : [createdBy, ...form.getAll("participantIds").map(String)].filter(
+            (pid, i, all) => all.indexOf(pid) === i && stayStudents.includes(pid),
+          );
   const split = shared ? readSplit(form, participantIds) : null;
   if (shared) {
     if (!split) return { error: "shares" };
