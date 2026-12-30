@@ -28,10 +28,68 @@ function write(list: string[]) {
 let popped = false;
 let replacing = 0; // when a form was sent or a screen replaced, if lately
 
+// Where the Student was on each screen of the record: how far down its lists
+// were (the page, and on a computer the list beside and the open screen) and
+// its title, to come back to the same place and to name the way back.
+const PLACES = "povijest-mjesta";
+type Place = { title?: string; y?: number; list?: number; main?: number };
+let current = ""; // the screen now shown, as recorded
+
+function places(): Record<string, Place> {
+  try {
+    const all = JSON.parse(sessionStorage.getItem(PLACES) ?? "{}");
+    return all && typeof all === "object" ? all : {};
+  } catch {
+    return {};
+  }
+}
+
+function keep(url: string, place: Place) {
+  try {
+    const all = places();
+    all[url] = { ...all[url], ...place };
+    const urls = Object.keys(all);
+    for (const old of urls.slice(0, Math.max(0, urls.length - 50))) delete all[old];
+    sessionStorage.setItem(PLACES, JSON.stringify(all));
+  } catch {}
+}
+
+const pane = (name: string) => document.querySelector<HTMLElement>(`.${name}`);
+
+function whereNow(): Place {
+  return { y: Math.round(window.scrollY), list: pane("pane-list")?.scrollTop ?? 0, main: pane("pane-main")?.scrollTop ?? 0 };
+}
+
+// Back to where the Student was, once the screen has its rows (they may come
+// a moment later, as the screen loads again).
+function returnTo(place: Place | undefined) {
+  if (!place) return;
+  const put = () => {
+    window.scrollTo(0, place.y ?? 0);
+    const list = pane("pane-list");
+    const main = pane("pane-main");
+    if (list && place.list) list.scrollTop = place.list;
+    if (main && place.main) main.scrollTop = place.main;
+  };
+  for (const ms of [0, 120, 400, 900]) setTimeout(put, ms);
+}
+
+// The screen's own title, as the way back names it ("‹ Sevilla").
+function titleNow(): string | undefined {
+  const shown = [...document.querySelectorAll<HTMLElement>(".pane-main h1, main h1")].filter((h) => h.offsetParent);
+  return shown.at(-1)?.innerText.trim().slice(0, 40) || undefined;
+}
+
 // Listening from the start, and before Next.js (capture), which may draw the
 // previous screen before its own popstate handler returns.
 if (typeof window !== "undefined") {
   window.addEventListener("popstate", () => (popped = true), { capture: true });
+  // How far down the screen is, as the Student taps to go somewhere (not
+  // as it scrolls: a new screen starts at the top, which would count as this
+  // one's place before the record moves on).
+  const note = () => current && keep(current, whereNow());
+  window.addEventListener("pointerdown", note, { capture: true, passive: true });
+  window.addEventListener("keydown", (e) => e.key === "Enter" && note(), { capture: true });
   // Every form here ends by replacing its screen (see the actions), so a
   // submit means the next screen takes this one's place in the history.
   document.addEventListener("submit", () => (replacing = Date.now()), { capture: true });
@@ -43,8 +101,12 @@ function Recorder() {
 
   useEffect(() => {
     const url = search ? `${pathname}?${search}` : pathname;
+    // Back on a screen (going back, or leaving a form): where the Student was.
+    if (popped && url !== current) returnTo(places()[url]);
+    current = url;
+    const named = setTimeout(() => keep(url, { title: titleNow() }), 600);
     const list = read();
-    if (list.at(-1) === url) return;
+    if (list.at(-1) === url) return () => clearTimeout(named);
     if (popped) {
       const at = list.lastIndexOf(url);
       if (at >= 0) list.length = at + 1;
@@ -60,6 +122,7 @@ function Recorder() {
     replacing = 0;
     write(list);
     window.dispatchEvent(new Event(KEY));
+    return () => clearTimeout(named);
   }, [pathname, search]);
 
   return null;
@@ -136,6 +199,11 @@ function cameFrom(): string {
   return previous && !isForm(previous) && pathOf(previous) !== here ? previous : "";
 }
 
+// The title the screen had when the Student was on it, if it was kept.
+function titleOf(url: string): string | undefined {
+  return typeof window === "undefined" ? undefined : places()[url]?.title;
+}
+
 function onRecord(change: () => void) {
   window.addEventListener(KEY, change);
   window.addEventListener("popstate", change);
@@ -181,7 +249,7 @@ export function BackLink({
       }}
     >
       {icon}
-      {came ? (labels[pathOf(came)] ?? fallback) : children}
+      {came ? (labels[pathOf(came)] ?? titleOf(came) ?? fallback) : children}
     </Link>
   );
 }

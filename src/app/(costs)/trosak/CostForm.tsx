@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import {
   canPlaceInCategory,
   checkSplit,
@@ -22,9 +23,12 @@ import {
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { useI18n } from "@/i18n/I18n";
 import { useLeave } from "@/components/NavHistory";
-import { deleteCost, saveCost, type CostFormState } from "./actions";
+import { deleteCost, restoreCost, saveCost, type CostFormState } from "./actions";
 import styles from "./CostForm.module.css";
 import { keepOnFailure, sendKeeping } from "@/components/keepOnFailure";
+import { Sheet } from "@/components/CostSheet";
+import { createCategoryHere } from "@/app/(more)/kategorije/actions";
+import { showToast } from "@/components/Toast";
 
 type Props = {
   stay: { arrivesOn: string; departsOn: string; months: MonthKey[] };
@@ -112,11 +116,30 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
   // Saved or binned: back where the form was opened, loaded again.
   const leave = useLeave();
   const done = state.done ?? deleteState.done;
+  const categoryName = categories.find((c) => c.id === categoryId)?.name;
+  const router = useRouter();
+  const [newCategory, setNewCategory] = useState(false);
   useEffect(() => {
-    if (done) leave(done, { previous: true });
+    if (!done) return;
+    // What was done, as the form gives way to the screen it came from.
+    const called = name.trim() || categoryName || "";
+    if (deleteState.done && cost) {
+      const id = cost.id;
+      showToast({
+        text: t.toast.binned(called),
+        action: {
+          label: t.toast.undo,
+          run: async () => {
+            const back = await restoreCost(id);
+            router.refresh();
+            showToast({ text: back.ok ? t.toast.restored(called) : t.toast.restoreFailed });
+          },
+        },
+      });
+    } else showToast({ text: t.toast.saved(called) });
+    leave(done, { previous: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per result
   }, [state, deleteState]);
-  const categoryName = categories.find((c) => c.id === categoryId)?.name;
 
   const cents = parseAmount(amount);
   const total = cents ?? 0;
@@ -464,10 +487,11 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
                 );
               })}
               {!trip && (
-                <Link href="/kategorije" className={styles.newCategory}>
+                // A new Category right here: what is typed stays, and it is chosen.
+                <button type="button" className={styles.newCategory} onClick={() => setNewCategory(true)}>
                   <b aria-hidden>+</b>
                   <small>{f.newCategory}</small>
-                </Link>
+                </button>
               )}
             </div>
             {shared && categories.some((c) => !canPlaceInCategory(c, people)) && (
@@ -512,6 +536,17 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
           </button>
         </div>
       </form>
+      {newCategory && (
+        <NewCategory
+          shareWith={shared ? people : []}
+          onMade={(id) => {
+            setCategoryId(id);
+            setNewCategory(false);
+            router.refresh();
+          }}
+          onClose={() => setNewCategory(false)}
+        />
+      )}
 
       {cost && (
         <Link href={`/trosak/novi?kopija=${cost.id}`} className={styles.copy}>
@@ -543,5 +578,41 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
         <p className={styles.hint}>{f.onlyCreatorDeletes(nameOf(createdBy))}</p>
       )}
     </>
+  );
+}
+
+// "+ nova" in the form: a Category by name, for whoever carries the Cost.
+function NewCategory({ shareWith, onMade, onClose }: { shareWith: string[]; onMade: (id: string) => void; onClose: () => void }) {
+  const { t } = useI18n();
+  const c = t.categories;
+  const [name, setName] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [making, startMaking] = useTransition();
+  return (
+    <Sheet label={c.newShort} onClose={onClose}>
+      <form
+        className={styles.newCategoryForm}
+        onSubmit={(e) => {
+          e.preventDefault();
+          setError(null);
+          startMaking(async () => {
+            const made = await createCategoryHere(name, shareWith).catch(() => ({ error: "spremanje" }) as { id?: string; error?: string });
+            if (made.id) onMade(made.id);
+            else setError(c.errors[made.error ?? "spremanje"] ?? c.errors.spremanje);
+          });
+        }}
+      >
+        <h2 className={styles.newCategoryTitle}>{c.newShort}</h2>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={c.namePlaceholder} aria-label={c.name} autoComplete="off" required />
+        {error && (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="btn" disabled={making || !name.trim()}>
+          {making ? t.saving : c.create}
+        </button>
+      </form>
+    </Sheet>
   );
 }

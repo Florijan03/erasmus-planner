@@ -112,6 +112,7 @@ const hr = {
     sheetTick: "Dodirni kad uplatiš svoj dio.",
     sheetUntick: "Dodirni ponovno da poništiš.",
     sheetOthers: "Ostali mjeseci imaju svoju kvačicu.",
+    legendTotal: "ukupno",
     legendPaid: "plaćeno",
     legendNeeded: "potrebno",
   },
@@ -119,6 +120,13 @@ const hr = {
   offline: "Bez interneta: vidiš zadnje učitano stanje. Promjene se ne mogu spremiti dok se ne spojiš.",
   offlineNotSaved: "Nije spremljeno jer nema interneta. Upisano je ostalo: spremi kad se spojiš.",
   mapFailed: "Karta se nije učitala. Provjeri vezu i otvori stranicu ponovno.",
+  toast: {
+    saved: (name: string) => `Spremljeno · ${name}`,
+    binned: (name: string) => `${name} je u Košu`,
+    undo: "Vrati",
+    restored: (name: string) => `${name} je vraćen`,
+    restoreFailed: "Vraćanje nije uspjelo; trošak je u Košu.",
+  },
   failed: {
     title: "Nešto nije uspjelo",
     text: "Ništa nije spremljeno napola. Ako aplikaciju dugo nisi otvarao/la, prijava je možda istekla.",
@@ -858,6 +866,7 @@ const en: Dictionary = {
     sheetTick: "Tap once you have paid your part.",
     sheetUntick: "Tap again to undo.",
     sheetOthers: "Every other month has its own tick.",
+    legendTotal: "total",
     legendPaid: "paid",
     legendNeeded: "needed",
   },
@@ -865,6 +874,13 @@ const en: Dictionary = {
   offline: "No internet: you're seeing the last loaded version. Changes can't be saved until you're back online.",
   offlineNotSaved: "Not saved, as there is no internet. What you typed is still here: save once you're back online.",
   mapFailed: "The map didn't load. Check the connection and open the page again.",
+  toast: {
+    saved: (name: string) => `Saved · ${name}`,
+    binned: (name: string) => `${name} is in the Bin`,
+    undo: "Undo",
+    restored: (name: string) => `${name} is back`,
+    restoreFailed: "Couldn't bring it back; the cost is in the Bin.",
+  },
   failed: {
     title: "Something went wrong",
     text: "Nothing was half saved. If you haven't opened the app for a while, you may need to sign in again.",

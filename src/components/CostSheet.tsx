@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
-import { deleteCost } from "@/app/(costs)/trosak/actions";
+import { deleteCost, restoreCost } from "@/app/(costs)/trosak/actions";
 import { useI18n } from "@/i18n/I18n";
 import {
   costDetails,
@@ -27,6 +27,7 @@ import { PaidTick, usePaidPlan } from "./Payments";
 import { tripColours } from "./tripColor";
 import { useDragToClose, useSheetTouch } from "./useDragToClose";
 import styles from "./CostSheet.module.css";
+import { showToast } from "./Toast";
 
 type Student = { id: string; name: string };
 type Category = { id: string; name: string; kind: string };
@@ -304,12 +305,27 @@ export function CostActions({
   const [error, setError] = useState<string | null>(null);
   const { cost } = details;
 
+  const router = useRouter();
   function bin() {
     setError(null);
     startBinning(async () => {
       const result = await deleteCost(cost.id);
       if (result.error) setError(t.costForm.errors[result.error] ?? null);
-      else if (result.done) onBinned(result.done);
+      else if (result.done) {
+        // Gone from the screen, so the note says where, with the way back.
+        showToast({
+          text: t.toast.binned(cost.name),
+          action: {
+            label: t.toast.undo,
+            run: async () => {
+              const back = await restoreCost(cost.id);
+              router.refresh();
+              showToast({ text: back.ok ? t.toast.restored(cost.name) : t.toast.restoreFailed });
+            },
+          },
+        });
+        onBinned(result.done);
+      }
     });
   }
 

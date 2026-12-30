@@ -6,6 +6,7 @@ import { ArrivedAfterSaving, NavHistory } from "@/components/NavHistory";
 import { OfflineSupport } from "@/components/OfflineSupport";
 import { THEME_SCRIPT } from "@/components/theme";
 import "./globals.css";
+import { Toaster } from "@/components/Toast";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <DeskBar />
         </Suspense>
         {children}
+        <Toaster />
       </body>
     </html>
   );

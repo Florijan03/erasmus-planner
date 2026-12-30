@@ -167,6 +167,24 @@ button {
   padding: env(safe-area-inset-top) 16px calc(40px + env(safe-area-inset-bottom));
 }
 
+/* A tablet (or a phone across): a wider column, the band of tiles across the
+   whole screen. A computer has its own layout (from 1024 px, see DeskBar). */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .page {
+    max-width: 640px;
+  }
+
+  .page::before,
+  .page .strip {
+    margin-inline: calc(50% - 50vw);
+  }
+
+  /* The + by the column's right edge (640 / 2 − 16); :root outweighs .add-cost below. */
+  :root .add-cost {
+    right: max(16px, calc(50% - 304px));
+  }
+}
+
 .topbar {
   display: flex;
   justify-content: space-between;
@@ -699,6 +717,10 @@ input[type="search"] {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+}
+
+.legend-total {
+  background: var(--soft);
 }
 
 .legend-paid {

@@ -6,7 +6,7 @@ and a city picked on the map."""
 import re
 import sys
 
-from lib import BASE, LISABON_TRIP, SEVILLA, Results, browser, guard_local, new_page, reset_db, settle, sql
+from lib import BASE, LISABON_TRIP, RENT, SEVILLA, Results, browser, guard_local, new_page, reset_db, settle, sql
 
 guard_local()
 reset_db()
@@ -197,6 +197,104 @@ with browser() as b:
             settle(page)
             shown = page.evaluate("() => [...document.querySelectorAll('h1')].filter(h => h.getBoundingClientRect().width > 0).map(h => h.innerText.trim())")
             r.check(f"phone: Više → {label} opens its page", any(title in h for h in shown), f"{page.url.replace(BASE, '')} shows {shown}")
+        page.context.close()
+
+    # 5. Coming back: notes after saving and binning, a new Category in the
+    #    form, the same place in the list, the way back named after the screen
+    if want("nav"):
+        page, watch = new_page(b, "ana", width=390)
+        def toast(want=""):
+            # The note shows as the screen changes: read it once it is there.
+            seen = ""
+            for _ in range(50):  # up to 10 s: saving in development can take a few
+                try:
+                    seen = " ".join(t for t in page.locator("[role=status]").all_inner_texts() if t.strip())
+                except Exception:
+                    seen = ""
+                if seen and (not want or want in seen):
+                    return seen
+                page.wait_for_timeout(200)
+            return seen
+        page.goto(f"{BASE}/troskovi")
+        settle(page)
+        # To the form as a Student goes (the +), not by loading its address: the
+        # way back then stays within the app, as it does on the phone.
+        page.locator(".add-cost:visible").first.click()
+        page.wait_for_timeout(800)
+        if "/trosak/novi" not in page.url:
+            page.get_by_role("dialog").get_by_role("link", name=re.compile("Trošak", re.I)).first.click()
+        page.wait_for_url(re.compile("/trosak/novi"))
+        settle(page)
+        page.fill("input[name=name]", "Bilješke s predavanja")
+        page.fill("input[name=amount]", "8,00")
+        page.locator("label:has(input[name=categoryId])").first.click()
+        page.get_by_role("button", name="Spremi").click()
+        note = toast("Spremljeno")
+        r.check("after saving: a note says it is saved", "Spremljeno · Bilješke s predavanja" in note, note)
+
+        page.wait_for_timeout(2500)
+        settle(page)
+        page.get_by_role("button", name=re.compile("^Bilješke s predavanja")).first.click()
+        page.get_by_role("dialog").get_by_role("button", name=re.compile("koš", re.I)).click()
+        note = toast("Košu")
+        r.check("after binning: a note says it is in the Bin, with Vrati", "je u Košu" in note and page.get_by_role("button", name="Vrati").count() == 1, note)
+        page.get_by_role("button", name="Vrati").click()
+        page.wait_for_timeout(2500)
+        settle(page)
+        r.check("… Vrati brings it back", sql("select deleted_at is null from costs where name = 'Bilješke s predavanja'") == "t"
+                and page.get_by_role("button", name=re.compile("^Bilješke s predavanja")).count() > 0)
+
+        page.goto(f"{BASE}/trosak/novi")
+        settle(page)
+        page.fill("input[name=name]", "Karta za teretanu")
+        page.fill("input[name=amount]", "29,90")
+        page.get_by_role("button", name=re.compile("nova")).click()
+        sheet = page.get_by_role("dialog", name="Nova kategorija")
+        sheet.wait_for()
+        sheet.get_by_placeholder("npr. Teretana").fill("Sport i đir")
+        sheet.get_by_role("button", name="Napravi kategoriju").click()
+        page.wait_for_timeout(2500)
+        settle(page)
+        chosen = page.locator("input[name=categoryId]:checked").evaluate("e => e.closest('label').innerText") if page.locator("input[name=categoryId]:checked").count() else ""
+        r.check("+ nova: the new Category is made and chosen, what was typed stays",
+                "Sport i đir" in chosen and page.input_value("input[name=name]") == "Karta za teretanu" and page.input_value("input[name=amount]") == "29,90",
+                f"chosen={chosen!r} name={page.input_value('input[name=name]')!r}")
+        page.get_by_role("button", name="Spremi").click()
+        page.wait_for_timeout(2500)
+        r.check("… and the Cost is saved in it", sql("select c.name from costs k join categories c on c.id = k.category_id where k.name = 'Karta za teretanu'") == "Sport i đir")
+
+        sql(f"""insert into costs (stay_id, created_by, name, amount_cents, category_id, recurrence, month, sharing)
+          select 'b5eed000-0000-4000-8000-000000000001', 'a5eed000-0000-4000-8000-000000000001', 'Kava ' || n, 200,
+            (select id from categories where kind = 'built_in' and scope = 'stay' and name = 'Jelo vani'), 'one_off', '2026-10', 'personal'
+          from generate_series(1, 25) n""")
+        page.goto(f"{BASE}/troskovi")
+        settle(page)
+        row = page.get_by_role("button", name=re.compile("^Kava 20 ")).first
+        row.scroll_into_view_if_needed()
+        page.wait_for_timeout(400)
+        before = page.evaluate("() => Math.round(scrollY)")
+        row.click()
+        page.get_by_role("dialog").get_by_role("link", name="Uredi").click()
+        page.wait_for_timeout(1500)
+        settle(page)
+        page.fill("input[name=amount]", "2,50")
+        page.get_by_role("button", name="Spremi").click()
+        page.wait_for_timeout(3000)
+        settle(page)
+        after = page.evaluate("() => Math.round(scrollY)")
+        r.check("after editing from far down the list, the list is where it was", abs(after - before) < 80, f"before {before}, after {after}")
+
+        r.check("nav: no errors", not watch.errors, watch.take())
+        page.context.close()
+        page, watch = new_page(b, "ana", width=390)
+        page.goto(f"{BASE}/trosak/{RENT}")
+        settle(page, 900)
+        page.get_by_role("link", name="Uredi").first.click()
+        page.wait_for_timeout(1500)
+        settle(page)
+        back = page.locator(".topbar .back:visible").first.inner_text().strip()
+        r.check("the way back is named after the screen it goes to", back == "Najam sobe", back)
+        r.check("nav (way back): no errors", not watch.errors, watch.take())
         page.context.close()
 
 reset_db()

@@ -1,0 +1,57 @@
+/* As the plan's note after moving an item (plan.module.css, .toast). */
+.toast {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--tabbar) + 20px + env(safe-area-inset-bottom));
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 398px;
+  margin: 0 auto;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  animation: toastUp 0.2s ease;
+}
+
+.toast span {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The way back ("Vrati"): in the note's own colour, so it reads in both themes. */
+.toast button {
+  flex: none;
+  padding: 4px 2px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes toastUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .toast {
+    left: auto;
+    right: 28px;
+    bottom: 28px;
+    width: 360px;
+    margin: 0;
+  }
+}

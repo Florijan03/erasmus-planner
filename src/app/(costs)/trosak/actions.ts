@@ -193,6 +193,17 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
   return { done: tripId ? `/putovanje/${tripId}` : existing && !backToOverview ? "/troskovi" : "/" };
 }
 
+// Back from the Bin right after binning it ("Vrati" in the note). The
+// database function decides who may (as in Koš).
+export async function restoreCost(id: string): Promise<{ ok: boolean }> {
+  await getCurrentStudent();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("restore_cost", { cost: id });
+  if (error) return { ok: false };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 // Sends a Cost to the Bin. Only its creator may.
 export async function deleteCost(id: string): Promise<CostFormState> {
   const student = await getCurrentStudent();

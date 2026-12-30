@@ -77,10 +77,15 @@ export function OverviewScreen({ student, mine }: { student: Student; mine: MyPl
         </section>
 
         <section className="overview-months">
-          {/* The months' legend: the ring is what is paid, the red figure what is still needed. */}
+          {/* The months' legend: the grey figure is the month's whole, the ring what is
+              paid, the red figure what is still needed. */}
           <div className="months-head">
             <h2 className="section-title">{t.overview.monthsTitle}</h2>
             <p className="months-legend">
+              <span>
+                <i className="legend-total" aria-hidden />
+                {t.paid.legendTotal}
+              </span>
               <span>
                 <i className="legend-paid" aria-hidden />
                 {t.paid.legendPaid}

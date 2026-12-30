@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
 import { getCurrentStudent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -39,6 +40,31 @@ export async function createCategory(form: FormData) {
     if (shareError) fail("dijeljenje");
   }
   redirect("/kategorije", RedirectType.replace);
+}
+
+// The same from a Cost's form ("+ nova"), which stays open: the new
+// Category is made for whoever carries the Cost (shared with the others, if
+// any), and the form chooses it. Nothing to redirect to.
+export async function createCategoryHere(name: string, shareWith: string[]): Promise<{ id?: string; error?: string }> {
+  const student = await getCurrentStudent();
+  const named = name.trim();
+  if (!named) return { error: "naziv" };
+  const others = [...new Set(shareWith)].filter((id) => id && id !== student.id);
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("categories")
+    .insert({ name: named, kind: others.length ? "shared" : "personal", owner_id: student.id })
+    .select("id")
+    .single();
+  if (error) return { error: "spremanje" };
+  if (others.length) {
+    const { error: shareError } = await supabase
+      .from("category_participants")
+      .insert(others.map((student_id) => ({ category_id: data.id, student_id })));
+    if (shareError) return { error: "dijeljenje" };
+  }
+  revalidatePath("/", "layout");
+  return { id: data.id };
 }
 
 export async function renameCategory(form: FormData) {

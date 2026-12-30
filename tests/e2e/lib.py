@@ -86,15 +86,19 @@ class Watch:
         page.on("console", self._console)
         page.on("pageerror", lambda e: self.errors.append(f"pageerror: {str(e)[:300]}"))
         page.on("requestfailed", lambda r: self._failed(r))
-        page.on("response", lambda r: r.status >= 500 and self.errors.append(f"{r.status} {r.request.method} {r.url[:160]}"))
+        page.on("response", lambda r: r.status >= 400 and r.status != 401 and self.errors.append(f"{r.status} {r.request.method} {r.url[:160]}"))
 
     def _console(self, m):
         if m.type != "error" or any(i in m.text for i in self.IGNORE):
             return
+        # The browser asks for /favicon.ico by itself; the app's icon is /icon (see PROVJERA.md).
+        if "Failed to load resource" in m.text and (m.location or {}).get("url", "").endswith("/favicon.ico"):
+            return
         if any(k in m.text for k in self.KNOWN):
             Watch.known += 1
             return
-        self.errors.append(f"console: {m.text[:300]}")
+        where = (m.location or {}).get("url", "")
+        self.errors.append(f"console: {m.text[:300]}" + (f" ({where[:160]})" if "Failed to load resource" in m.text and where else ""))
 
     def _failed(self, r):
         failure = r.failure or ""

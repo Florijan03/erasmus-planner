@@ -9,7 +9,7 @@ Korišteni skillovi: **webapp-testing** (Python Playwright, izviđanje pa akcija
 | Nalaz | Što je napravljeno | Provjera |
 |---|---|---|
 | **K1** Više na mobitelu | `Panes.tsx`: popis je samo stranica popisa (troskovi, putovanja, vise). Stranice pod „Više“ na laptopu nemaju gumb za skrivanje popisa (kao i prije); sadržaj im je 44 px više, bez praznog reda na vrhu (kao kod troška i putovanja). | `flows.py more` 5 / 5 ✅ |
-| **K2** Ovlasti | Nova migracija `0029_explicit_grants.sql`: oduzima sve ovlasti ulogama `anon` i `authenticated` i vraća točno ono što 0003–0028 daju; nove tablice ne dobivaju ništa same od sebe. Test `supabase/tests/06_grants.sql` (14 provjera). **Primijenjeno samo lokalno** – produkcija čeka tvoje odobrenje. | pgTAP lokalno 6 / 6 datoteka ✅, `rls.py` 20 / 20 ✅ |
+| **K2** Ovlasti | Nova migracija `0029_explicit_grants.sql`: oduzima sve ovlasti ulogama `anon` i `authenticated` i vraća točno ono što 0003–0028 daju; nove tablice ne dobivaju ništa same od sebe. Test `supabase/tests/06_grants.sql` (14 provjera). **Na produkciji primijenjeno 30. 12.** (uz odobrenje). Prije primjene pročitane su ovlasti na produkciji: rupe ondje nije bilo (`students` je dopuštao samo `display_name` i `language`), sve ostalo odgovaralo je 0029, a jedina razlika bio je `TRUNCATE` na svim tablicama, koji je sad oduzet. | pgTAP lokalno 6 / 6 datoteka ✅, `rls.py` 20 / 20 ✅ |
 | **V1** Neuspjelo spremanje | Vlastita stranica greške (`src/app/error.tsx`, `global-error.tsx`) na hrvatskom/engleskom s „Pokušaj ponovno“ i „Prijavi se ponovno“. Bez interneta forme se uopće ne šalju i traka kaže „Nije spremljeno jer nema interneta. Upisano je ostalo…“. Forme troška, stavke plana i datuma kod greške servera ili istekle prijave ostaju s upisanim i porukom (`keepOnFailure`). | `edge.py` bez mreže / greška servera / istekla sesija ✅ |
 | **V1b** (nađeno usput) | Nakon **bilo koje** poruke o grešci u formi troška (npr. „Iznos upiši kao broj“) nestala je odabrana kategorija (React je resetirao formu, a stanje je ostalo). Te tri forme sad se šalju bez resetiranja (`sendKeeping`). | ručna provjera ✅, `edge.py` ✅ |
 | **V2** Prevelik iznos | Najviše 1.000.000 € (`MAX_AMOUNT`), poruka „Iznos je prevelik: najviše 1.000.000 €.“ | `edge.py`, unit test ✅ |
@@ -23,7 +23,23 @@ Korišteni skillovi: **webapp-testing** (Python Playwright, izviđanje pa akcija
 | **S7** Date.now() u razvoju | Nije popravljeno: izvor u korijenskom layoutu nisam pouzdano našao; poruka postoji samo u razvoju. | ⬜ |
 | **S8** e-mail admina u 0002 | Samo napomena, bez promjene. | — |
 
-Prijedlozi dizajna 2–4 (legenda na Pregledu, tablet, Pregled na laptopu) nisu dirani: to su promjene izgleda, za njih čekam tvoj odabir. Prijedlozi za navigaciju su u zasebnom odjeljku niže.
+**Drugi krug (navigacija i dizajn, po tvom odabiru):**
+
+| Prijedlog | Što je napravljeno | Provjera |
+|---|---|---|
+| Nav 1 mjesto u popisu | NavHistory pamti koliko je ekran bio pomaknut u trenutku dodira i vraća to pri povratku (i nakon spremanja). | `flows.py nav` ✅ (s 1302 px natrag na isto mjesto) |
+| Nav 2 nova kategorija | „+ nova“ u formi troška otvara malu karticu; kategorija se napravi (zajednička s onima koji nose trošak) i odmah odabere, upisano ostaje. | `flows.py nav` ✅ |
+| Nav 3 Vrati iz koša | Poruka „Najam sobe je u Košu · Vrati“ (iz kartice troška i iz forme); Vrati ga odmah vraća. | `flows.py nav` ✅ |
+| Nav 4 imena za natrag | Link za natrag nosi naslov ekrana na koji vodi („‹ Najam sobe“), a „Natrag“ samo kad naslov nije poznat. | `flows.py nav` ✅ |
+| Nav 5 „Spremi mjesto“ | Bez promjene: gumb je već onemogućen dok mjesto nije odabrano (55 % prozirnosti) – na snimci sam to krivo pročitao. | — |
+| Nav 6 Spremljeno | Poruka „Spremljeno · Najam sobe“ nakon spremanja troška. | `flows.py nav` ✅ |
+| Dizajn 2 legenda | Legenda mjeseci ima i „ukupno“ (sivi broj). | snimke ✅ |
+| Dizajn 3 tablet | Od 640 do 1023 px stupac je širok 640 px, traka pločica ide preko cijelog zaslona, + je uz rub stupca. | snimke na 768 px ✅ |
+| Dizajn 4 Pregled na laptopu | Nije napravljeno: to je novi raspored ekrana; predlažem prvo prijedlog (preview) da odabereš. | ⬜ |
+
+Testovi nakon drugog kruga: unit 197 / 197, pgTAP lokalno 6 / 6, `rls.py` 20 / 20, `flows.py` 34 / 34 (odabir grada na karti jednom je pao jer klik ide na fiksno mjesto prije nego što se karta u softverskom iscrtavanju nacrta; pokrenut ponovno dvaput prolazi), `edge.py` 42 / 42, `screens.py` 160 / 160, `clickall.py` 30 / 30. Dev server u zapisu povremeno javlja „Cannot call write after a stream was destroyed“ kad test prekine učitavanje usred slanja – to je dev način, ne aplikacija.
+
+Usput: preglednik traži `/favicon.ico`, kojeg nema (aplikacija koristi `/icon`) – svaki put 404 u konzoli. Sitno.
 
 ## Zaključak (prvi pregled, prije popravaka)
 
