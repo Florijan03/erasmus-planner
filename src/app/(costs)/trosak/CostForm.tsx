@@ -24,6 +24,7 @@ import { useI18n } from "@/i18n/I18n";
 import { useLeave } from "@/components/NavHistory";
 import { deleteCost, saveCost, type CostFormState } from "./actions";
 import styles from "./CostForm.module.css";
+import { keepOnFailure, sendKeeping } from "@/components/keepOnFailure";
 
 type Props = {
   stay: { arrivesOn: string; departsOn: string; months: MonthKey[] };
@@ -103,7 +104,7 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
   const [typed, setTyped] = useState<string[]>([]);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const [state, save, saving] = useActionState(saveCost, {} as CostFormState);
+  const [state, save, saving] = useActionState(keepOnFailure(saveCost, { error: "failed" } as CostFormState), {} as CostFormState);
   const [deleteState, remove, deleting] = useActionState(
     () => deleteCost(cost!.id),
     {} as CostFormState,
@@ -205,7 +206,7 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
 
   return (
     <>
-      <form action={save} className={styles.form}>
+      <form onSubmit={sendKeeping(save)} className={styles.form}>
         {cost && <input type="hidden" name="id" value={cost.id} />}
         {trip && <input type="hidden" name="tripId" value={trip.id} />}
         {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}

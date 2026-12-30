@@ -10,7 +10,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "test:db": "node scripts/test-db.mjs"
+    "test:db": "node scripts/test-db.mjs",
+    "check:local": "node scripts/check-local-env.mjs --dev",
+    "test:db:local": "node scripts/test-db-local.mjs",
+    "test:devlogin:prod": "node scripts/check-prod-no-dev-login.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

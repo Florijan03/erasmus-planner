@@ -1,5 +1,9 @@
 import type { Cents } from "./money";
 
+// The largest amount a Cost may have: 1.000.000,00 € (the database keeps
+// cents in a Postgres integer, which ends at 21.474.836,47 €).
+export const MAX_AMOUNT: Cents = 100_000_000;
+
 const THOUSANDS = /^\d{1,3}(\.\d{3})+(,\d{1,2})?$/; // 1.234,56
 const COMMA_DECIMAL = /^\d+(,\d{1,2})?$/; // 350,5
 const DOT_DECIMAL = /^\d+\.\d{1,2}$/; // 12.50 (a phone keyboard may offer a dot)

@@ -452,7 +452,9 @@ input[type="search"] {
   padding-bottom: calc(var(--tabbar) + 32px + env(safe-area-inset-bottom));
 }
 
-.page:has(.add-cost) {
+/* (Also in the app with its tab bar, whose rule above is the stronger one.) */
+.page:has(.add-cost),
+:root[data-display="app"] .page:has(.add-cost) {
   padding-bottom: calc(var(--tabbar) + 100px + env(safe-area-inset-bottom));
 }
 
@@ -992,4 +994,21 @@ input[type="search"] {
   font-weight: 600;
   font-size: 16px;
   text-decoration: none;
+}
+
+/* A map that could not load says so in its box (see showMapFailed). */
+[data-map-failed] {
+  position: relative;
+}
+
+[data-map-failed]::after {
+  content: attr(data-map-failed);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--soft);
+  font-size: 14px;
+  text-align: center;
 }

@@ -104,6 +104,13 @@
   gap: 10px;
 }
 
+/* On the smallest phones the months ("početka boravka") need the whole width. */
+@media (max-width: 379px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;

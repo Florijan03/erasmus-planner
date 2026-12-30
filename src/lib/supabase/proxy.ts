@@ -4,9 +4,11 @@ import { supabaseEnv } from "./env";
 import { withSessionLifetime } from "./session-cookie";
 
 // The design preview (/predlozak, made-up data) is reachable only in development.
+// The test sign-in answers for itself: a 404 outside local development.
 const PUBLIC_PATHS = [
   "/prijava",
   "/auth/",
+  "/razvoj/prijava",
   ...(process.env.NODE_ENV === "development" ? ["/predlozak/"] : []),
 ];
 

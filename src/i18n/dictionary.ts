@@ -117,6 +117,15 @@ const hr = {
   },
 
   offline: "Bez interneta: vidiš zadnje učitano stanje. Promjene se ne mogu spremiti dok se ne spojiš.",
+  offlineNotSaved: "Nije spremljeno jer nema interneta. Upisano je ostalo: spremi kad se spojiš.",
+  mapFailed: "Karta se nije učitala. Provjeri vezu i otvori stranicu ponovno.",
+  failed: {
+    title: "Nešto nije uspjelo",
+    text: "Ništa nije spremljeno napola. Ako aplikaciju dugo nisi otvarao/la, prijava je možda istekla.",
+    retry: "Pokušaj ponovno",
+    signIn: "Prijavi se ponovno",
+    form: "Nije spremljeno: veza ili prijava nije uspjela. Upisano je ostalo, pokušaj ponovno.",
+  },
 
   theme: {
     label: "Tema",
@@ -195,6 +204,9 @@ const hr = {
       "no-trip": "To putovanje ne postoji ili ga ne vidiš.",
       name: "Upiši naziv troška.",
       amount: "Iznos upiši kao broj, npr. 350 ili 12,50.",
+      "amount-zero": "Iznos mora biti veći od 0.",
+      "amount-too-big": "Iznos je prevelik: najviše 1.000.000 €.",
+      failed: "Nije spremljeno: veza ili prijava nije uspjela. Upisano je ostalo, pokušaj ponovno.",
       month: "Odaberi mjesec.",
       "month-order": "Zadnji mjesec ne može biti prije prvog.",
       shares: "Upiši svaki udio kao broj.",
@@ -851,6 +863,15 @@ const en: Dictionary = {
   },
 
   offline: "No internet: you're seeing the last loaded version. Changes can't be saved until you're back online.",
+  offlineNotSaved: "Not saved, as there is no internet. What you typed is still here: save once you're back online.",
+  mapFailed: "The map didn't load. Check the connection and open the page again.",
+  failed: {
+    title: "Something went wrong",
+    text: "Nothing was half saved. If you haven't opened the app for a while, you may need to sign in again.",
+    retry: "Try again",
+    signIn: "Sign in again",
+    form: "Not saved: the connection or the sign-in failed. What you typed is still here, try again.",
+  },
 
   theme: {
     label: "Theme",
@@ -929,6 +950,9 @@ const en: Dictionary = {
       "no-trip": "That trip doesn't exist or you can't see it.",
       name: "Enter a name for the cost.",
       amount: "Enter the amount as a number, e.g. 350 or 12.50.",
+      "amount-zero": "The amount must be more than 0.",
+      "amount-too-big": "The amount is too large: at most €1,000,000.",
+      failed: "Not saved: the connection or the sign-in failed. What you typed is still here, try again.",
       month: "Choose a month.",
       "month-order": "The last month can't be before the first.",
       shares: "Enter each share as a number.",

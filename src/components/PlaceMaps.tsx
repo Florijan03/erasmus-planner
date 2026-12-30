@@ -4,7 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 import type { PlanKind, PlanPlace, PlanStatus } from "@/plan";
-import { azulejoStyle, POI_LABEL } from "./TripMap";
+import { azulejoStyle, POI_LABEL, showMapFailed } from "./TripMap";
 import styles from "./PlaceMaps.module.css";
 
 // A plan item on a map: a small round pin in its Trip's colour with its kind's
@@ -181,7 +181,7 @@ export function PlanMap({
         handlers.current.onTap({ lat: e.lngLat.lat, lng: e.lngLat.lng });
       });
       showSpot(spot ?? null);
-    })();
+    })().catch(() => showMapFailed(box.current));
     return () => {
       gone = true;
       map.current?.remove();
@@ -241,7 +241,7 @@ export function PinMap({
         const c = map.getCenter();
         follow.current({ lat: c.lat, lng: c.lng });
       });
-    })();
+    })().catch(() => showMapFailed(box.current));
     return () => {
       gone = true;
       made?.remove();

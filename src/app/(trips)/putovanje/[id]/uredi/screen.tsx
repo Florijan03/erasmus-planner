@@ -91,7 +91,7 @@ export function TripEditScreen({
             <li key={id}>
               <span>
                 {nameOf(id)}
-                {id === trip.createdBy && <small>{t.trip.createdIt}</small>}
+                {id === trip.createdBy && <small> · {t.trip.createdIt}</small>}
               </span>
               {isCreator && id !== trip.createdBy && (
                 <form action={changeParticipants}>

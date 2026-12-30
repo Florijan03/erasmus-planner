@@ -36,6 +36,7 @@ import {
 } from "../planActions";
 import { Combo, PinGlyph, PinStep, SpotConfirm, Suggestions, useNearSearch } from "./PlacePicking";
 import styles from "./plan.module.css";
+import { keepOnFailure, sendKeeping } from "@/components/keepOnFailure";
 
 // Where the plan's places are looked for and shown: round the Trip's place
 // (`near`, null without one), or home for a pin by hand.
@@ -539,7 +540,7 @@ function PlanForm({
   const [day, setDay] = useState<number | null>(item ? (item.day ?? null) : startDay);
   const finding = !item && !!where && kind === "visit" && !place && !looking;
   const search = useNearSearch(finding ? name : "", where?.near ?? null);
-  const [state, save, saving] = useActionState(savePlanItem, {} as PlanFormState);
+  const [state, save, saving] = useActionState(keepOnFailure(savePlanItem, { error: "save" } as PlanFormState), {} as PlanFormState);
   useEffect(() => {
     if (state.saved) onDone(day);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per save
@@ -566,7 +567,7 @@ function PlanForm({
         }}
       />
     )}
-    <form action={save} className={styles.form} hidden={pinning}>
+    <form onSubmit={sendKeeping(save)} className={styles.form} hidden={pinning}>
       <input type="hidden" name="tripId" value={tripId} />
       {item && <input type="hidden" name="id" value={item.id} />}
       {!item && (

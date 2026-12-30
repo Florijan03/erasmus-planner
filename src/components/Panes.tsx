@@ -5,6 +5,9 @@ import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useSta
 import { useI18n } from "@/i18n/I18n";
 
 const FORMS = new Set(["novi", "novo", "uredi"]);
+// The lists themselves; any other address is something opened from one (Više's
+// pages, such as /kategorije, have a single segment too).
+const LISTS = new Set(["troskovi", "putovanja", "vise"]);
 
 // On a computer the list on the left can be put away, the open screen then
 // taking the whole width (a Trip's plan sits beside its map). Only while
@@ -46,7 +49,8 @@ function ChosenPanes({ kind, list, shown, children }: Props) {
   const [hidden, setHidden] = useState(false);
   // Hidden when the Student goes to another part (Next.js keeps it): the list is back.
   useLayoutEffect(() => () => setHidden(false), []);
-  const at = shown ?? (segments.length <= 1 ? "index" : FORMS.has(segments[segments.length - 1]) ? "form" : "detail");
+  const index = segments.length === 0 || (segments.length === 1 && LISTS.has(segments[0]));
+  const at = shown ?? (index ? "index" : FORMS.has(segments[segments.length - 1]) ? "form" : "detail");
 
   // A form's dialog closes, as its back link does, on a click beside it or
   // on Escape (on a computer; on a phone the form is its own screen).
@@ -64,7 +68,8 @@ function ChosenPanes({ kind, list, shown, children }: Props) {
 
   const roomy = hidden && at === "detail";
   // The usual side-bar sign: on the list to put it away, at the left edge to bring it back.
-  const toggle = at === "detail" && (
+  // Više's menu is narrow and stays (its pages need no more room).
+  const toggle = at === "detail" && kind !== "more" && (
     <button
       type="button"
       className="desk-only pane-toggle"

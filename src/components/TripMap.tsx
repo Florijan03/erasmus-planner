@@ -4,7 +4,9 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapLibreMap, Marker, StyleSpecification } from "maplibre-gl";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { dictionary } from "@/i18n/dictionary";
 import { useI18n } from "@/i18n/I18n";
+import { isLanguage } from "@/plan";
 import { dropMarker, itemMarker, type MapItem } from "./PlaceMaps";
 import styles from "./TripMap.module.css";
 
@@ -21,6 +23,14 @@ export const POI_LABEL = "poi_label";
 
 // The labels of places on the map that can be tapped to plan a Trip there.
 const PLACE_LABELS = ["label_city_capital", "label_city", "label_town", "label_village", "label_other"];
+
+// A map that could not load (no connection, the map's server): its box says
+// so instead of staying empty (see globals.css, [data-map-failed]).
+export function showMapFailed(box: HTMLElement | null) {
+  if (!box) return;
+  const lang = document.documentElement.lang;
+  box.dataset.mapFailed = dictionary(isLanguage(lang) ? lang : "hr").mapFailed;
+}
 
 // OpenFreeMap's light map (free, no key) in the app's colours, with place
 // names in Croatian where the map has them, and without the names the
@@ -244,7 +254,7 @@ export function TripMap({
       });
       // The map's sources as a small (i), not spread over the map at first.
       m.once("load", () => box.current?.querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show"));
-    })();
+    })().catch(() => showMapFailed(box.current));
     return () => {
       cancelled = true;
       map.current?.remove();

@@ -13,6 +13,7 @@ import {
   canPlaceInCategory,
   checkSplit,
   normaliseLink,
+  MAX_AMOUNT,
   parseAmount,
   type Split,
   type SplitMode,
@@ -78,6 +79,8 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
   const name = text(form, "name") || null;
   const amount = parseAmount(text(form, "amount"));
   if (amount === null) return { error: "amount" };
+  if (amount === 0) return { error: "amount-zero" };
+  if (amount > MAX_AMOUNT) return { error: "amount-too-big" };
 
   const recurrence = trip || text(form, "recurrence") === "one_off" ? "one_off" : "monthly";
   const startMonth = recurrence === "monthly" ? optionalMonth(form, "startMonth") : null;

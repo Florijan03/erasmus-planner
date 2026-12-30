@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { dictionary } from "@/i18n/dictionary";
 import { isLanguage } from "@/plan";
 
@@ -16,12 +16,33 @@ export function OfflineSupport() {
     });
   }, []);
 
+  // Without internet a form is not sent at all (it would fail and the screen
+  // with what was typed would be lost): it stays as it is, and says so.
+  const [stopped, setStopped] = useState(false);
+  useEffect(() => {
+    const onSubmit = (e: SubmitEvent) => {
+      if (navigator.onLine) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      setStopped(true);
+    };
+    document.addEventListener("submit", onSubmit, { capture: true });
+    return () => document.removeEventListener("submit", onSubmit, { capture: true });
+  }, []);
+  // Back online, the next time offline starts with the plain notice.
+  const [wasOnline, setWasOnline] = useState(online);
+  if (online !== wasOnline) {
+    setWasOnline(online);
+    if (online) setStopped(false);
+  }
+
   if (online) return null;
   // Only shown in the browser; the screen sets <html lang> to the Student's language.
   const lang = document.documentElement.lang;
+  const t = dictionary(isLanguage(lang) ? lang : "hr");
   return (
-    <p className="offline-notice" role="status">
-      {dictionary(isLanguage(lang) ? lang : "hr").offline}
+    <p className="offline-notice" role={stopped ? "alert" : "status"}>
+      {stopped ? t.offlineNotSaved : t.offline}
     </p>
   );
 }

@@ -8,6 +8,7 @@ import { itemsOutside, tripDayCount, type IsoDate, type PlanItem } from "@/plan"
 import { setTripDates, type DatesState } from "../actions";
 import { DateRangeField, type OtherTrip } from "../DateRangeField";
 import styles from "../trip.module.css";
+import { keepOnFailure, sendKeeping } from "@/components/keepOnFailure";
 
 // A Trip without dates: "Odredi datume" opens the calendar in a sheet from
 // the bottom, with the other Trips on it, and saves just the dates. Dates
@@ -33,7 +34,7 @@ export function SetDates({
   const days = picked ? tripDayCount({ startsOn: picked.start, endsOn: picked.end }) : dayCount;
   const gone = Array.from({ length: Math.max(0, dayCount - days) }, (_, i) => days + i + 1);
   const shorter = gone.length > 0 ? t.dates.shorter(dayCount, gone, itemsOutside(items, days).map((i) => i.name)) : null;
-  const [state, save, saving] = useActionState<DatesState, FormData>(setTripDates, {});
+  const [state, save, saving] = useActionState<DatesState, FormData>(keepOnFailure(setTripDates, { error: "spremanje" } as DatesState), {});
 
   // Closed again when Next.js hides the page.
   useLayoutEffect(() => () => setOpen(false), []);
@@ -57,7 +58,7 @@ export function SetDates({
       {open && (
         <Sheet label={t.trip.setDates} onClose={close}>
           <h2 className={styles.sheetTitle}>{t.trip.setDates}</h2>
-          <form action={save} className={styles.datesForm}>
+          <form onSubmit={sendKeeping(save)} className={styles.datesForm}>
             <input type="hidden" name="tripId" value={tripId} />
             <DateRangeField min={min} max={max} otherTrips={otherTrips} inline onPicked={setPicked} />
             {shorter && (

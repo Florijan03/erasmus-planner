@@ -1,11 +1,11 @@
 "use client";
 
-import { formatMoney, formatWholeEuros, tripView, type StayPlan } from "@/plan";
+import { formatMoney, tripView, type StayPlan } from "@/plan";
 import { useI18n } from "@/i18n/I18n";
 import { PaidBar, usePaidPlan } from "./Payments";
 import styles from "./Payments.module.css";
 
-// Above a Trip's Costs: how much of my part is paid.
+// Above a Trip's Costs: how much of my part is paid, both to the cent.
 export function TripPaid({ plan, viewerId, tripId }: { plan: StayPlan; viewerId: string; tripId: string }) {
   const { lang, t } = useI18n();
   const { myTotal, myPaid } = tripView(usePaidPlan(plan), viewerId, tripId);
@@ -16,7 +16,7 @@ export function TripPaid({ plan, viewerId, tripId }: { plan: StayPlan; viewerId:
       <span>
         {myPaid >= myTotal
           ? `✓ ${t.paid.allDone}`
-          : t.paid.paidOf(formatMoney(myPaid, lang).replace(/\s?€$/, ""), formatWholeEuros(myTotal, lang))}
+          : t.paid.paidOf(formatMoney(myPaid, lang).replace(/\s?€$/, ""), formatMoney(myTotal, lang))}
       </span>
     </div>
   );
