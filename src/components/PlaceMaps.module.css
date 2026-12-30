@@ -72,25 +72,33 @@
   height: 100%;
 }
 
+/* Over the map's canvas in every browser (some draw a WebGL canvas in a
+   rounded box over what follows it): a layer of its own. */
 .centrePin {
   position: absolute;
   left: 50%;
   top: 50%;
+  z-index: 3;
   width: 30px;
   height: 40px;
-  translate: -50% -100%;
+  transform: translate(-50%, -100%);
   pointer-events: none;
   filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.25));
+}
+
+.centrePin path {
+  fill: var(--trip, var(--tile));
 }
 
 .shadow {
   position: absolute;
   left: 50%;
   top: 50%;
+  z-index: 3;
   width: 10px;
   height: 4px;
   border-radius: 50%;
-  translate: -50% -50%;
+  transform: translate(-50%, -50%);
   background: rgb(0 0 0 / 0.3);
   pointer-events: none;
 }

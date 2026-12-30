@@ -234,7 +234,7 @@ export function PinMap({
       <div ref={box} className={styles.map} style={{ height: "100%" }} />
       <span className={styles.shadow} aria-hidden />
       <svg className={styles.centrePin} viewBox="0 0 30 40" aria-hidden>
-        <path d="M15 39S2 24 2 14.5a13 13 0 0 1 26 0C28 24 15 39 15 39z" fill="var(--trip, var(--tile))" stroke="#fff" strokeWidth="2" />
+        <path d="M15 39S2 24 2 14.5a13 13 0 0 1 26 0C28 24 15 39 15 39z" stroke="#fff" strokeWidth="2" />
         <circle cx="15" cy="14.5" r="5" fill="#fff" />
       </svg>
     </div>

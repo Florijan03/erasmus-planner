@@ -1071,12 +1071,17 @@
   font-weight: 400;
 }
 
+/* As wide as the sheet, whatever the number of days: more days scroll
+   sideways in the row, never the sheet (inline-size containment keeps the
+   row from widening what holds it). */
 .dayRow {
   display: flex;
   gap: 6px;
   margin: 0 -20px;
   padding: 0 20px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  contain: inline-size;
   scrollbar-width: none;
 }
 
