@@ -80,20 +80,40 @@ async function startMap(box: HTMLDivElement, centre: PlanPlace, zoom: number) {
   return { maplibregl, map };
 }
 
-// Calls `onPress` when the map is pressed and held without moving (a phone has
-// no right click); on a computer a right click does the same.
-function onLongPress(map: MapLibreMap, onPress: (at: PlanPlace) => void) {
+// Calls `onPress` when the map is pressed and held without moving, by a
+// finger or the mouse; on a computer a right click does the same. Tells
+// whether the click that ends a hold is the hold's (and no tap of its own).
+function onLongPress(map: MapLibreMap, onPress: (at: PlanPlace) => void): () => boolean {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let held = false;
   const stop = () => clearTimeout(timer);
+  const hold = (at: { lat: number; lng: number }) => {
+    stop();
+    held = false;
+    timer = setTimeout(() => {
+      held = true;
+      onPress({ lat: at.lat, lng: at.lng });
+    }, 550);
+  };
   map.on("touchstart", (e) => {
     stop();
-    if (e.originalEvent.touches.length !== 1) return;
-    timer = setTimeout(() => onPress({ lat: e.lngLat.lat, lng: e.lngLat.lng }), 550);
+    if (e.originalEvent.touches.length === 1) hold(e.lngLat);
+  });
+  map.on("mousedown", (e) => {
+    stop();
+    // On the map itself, not on a pin over it.
+    if (e.originalEvent.button === 0 && (e.originalEvent.target as Element).tagName === "CANVAS") hold(e.lngLat);
   });
   map.on("touchend", stop);
   map.on("touchcancel", stop);
+  map.on("mouseup", stop);
   map.on("movestart", stop);
   map.on("contextmenu", (e) => onPress({ lat: e.lngLat.lat, lng: e.lngLat.lng }));
+  return () => {
+    const was = held;
+    held = false;
+    return was;
+  };
 }
 
 // A Trip's plan on a map of its city: the items with a place, an optional
@@ -146,9 +166,9 @@ export function PlanMap({
         for (const item of items) bounds.extend([item.lng, item.lat]);
         m.fitBounds(bounds, { padding: 48, duration: 0, maxZoom: 15 });
       } else if (items.length === 1 && !spot) m.jumpTo({ center: [items[0].lng, items[0].lat], zoom: 14 });
-      onLongPress(m, (at) => handlers.current.onPress?.(at));
+      const wasHeld = onLongPress(m, (at) => handlers.current.onPress?.(at));
       m.on("click", (e) => {
-        if (!handlers.current.onTap) return;
+        if (wasHeld() || !handlers.current.onTap) return;
         const { x, y } = e.point;
         const [poi] = m.getLayer(POI_LABEL)
           ? m.queryRenderedFeatures([[x - 12, y - 12], [x + 12, y + 12]], { layers: [POI_LABEL] })

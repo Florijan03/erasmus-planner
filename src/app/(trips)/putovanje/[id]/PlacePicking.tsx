@@ -108,7 +108,7 @@ export function Combo({ field, children }: { field: React.ReactNode; children: (
   );
 }
 
-// The suggestions under a name, and always the way to a pin by hand.
+// The suggestions under a name, and the way to a pin by hand where there is one.
 export function Suggestions({
   search,
   onPick,
@@ -117,7 +117,7 @@ export function Suggestions({
 }: {
   search: ReturnType<typeof useNearSearch>;
   onPick: (spot: Spot) => void;
-  onByHand: () => void;
+  onByHand?: () => void; // put a pin by hand, where there is that
   onClose?: () => void; // the list's ✕
 }) {
   const { t } = useI18n();
@@ -148,10 +148,12 @@ export function Suggestions({
           ))}
         </>
       )}
-      <button type="button" className={styles.byHand} onClick={onByHand}>
-        <PinGlyph />
-        {s.byHand}
-      </button>
+      {onByHand && (
+        <button type="button" className={styles.byHand} onClick={onByHand}>
+          <PinGlyph />
+          {s.byHand}
+        </button>
+      )}
     </div>
   );
 }

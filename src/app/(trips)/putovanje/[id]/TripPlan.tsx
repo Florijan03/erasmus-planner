@@ -8,7 +8,7 @@ import { type CSSProperties, useActionState, useEffect, useLayoutEffect, useOpti
 import { Sheet } from "@/components/CostSheet";
 import { menuTop } from "@/components/menuPlace";
 import { useRoomy } from "@/components/Panes";
-import { PinMap, PlanMap, type MapItem } from "@/components/PlaceMaps";
+import { PlanMap, type MapItem } from "@/components/PlaceMaps";
 import { useI18n } from "@/i18n/I18n";
 import {
   BOOKING,
@@ -917,8 +917,7 @@ function PlanMapView({
   const centre = where.near ?? placed[0] ?? where.home ?? VALENCIA;
   const [query, setQuery] = useState("");
   const [looking, setLooking] = useState<Spot | null>(null);
-  const [pinning, setPinning] = useState(false);
-  const [naming, setNaming] = useState<PlanPlace | null>(null); // a pin put by hand, waiting for its name
+  const [naming, setNaming] = useState<PlanPlace | null>(null); // a spot pressed on the map, waiting for its name
   const [full, setFull] = useState(false);
   // Not found still over the whole screen when coming back to the Trip.
   useLayoutEffect(() => () => setFull(false), []);
@@ -933,7 +932,7 @@ function PlanMapView({
           <Combo
             field={<input className={styles.search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={s.searchPlaceholder} placeholder={s.searchPlaceholder} autoComplete="off" />}
           >
-            {(close) => !looking && <Suggestions search={search} onPick={setLooking} onByHand={() => setPinning(true)} onClose={close} />}
+            {(close) => !looking && <Suggestions search={search} onPick={setLooking} onClose={close} />}
           </Combo>
         </div>
       )}
@@ -950,10 +949,6 @@ function PlanMapView({
             name ? setLooking({ name, kind: null, area: null, city: null, ...at }) : setNaming(at)
           }
         />
-        <button type="button" className={styles.putPin} onClick={() => setPinning(true)}>
-          <PinGlyph size={15} />
-          {s.putPin}
-        </button>
         <button
           type="button"
           className={styles.fullButton}
@@ -975,23 +970,6 @@ function PlanMapView({
         </>
       )}
 
-      {pinning && (
-        <Sheet label={s.putPin} onClose={() => setPinning(false)}>
-          {/* The pin and its name in one sheet. */}
-          <NewPlace
-            tripId={tripId}
-            spot={null}
-            at={centre}
-            day={day}
-            pin={{ faint: placed }}
-            onDone={() => {
-              setPinning(false);
-              setQuery("");
-              added();
-            }}
-          />
-        </Sheet>
-      )}
       {(looking || naming) && (
         <Sheet
           label={s.nameTitle}
@@ -1022,22 +1000,18 @@ function PlanMapView({
 function NewPlace({
   tripId,
   spot,
-  at: given,
+  at,
   day,
-  pin,
   onDone,
 }: {
   tripId: string;
   spot: Spot | null;
   at: PlanPlace;
   day: number | null; // the day being looked at, where it goes
-  pin?: { faint: MapItem[] }; // put by hand here: the map to move under the pin
   onDone: () => void;
 }) {
   const { t } = useI18n();
   const s = t.spot;
-  const [moved, setMoved] = useState(given);
-  const at = pin ? moved : given;
   const [name, setName] = useState(spot?.name ?? "");
   const [kind, setKind] = useState<PlanKind>("visit");
   const [failed, setFailed] = useState(false);
@@ -1045,7 +1019,7 @@ function NewPlace({
   // A pin without a name: the names right there, to take one with a tap.
   const [nearby, setNearby] = useState<Spot[]>([]);
   useEffect(() => {
-    if (spot || pin) return;
+    if (spot) return;
     let gone = false;
     lookHere(at).then(({ spots }) => !gone && setNearby(spots.slice(0, 3)));
     return () => {
@@ -1065,15 +1039,7 @@ function NewPlace({
         });
       }}
     >
-      <h2 className={styles.sheetTitle}>{spot ? s.confirm : pin ? s.putPin : s.nameTitle}</h2>
-      {pin && (
-        <>
-          <p className={styles.pinHint}>{s.pinHint}</p>
-          <div className={styles.pinMap}>
-            <PinMap start={given} faint={pin.faint} onCentre={setMoved} />
-          </div>
-        </>
-      )}
+      <h2 className={styles.sheetTitle}>{spot ? s.confirm : s.nameTitle}</h2>
       {spot && <p className={styles.pinHint}>{[spot.kind, spot.area].filter(Boolean).join(" · ")}</p>}
       <input value={name} onChange={(e) => setName(e.target.value)} placeholder={s.namePlaceholder} aria-label={s.namePlaceholder} required autoComplete="off" />
       {nearby.length > 0 && (

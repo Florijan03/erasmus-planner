@@ -579,24 +579,6 @@
   position: relative;
 }
 
-.putPin {
-  position: absolute;
-  left: 10px;
-  bottom: 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--tile);
-  font-weight: 600;
-  font-size: 14px;
-  white-space: nowrap;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.16);
-}
-
 /* A field whose suggestions drop over what is below it and scroll on their own. */
 .combo {
   position: relative;
@@ -702,10 +684,6 @@
 
 .mapFull {
   --full-top: env(safe-area-inset-top);
-}
-
-.mapFull .putPin {
-  bottom: calc(24px + env(safe-area-inset-bottom));
 }
 
 /* Names right at a pin put by hand, to take one with a tap. */
@@ -1169,9 +1147,10 @@
     height: calc(100dvh - 81px - 48px);
   }
 
-  /* Sticky, so a sheet opened from its map is drawn in its layer: over the
-     bar of days only when the whole layer is. */
-  .beside:has([role="dialog"]) {
+  /* Sticky, so whatever its map opens (a sheet, the map over the whole
+     screen) is drawn in its layer: over the bar of days, the top bar and
+     the ⊟ of the list only when the whole layer is. */
+  .beside:has([role="dialog"], .mapFull) {
     z-index: 45;
   }
 
@@ -1200,10 +1179,5 @@
   .mapBeside .fullButton {
     top: 16px;
     right: 14px;
-  }
-
-  .mapBeside .putPin {
-    left: 14px;
-    bottom: 14px;
   }
 }
