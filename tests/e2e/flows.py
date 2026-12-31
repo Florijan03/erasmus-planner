@@ -163,12 +163,12 @@ with browser() as b:
         page.wait_for_timeout(5000)
         canvas = page.locator(".maplibregl-canvas").first
         box = canvas.bounding_box()
-        # A click on the map beside the list opens it over the whole screen (as
-        # its hint says); there, "Granada" as the map of Spain first opens
-        # (1440 × 900, from the tall map beside).
+        # A click on the map beside the list opens it over the whole screen
+        # under the top bar (as its hint says); there, "Granada" as the map of
+        # Spain first opens (1440 × 900, from the tall map beside).
         page.mouse.click(box["x"] + 300, box["y"] + 200)
         page.wait_for_timeout(3000)
-        page.mouse.click(653, 693)
+        page.mouse.click(653, 734)
         sheet = page.get_by_role("dialog")
         try:
             sheet.wait_for(timeout=8000)

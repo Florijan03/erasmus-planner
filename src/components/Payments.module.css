@@ -17,11 +17,22 @@
   border-radius: 50%;
   border: 1.75px solid var(--trip, var(--tile));
   color: var(--on-tile);
-  transition: background-color 0.15s, border-color 0.15s;
+  transition: background-color 0.18s, border-color 0.18s, scale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .tick svg {
   opacity: 0;
+}
+
+/* Ticked: the circle fills and pops, then the check is drawn. */
+.tick path {
+  stroke-dasharray: 22;
+  stroke-dashoffset: 22;
+  transition: stroke-dashoffset 0.28s 0.08s var(--ease-out);
+}
+
+.on path {
+  stroke-dashoffset: 0;
 }
 
 .on > span {
@@ -49,7 +60,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tick > span {
+  .tick > span,
+  .tick path {
     transition: none;
   }
 }
@@ -68,6 +80,7 @@
   height: 100%;
   border-radius: 99px;
   background: var(--paid);
+  transition: width 0.6s var(--ease-out);
 }
 
 /* A list row with the circle in front. */

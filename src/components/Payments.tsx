@@ -104,7 +104,7 @@ export function PaidItem({
 }) {
   const paid = useIsPaid(cost, month, plan);
   return (
-    <li className={`${styles.item} ${paid ? paidClassName : ""}`}>
+    <li className={`${styles.item} ${paid ? paidClassName : ""}`} data-cost={cost.id}>
       {mine && month ? (
         <PaidTick cost={cost} month={month} name={cost.name} plan={plan} />
       ) : (

@@ -191,6 +191,13 @@
   background: linear-gradient(transparent, var(--bg) 30%);
 }
 
+/* In a sheet over the screen, at the bottom of the sheet. */
+:global([role="dialog"]) .actions {
+  bottom: 0;
+  padding-bottom: 20px;
+  background: linear-gradient(transparent, var(--card) 30%);
+}
+
 .save {
   width: 100%;
   padding: 14px;
@@ -506,6 +513,15 @@
   .form .actions {
     justify-self: end;
     min-width: 260px;
+  }
+
+  /* In the panel over a Trip: one column, Spremi across it. */
+  :global([role="dialog"]) .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :global([role="dialog"]) .form .actions {
+    justify-self: stretch;
   }
 }
 

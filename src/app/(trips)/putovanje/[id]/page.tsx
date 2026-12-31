@@ -33,7 +33,7 @@ async function Trip({ params, searchParams }: PageProps<"/putovanje/[id]">) {
   // Asked where it goes, with what its name finds, until someone answers.
   const [home, placeSuggestions] = await Promise.all([
     cityPlace(mine.stay.city),
-    needsPlace(trip) ? searchPlaces(trip.name, student.language) : [],
+    needsPlace(trip) ? searchPlaces(trip.name, student.language, { quick: true }) : [],
   ]);
 
   return (

@@ -8,15 +8,13 @@ import { azulejoStyle, POI_LABEL, showMapFailed } from "./TripMap";
 import styles from "./PlaceMaps.module.css";
 
 // A plan item on a map: a small round pin in its Trip's colour with its kind's
-// sign; booked has a ring, done is faded.
+// sign, the same for every item of a kind.
 export type MapItem = {
   id: string;
   name: string;
   kind: PlanKind;
   status: PlanStatus;
   colour: string;
-  badge?: number; // its day, on the map of every day
-  loose?: boolean; // in no day yet: drawn hollow, dashed
 } & PlanPlace;
 
 const GLYPHS: Record<PlanKind, string> = {
@@ -26,22 +24,17 @@ const GLYPHS: Record<PlanKind, string> = {
   other: '<circle cx="7" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="17" cy="12" r="1.2"/>',
 };
 
-export function itemMarker(item: MapItem): HTMLButtonElement {
+// `order` staggers the pins as they drop onto a map that just opened.
+export function itemMarker(item: MapItem, order = 0): HTMLButtonElement {
   const el = document.createElement("button");
   el.type = "button";
-  el.className = [
-    styles.item,
-    item.status === "booked" ? styles.booked : "",
-    item.status === "to_book" ? styles.toBook : "",
-    item.status === "done" ? styles.done : "",
-    item.loose ? styles.loose : "",
-  ].join(" ");
+  el.className = styles.item;
   el.style.setProperty("--c", item.colour);
+  el.style.setProperty("--i", String(Math.min(order, 12)));
   el.setAttribute("aria-label", item.name);
-  el.title = item.name;
   el.innerHTML =
-    `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="${item.loose ? "currentColor" : "#fff"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[item.kind]}</svg>` +
-    (item.badge ? `<i aria-hidden="true">${item.badge}</i>` : "");
+    `<span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[item.kind]}</svg></span>` +
+    `<b aria-hidden="true">${item.name.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</b>`;
   return el;
 }
 
@@ -71,8 +64,10 @@ async function startMap(box: HTMLDivElement, centre: PlanPlace, zoom: number) {
     pitchWithRotate: false,
   });
   map.touchZoomRotate.disableRotation();
-  // Zooming with + and − as on any map, and following its box when it grows.
-  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+  // Zooming with + and − as on any map (with a mouse; a finger pinches),
+  // and following its box when it grows.
+  if (window.matchMedia("(pointer: fine)").matches)
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
   const resize = new ResizeObserver(() => map.resize());
   resize.observe(box);
   map.once("remove", () => resize.disconnect());
@@ -118,12 +113,15 @@ function onLongPress(map: MapLibreMap, onPress: (at: PlanPlace) => void): () => 
 
 // A Trip's plan on a map of its city: the items with a place, an optional
 // dropped pin (a suggestion being looked at), tapping an item, and pressing
-// and holding to put a pin by hand.
+// and holding to put a pin by hand. The item pointed at in the plan beside
+// it (`hot`) is lifted, and pointing at a pin tells which (`onHover`).
 export function PlanMap({
   items,
   centre,
   spot,
   height = 300,
+  hot = null,
+  onHover,
   onItem,
   onPress,
   onTap,
@@ -132,6 +130,8 @@ export function PlanMap({
   centre: PlanPlace; // the Trip's place, or home when it has none
   spot?: PlanPlace | null;
   height?: number | string;
+  hot?: string | null;
+  onHover?: (id: string | null) => void;
   onItem?: (id: string) => void;
   onPress?: (at: PlanPlace) => void;
   onTap?: (at: PlanPlace & { name?: string }) => void; // a name on the map, or any spot
@@ -140,9 +140,10 @@ export function PlanMap({
   const map = useRef<MapLibreMap | null>(null);
   const lib = useRef<Maplibre | null>(null);
   const dropped = useRef<Marker | null>(null);
-  const handlers = useRef({ onItem, onPress, onTap });
+  const pins = useRef(new Map<string, HTMLElement>());
+  const handlers = useRef({ onItem, onPress, onTap, onHover });
   useEffect(() => {
-    handlers.current = { onItem, onPress, onTap };
+    handlers.current = { onItem, onPress, onTap, onHover };
   });
 
   useEffect(() => {
@@ -153,14 +154,18 @@ export function PlanMap({
       if (gone) return m.remove();
       map.current = m;
       lib.current = maplibregl;
-      for (const item of items) {
-        const el = itemMarker(item);
+      items.forEach((item, order) => {
+        const el = itemMarker(item, order);
         el.addEventListener("click", (e) => {
           e.stopPropagation();
           handlers.current.onItem?.(item.id);
         });
+        el.addEventListener("mouseenter", () => handlers.current.onHover?.(item.id));
+        el.addEventListener("mouseleave", () => handlers.current.onHover?.(null));
+        pins.current.set(item.id, el);
         new maplibregl.Marker({ element: el }).setLngLat([item.lng, item.lat]).addTo(m);
-      }
+      });
+      liftPin(hotRef.current);
       if (items.length > 1 && !spot) {
         const bounds = new maplibregl.LngLatBounds([items[0].lng, items[0].lat], [items[0].lng, items[0].lat]);
         for (const item of items) bounds.extend([item.lng, item.lat]);
@@ -202,6 +207,15 @@ export function PlanMap({
     showSpot(spot ?? null);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the spot only
   }, [spot?.lat, spot?.lng]);
+
+  const hotRef = useRef(hot);
+  function liftPin(id: string | null) {
+    for (const [pinId, el] of pins.current) el.classList.toggle(styles.hot, pinId === id);
+  }
+  useEffect(() => {
+    hotRef.current = hot;
+    liftPin(hot);
+  }, [hot]);
 
   return <div ref={box} className={styles.map} style={{ height }} />;
 }

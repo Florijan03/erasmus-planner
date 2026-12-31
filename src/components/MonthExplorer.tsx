@@ -127,7 +127,8 @@ export function MonthExplorer({ plan: given, viewerId, categoryNames }: Props) {
                 {/* A ring round the orange, green as far as the month is paid. */}
                 <svg className={styles.ring} viewBox="0 0 56 56" width="56" height="56" aria-hidden>
                   <circle cx="28" cy="28" r="26" pathLength="100" />
-                  {paid > 0 && <circle cx="28" cy="28" r="26" pathLength="100" strokeDasharray={`${total ? (paid / total) * 100 : 0} 100`} />}
+                  {/* Always there, so a payment grows it rather than drawing it anew. */}
+                  <circle cx="28" cy="28" r="26" pathLength="100" strokeDasharray={`${total ? (paid / total) * 100 : 0} 100`} opacity={paid > 0 ? 1 : 0} />
                 </svg>
                 {done && (
                   <span className={styles.badge}>

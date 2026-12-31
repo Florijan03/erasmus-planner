@@ -15,7 +15,7 @@
   background: var(--ink);
   color: var(--bg);
   font-size: 14px;
-  animation: toastUp 0.2s ease;
+  animation: toastUp 0.38s var(--ease-out);
 }
 
 .toast span {
@@ -36,7 +36,7 @@
 @keyframes toastUp {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(24px);
   }
 }
 

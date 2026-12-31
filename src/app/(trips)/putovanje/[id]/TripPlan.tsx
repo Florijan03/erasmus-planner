@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { type CSSProperties, useActionState, useEffect, useLayoutEffect, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { Sheet } from "@/components/CostSheet";
+import { SearchField } from "@/components/SearchField";
+import { useTripCost } from "./TripCost";
 import { menuTop } from "@/components/menuPlace";
 import { useRoomy } from "@/components/Panes";
 import { showToast } from "@/components/Toast";
@@ -45,23 +47,10 @@ type Where = { near: PlanPlace | null; home: PlanPlace | null; colour: string };
 
 const VALENCIA: PlanPlace = { lat: 39.4699, lng: -0.3763 };
 
-// The items with a place, as pins; `days` numbers each with its day and
-// draws those in no day hollow (the map of every day).
-function mapItems(items: PlanItem[], colour: string, days = false): MapItem[] {
+// The items with a place, as pins.
+function mapItems(items: PlanItem[], colour: string): MapItem[] {
   return items.flatMap((item) =>
-    item.place
-      ? [
-          {
-            id: item.id,
-            name: item.name,
-            kind: item.kind,
-            status: item.status,
-            colour,
-            ...(days ? { badge: item.day ?? undefined, loose: !item.day } : {}),
-            ...item.place,
-          },
-        ]
-      : [],
+    item.place ? [{ id: item.id, name: item.name, kind: item.kind, status: item.status, colour, ...item.place }] : [],
   );
 }
 
@@ -202,7 +191,13 @@ export function TripPlan({
   const inPick = (item: PlanItem) =>
     pick === "all" || (pick === "none" ? !item.day : item.day === pick);
 
-  const roomy = useRoomy() && wide;
+  // The plan and its map side by side: on a wide computer screen, or with
+  // the list of Trips put away.
+  const listAway = useRoomy();
+  const wideScreen = useMedia("(min-width: 1280px)");
+  const roomy = (listAway || wideScreen) && wide;
+  // The item pointed at in the plan, lifted on the map beside it, and back.
+  const [hot, setHot] = useState<string | null>(null);
   const open = (id: string, how?: "edit" | "place") => {
     setOpenId(id);
     setOpenHow(how);
@@ -292,7 +287,9 @@ export function TripPlan({
             return (
               <li
                 key={item.id}
-                className={[isDone ? styles.done : "", dragged === item.id ? styles.dragged : ""].join(" ")}
+                className={[isDone ? styles.done : "", dragged === item.id ? styles.dragged : "", hot === item.id ? styles.hot : ""].join(" ")}
+                onMouseEnter={roomy && item.place ? () => setHot(item.id) : undefined}
+                onMouseLeave={roomy && item.place ? () => setHot(null) : undefined}
                 draggable={canDrag}
                 onDragStart={(e) => {
                   e.dataTransfer.setData("text/plain", item.name);
@@ -413,17 +410,14 @@ export function TripPlan({
     <PlanMapView
       items={shown}
       pick={pick}
-      legend={
-        pick === "all"
-          ? p.mapAll
-          : shown.some((i) => inPick(i) && i.place)
-            ? p.mapDay(label(pickedDay), shown.filter((i) => inPick(i) && i.place).length)
-            : p.mapDayEmpty
-      }
+      empty={pick !== "all" && !shown.some((i) => inPick(i) && i.place)}
       day={pickedDay}
+      days={days}
       tripId={tripId}
       where={where}
       beside={roomy}
+      hot={hot}
+      onHover={setHot}
       onOpen={(id) => open(id)}
       onAdded={(day) => showToast({ text: p.addedTo(label(day)) })}
     />
@@ -431,44 +425,43 @@ export function TripPlan({
   // How much is done is on the Plan tab itself (see TripTabs).
   return (
     <>
-      {/* On a computer "Dodaj u plan" above the plan, on the right. */}
-      {wide && (
-        <div className={styles.progressAdd}>
-          <span />
-          <button type="button" className={`btn ${styles.deskAddButton}`} onClick={() => onAddingChange(true)}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-            {p.add}
-          </button>
-        </div>
-      )}
       {/* With the whole width (a computer, the list of Trips put away) the
           plan is on the left and its map down the right; else the list or
           the map, the map there even before the first item, to start from a pin. */}
       <div ref={top} className={styles.stripTop} />
       <div className={stuck ? `${styles.strip} ${styles.stuck}` : styles.strip}>
-        {roomy ? (
-          bar
-        ) : (
-          // The days, and the map as one button at the end of their row.
-          <div className={styles.stripRow}>
-            {bar}
+        {/* The days, then the map as one button (unless it is beside the
+            plan) and on a computer "Dodaj u plan", at the end of their row. */}
+        <div className={styles.stripRow}>
+          {bar}
+          {!roomy && (
             <button
               type="button"
               className={styles.mapToggle}
               aria-pressed={view === "map"}
               aria-label={t.spot.map}
               title={t.spot.map}
-              onClick={() => setView(view === "map" ? "list" : "map")}
+              onClick={() => {
+                setView(view === "map" ? "list" : "map");
+                // The map whole on the screen, under the row of days.
+                if (view === "list") top.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+              }}
             >
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
                 <path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" />
                 <path d="M9 4v13.5M15 6.5V20" />
               </svg>
             </button>
-          </div>
-        )}
+          )}
+          {wide && (
+            <button type="button" className={`btn ${styles.deskAddButton}`} onClick={() => onAddingChange(true)}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              {p.add}
+            </button>
+          )}
+        </div>
       </div>
       {notice && moved.length > 0 && (
         <div className={styles.leftOut} role="status">
@@ -497,10 +490,12 @@ export function TripPlan({
             <div className={styles.besideMap}>{mapView}</div>
           </div>
         </>
-      ) : view === "map" ? (
-        mapView
       ) : (
-        listView
+        // The map comes up from below in place of the list, and the list
+        // settles back in place of the map.
+        <div key={view} className={view === "map" ? styles.mapIn : styles.listIn}>
+          {view === "map" ? mapView : listView}
+        </div>
       )}
 
       {adding && (
@@ -726,6 +721,7 @@ function ItemSheet({
 }) {
   const { lang, t } = useI18n();
   const p = t.plan;
+  const openCost = useTripCost();
   const [editing, setEditing] = useState(start === "edit");
   const [confirming, setConfirming] = useState(false);
   const [deleting, startDeleting] = useTransition();
@@ -815,10 +811,18 @@ function ItemSheet({
                 {p.editCost}
               </Link>
             ) : (
-              <Link href={`/trosak/novi?putovanje=${tripId}&stavka=${item.id}`} className={styles.primary} onClick={onClose}>
+              // Over the Trip, as its other new Costs (see TripCost).
+              <button
+                type="button"
+                className={styles.primary}
+                onClick={() => {
+                  onClose();
+                  openCost.openFor(item);
+                }}
+              >
                 <span className={styles.euro} aria-hidden>€</span>
                 {p.toCost}
-              </Link>
+              </button>
             )}
             {confirming ? (
               <>
@@ -930,7 +934,7 @@ function ItemPlace({
       {mode === "search" && (
         <>
           <Combo
-            field={<input className={styles.search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={s.searchPlaceholder} placeholder={s.searchPlaceholder} autoComplete="off" />}
+            field={<SearchField type="search" className={styles.search} value={query} onValue={setQuery} aria-label={s.searchPlaceholder} placeholder={s.searchPlaceholder} autoComplete="off" />}
           >
             {(close) => !looking && <Suggestions search={search} onPick={setLooking} onByHand={() => setMode("pin")} onClose={close} />}
           </Combo>
@@ -947,21 +951,27 @@ function ItemPlace({
 function PlanMapView({
   items,
   pick,
-  legend,
+  empty,
   day,
+  days,
   tripId,
   where,
   beside,
+  hot,
+  onHover,
   onOpen,
   onAdded,
 }: {
   items: PlanItem[];
-  pick: DayPick; // every day (each pin with its day's number), no day, or one day
-  legend: string;
-  day: number | null; // where a place added here goes
+  pick: DayPick; // every day, no day, or one day
+  empty: boolean; // the day picked has no places
+  day: number | null; // the day being looked at: where a place added here goes, unless another is picked
+  days: PlanDay[];
   tripId: string;
   where: Where;
   beside: boolean; // down the right of a computer's screen, beside the plan
+  hot: string | null; // the item pointed at in the plan
+  onHover: (id: string | null) => void;
   onOpen: (id: string) => void;
   onAdded: (day: number | null) => void;
 }) {
@@ -970,7 +980,6 @@ function PlanMapView({
   const placed = mapItems(
     items.filter((item) => pick === "all" || (pick === "none" ? !item.day : item.day === pick)),
     where.colour,
-    typeof pick !== "number",
   );
   const centre = where.near ?? placed[0] ?? where.home ?? VALENCIA;
   const [query, setQuery] = useState("");
@@ -981,26 +990,30 @@ function PlanMapView({
   useLayoutEffect(() => () => setFull(false), []);
   const search = useNearSearch(looking ? "" : query, where.near);
 
-  const added = () => onAdded(day);
 
   return (
     <div className={beside ? `${styles.mapView} ${styles.mapBeside}` : styles.mapView}>
       {where.near && (
         <div className={beside ? styles.besideSearch : undefined}>
           <Combo
-            field={<input className={styles.search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={s.searchPlaceholder} placeholder={s.searchPlaceholder} autoComplete="off" />}
+            field={<SearchField type="search" className={styles.search} value={query} onValue={setQuery} aria-label={s.searchPlaceholder} placeholder={s.searchPlaceholder} autoComplete="off" />}
           >
             {(close) => !looking && <Suggestions search={search} onPick={setLooking} onClose={close} />}
           </Combo>
         </div>
       )}
+      {/* What to do, over the map on a phone (on a computer the map says it
+          as it is pointed at). */}
+      {!beside && <p className={styles.mapHint}>{empty ? t.plan.mapDayEmpty : s.tapHint}</p>}
       <div className={full ? `${styles.mapBox} ${styles.mapFull}` : styles.mapBox}>
         <PlanMap
-          key={JSON.stringify(placed)}
+          key={JSON.stringify(placed.map((i) => [i.id, i.name, i.kind, i.lat, i.lng]))}
           items={placed}
           centre={centre}
           spot={looking ?? naming}
-          height={full || beside ? "100%" : 340}
+          height={full || beside ? "100%" : "clamp(340px, 58vh, 520px)"}
+          hot={hot}
+          onHover={onHover}
           onItem={onOpen}
           onPress={setNaming}
           onTap={({ name, ...at }) =>
@@ -1021,12 +1034,6 @@ function PlanMapView({
           )}
         </button>
       </div>
-      {!beside && (
-        <>
-          <p className={styles.mapCount}>{legend}</p>
-          <p className={styles.mapHint}>{s.tapHint}</p>
-        </>
-      )}
 
       {(looking || naming) && (
         <Sheet
@@ -1041,11 +1048,12 @@ function PlanMapView({
             spot={looking}
             at={(looking ?? naming)!}
             day={day}
-            onDone={() => {
+            days={days}
+            onDone={(to) => {
               setLooking(null);
               setNaming(null);
               setQuery("");
-              added();
+              onAdded(to);
             }}
           />
         </Sheet>
@@ -1059,17 +1067,21 @@ function NewPlace({
   tripId,
   spot,
   at,
-  day,
+  day: startDay,
+  days,
   onDone,
 }: {
   tripId: string;
   spot: Spot | null;
   at: PlanPlace;
-  day: number | null; // the day being looked at, where it goes
-  onDone: () => void;
+  day: number | null; // the day being looked at, picked to start with
+  days: PlanDay[];
+  onDone: (day: number | null) => void;
 }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const s = t.spot;
+  const [day, setDay] = useState(startDay);
+  const label = (d: number | null) => (d ? dayLabel(days[d - 1] ?? { day: d, date: null }, lang) : t.plan.noDay);
   const [name, setName] = useState(spot?.name ?? "");
   const [kind, setKind] = useState<PlanKind>("visit");
   const [failed, setFailed] = useState(false);
@@ -1092,7 +1104,7 @@ function NewPlace({
         e.preventDefault();
         startSaving(async () => {
           const id = await addPlanPlace(tripId, { name, kind, day, place: { lat: at.lat, lng: at.lng } });
-          if (id) onDone();
+          if (id) onDone(day);
           else setFailed(true);
         });
       }}
@@ -1121,9 +1133,10 @@ function NewPlace({
           </label>
         ))}
       </fieldset>
+      {days.length > 0 && <DayPicker days={days} value={day} onChange={setDay} label={label} />}
       {failed && <p className={styles.error} role="alert">{s.failed}</p>}
       <button type="submit" className={`btn ${styles.submit}`} disabled={saving || !name.trim()}>
-        {saving ? t.plan.saving : s.addToPlan}
+        {saving ? t.plan.saving : days.length > 0 ? s.addToPlanOn(label(day)) : s.addToPlan}
       </button>
     </form>
   );

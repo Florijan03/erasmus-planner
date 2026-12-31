@@ -108,7 +108,7 @@ export async function lookHere(at: PlanPlace): Promise<{ spots: Spot[]; town: Pl
   const student = await getCurrentStudent();
   if (!validPoint(at)) return { spots: [], town: null };
   const { spots, city } = await whatIsHere(at.lat, at.lng, student.language);
-  const towns = city ? await searchPlaces(city, student.language) : [];
+  const towns = city ? await searchPlaces(city, student.language, { quick: true }) : [];
   const town = towns.sort((a, b) => distanceKm(a, at) - distanceKm(b, at))[0];
   return { spots, town: town && distanceKm(town, at) <= 60 ? town : null };
 }

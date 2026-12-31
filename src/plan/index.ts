@@ -1,6 +1,7 @@
 // The Plan module: the domain rules of the app, with no I/O.
 // Everything outside (database, screens) talks to it only through this file.
 export { MAX_AMOUNT, parseAmount } from "./amount";
+export { kindTranslations, placeWords, withoutCaseEnding } from "./searchWords";
 export { isLanguage, LANGUAGES, type Language } from "./language";
 export {
   binCategory,

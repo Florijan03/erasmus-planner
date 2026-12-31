@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useI18n } from "@/i18n/I18n";
 import type { PlanDay, PlanItem, PlanPlace } from "@/plan";
+import { ADD_TO_PLAN } from "./EmptyTrip";
+import { useTripCost } from "./TripCost";
 import { TripPlan } from "./TripPlan";
 import styles from "./plan.module.css";
 
@@ -39,6 +40,8 @@ export function TripTabs({
 }) {
   const { t } = useI18n();
   const [tab, setTab] = useState<Tab>(initial);
+  // Which way the content came in, after a tab was chosen (none at first).
+  const [came, setCame] = useState<"left" | "right" | null>(null);
   // An item asked for from a map shows on the plan, also on a Trip already open.
   const [asked, setAsked] = useState(initialOpen);
   if (initialOpen !== asked) {
@@ -46,10 +49,21 @@ export function TripTabs({
     if (initialOpen) setTab("plan");
   }
   const [adding, setAdding] = useState(false);
+  const openCost = useTripCost();
+  // "Dodaj u plan" on an empty Trip: the plan, with its form open.
+  useEffect(() => {
+    const add = () => {
+      choose("plan");
+      setAdding(true);
+    };
+    window.addEventListener(ADD_TO_PLAN, add);
+    return () => window.removeEventListener(ADD_TO_PLAN, add);
+  });
   const done = items.filter((item) => item.status === "done").length;
   useLayoutEffect(() => () => setAdding(false), []);
 
   function choose(next: Tab) {
+    if (next !== tab) setCame(next === "plan" ? "right" : "left");
     setTab(next);
     const url = new URL(window.location.href);
     if (next === "plan") url.searchParams.set("prikaz", "plan");
@@ -59,7 +73,9 @@ export function TripTabs({
 
   return (
     <>
-      <div className={styles.tabs} role="tablist" aria-label={t.plan.tabs}>
+      <div className={styles.tabs} role="tablist" aria-label={t.plan.tabs} data-at={tab}>
+        {/* The chosen tab's card, which slides to the other. */}
+        <span className={styles.tabPill} aria-hidden />
         {(["costs", "plan"] as const).map((key) => (
           <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => choose(key)}>
             {key === "costs" ? t.plan.tabCosts : t.plan.tabPlan}
@@ -69,10 +85,10 @@ export function TripTabs({
         ))}
       </div>
 
-      <div role="tabpanel" hidden={tab !== "costs"}>
+      <div role="tabpanel" hidden={tab !== "costs"} className={tab === "costs" && came ? styles.fromLeft : undefined}>
         {costs}
       </div>
-      <div role="tabpanel" hidden={tab !== "plan"}>
+      <div role="tabpanel" hidden={tab !== "plan"} className={tab === "plan" && came ? styles.fromRight : undefined}>
         <TripPlan items={items} costIds={costIds} tripId={tripId} students={students} adding={adding} onAddingChange={setAdding} where={where} initialOpen={initialOpen} leftOut={leftOut} days={days} />
       </div>
 
@@ -81,9 +97,9 @@ export function TripTabs({
           +
         </button>
       ) : (
-        <Link href={`/trosak/novi?putovanje=${tripId}`} className="add-cost" aria-label={t.trip.addCost}>
+        <button type="button" className="add-cost" aria-label={t.trip.addCost} onClick={() => openCost.open()}>
           +
-        </Link>
+        </button>
       )}
     </>
   );

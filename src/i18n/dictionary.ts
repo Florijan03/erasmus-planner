@@ -17,6 +17,7 @@ const hr = {
   other: "Ostalo",
   goBack: "Natrag",
   close: "Zatvori",
+  clearSearch: "Obriši upisano",
   otherStudent: "drugi student",
   you: "ti",
   cancel: "Odustani",
@@ -130,6 +131,7 @@ const hr = {
     undo: "Vrati",
     restored: (name: string) => `${name} je vraćen`,
     restoreFailed: "Vraćanje nije uspjelo; trošak je u Košu.",
+    undoFailed: "Nije poništeno; trošak je i dalje spremljen.",
     notSaved: (name: string) => `Nije spremljeno · ${name}`,
   },
   failed: {
@@ -249,6 +251,7 @@ const hr = {
   map: {
     tab: "Karta",
     close: "Zatvori kartu",
+    jumpTo: "Idi na putovanje",
     hint: "Dodirni kartu za cijeli zaslon",
     deskHint: "Klikni kartu za cijeli zaslon ili naziv mjesta za plan",
     noPlace: "Bez mjesta na karti",
@@ -289,6 +292,7 @@ const hr = {
     nameTitle: "Kako se zove?",
     namePlaceholder: "Ime mjesta",
     addToPlan: "Dodaj u plan",
+    addToPlanOn: (day: string) => `Dodaj u plan · ${day}`,
     here: "Ovdje je",
     otherHere: "drugo ovdje",
     noName: "Mjesto bez imena",
@@ -308,7 +312,7 @@ const hr = {
     addLocation: "Dodaj lokaciju",
     whichTrip: "U koje putovanje?",
     openTrip: "Otvori putovanje",
-    tapHint: "Dodirni naziv ili bilo koje mjesto na karti da ga dodaš u plan.",
+    tapHint: "Dodirni mjesto na karti ili upiši ime, pa ga dodaj u plan.",
     failed: "Nije spremljeno. Pokušaj ponovno.",
   },
 
@@ -380,8 +384,6 @@ const hr = {
     noDayEmpty: "Sve je raspoređeno po danima.",
     dayEmptyShort: "Još ništa za ovaj dan.",
     noDayEmptyShort: "Sve je raspoređeno.",
-    mapAll: "Sve točke; broj je dan, iscrtkano je bez dana.",
-    mapDay: (day: string, n: number) => `${day}: ${n} ${plural("hr", n, ["mjesto", "mjesta", "mjesta"])}`,
     mapDayEmpty: "Ovaj dan nema mjesta na karti.",
     // After new dates: the items of the days that are gone, now without a day.
     leftOut: (days: number, names: string[], from: number[]) =>
@@ -497,6 +499,16 @@ const hr = {
   },
 
   trip: {
+    start: {
+      title: "Za početak",
+      lede: "Dodaj ono što već znaš: kartu za put, smještaj ili mjesto koje želiš vidjeti.",
+      cost: "Dodaj trošak",
+      costHint: "prijevoz, smještaj, hrana",
+      plan: "Dodaj u plan",
+      planHint: "što želiš vidjeti ili probati",
+      place: "Gdje je putovanje?",
+      placeHint: "da se vidi na karti",
+    },
     noDates: "datumi još nisu određeni",
     noDatesTitle: "Datumi još nisu određeni",
     setDates: "Odredi datume",
@@ -818,6 +830,7 @@ const en: Dictionary = {
   other: "Other",
   goBack: "Back",
   close: "Close",
+  clearSearch: "Clear the search",
   otherStudent: "another student",
   you: "you",
   cancel: "Cancel",
@@ -931,6 +944,7 @@ const en: Dictionary = {
     undo: "Undo",
     restored: (name: string) => `${name} is back`,
     restoreFailed: "Couldn't bring it back; the cost is in the Bin.",
+    undoFailed: "Couldn't undo it; the cost is still saved.",
     notSaved: (name: string) => `Not saved · ${name}`,
   },
   failed: {
@@ -1050,6 +1064,7 @@ const en: Dictionary = {
   map: {
     tab: "Map",
     close: "Close the map",
+    jumpTo: "Go to a trip",
     hint: "Tap the map to open it full screen",
     deskHint: "Click the map for full screen, or a place name for a plan",
     noPlace: "Not on the map",
@@ -1090,6 +1105,7 @@ const en: Dictionary = {
     nameTitle: "What is it called?",
     namePlaceholder: "Name of the place",
     addToPlan: "Add to the plan",
+    addToPlanOn: (day: string) => `Add to the plan · ${day}`,
     here: "Here is",
     otherHere: "something else here",
     noName: "A place without a name",
@@ -1109,7 +1125,7 @@ const en: Dictionary = {
     addLocation: "Add a location",
     whichTrip: "Into which trip?",
     openTrip: "Open the trip",
-    tapHint: "Tap a name or any spot on the map to add it to the plan.",
+    tapHint: "Tap a spot on the map or type a name, then add it to the plan.",
     failed: "Not saved. Try again.",
   },
 
@@ -1181,8 +1197,6 @@ const en: Dictionary = {
     noDayEmpty: "Everything is in a day.",
     dayEmptyShort: "Nothing for this day yet.",
     noDayEmptyShort: "Everything is in a day.",
-    mapAll: "Every place; the number is its day, dashed has no day.",
-    mapDay: (day: string, n: number) => `${day}: ${n} ${plural("en", n, ["place", "places"])}`,
     mapDayEmpty: "This day has no places on the map.",
     leftOut: (days: number, names: string[], from: number[]) =>
       `The trip now has ${days} ${plural("en", days, ["day", "days"])}. ` +
@@ -1295,6 +1309,16 @@ const en: Dictionary = {
   },
 
   trip: {
+    start: {
+      title: "To start",
+      lede: "Add what you already know: a ticket, a place to stay or something you want to see.",
+      cost: "Add a cost",
+      costHint: "travel, accommodation, food",
+      plan: "Add to the plan",
+      planHint: "what you want to see or try",
+      place: "Where is the trip?",
+      placeHint: "so it shows on the map",
+    },
     noDates: "dates not set yet",
     noDatesTitle: "Dates not set yet",
     setDates: "Set dates",

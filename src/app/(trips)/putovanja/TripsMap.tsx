@@ -96,6 +96,7 @@ export function TripsMap({
           spot={here?.at ?? null}
           closeSignal={closeSignal}
           height={fill ? fillHeight : undefined}
+          jumps={fill}
         />
       </div>
       )}
@@ -209,6 +210,7 @@ function HereCard({
   const [others, setOthers] = useState(false);
   // One Trip near: it is the one. Two or more (twice to Granada): asked which.
   const [tripId, setTripId] = useState(near.length === 1 ? near[0].id : null);
+  const [day, setDay] = useState<number | null>(null); // in the chosen Trip's plan
   const [failed, setFailed] = useState(false);
   const [saving, startSaving] = useTransition();
   const own = chosen >= spots.length;
@@ -219,7 +221,7 @@ function HereCard({
 
   function add(to: MapTrip) {
     startSaving(async () => {
-      const id = await addPlanPlace(to.id, { name, kind: "visit", place: where });
+      const id = await addPlanPlace(to.id, { name, kind: "visit", day: to.id === tripId ? day : null, place: where });
       if (id) onAdded({ id, tripId: to.id, name, trip: to.name });
       else setFailed(true);
     });
@@ -274,11 +276,35 @@ function HereCard({
       {near.length > 1 && (
         <div className={styles.tripChips} role="radiogroup" aria-label={s.whichTrip}>
           {near.map((x) => (
-            <button key={x.id} type="button" role="radio" aria-checked={x.id === tripId} style={{ "--c": x.colour } as React.CSSProperties} onClick={() => setTripId(x.id)}>
+            <button
+              key={x.id}
+              type="button"
+              role="radio"
+              aria-checked={x.id === tripId}
+              style={{ "--c": x.colour } as React.CSSProperties}
+              onClick={() => {
+                setTripId(x.id);
+                setDay(null);
+              }}
+            >
               {x.name}
             </button>
           ))}
         </div>
+      )}
+
+      {/* Which day of the chosen Trip it goes to, before it is added. */}
+      {trip?.days && trip.days.length > 0 && (
+        <>
+          <p className={styles.which}>{t.plan.day}</p>
+          <div className={styles.tripChips} role="radiogroup" aria-label={t.plan.day} style={{ "--c": trip.colour } as React.CSSProperties}>
+            {[null, ...trip.days.map((_, i) => i + 1)].map((d) => (
+              <button key={d ?? "none"} type="button" role="radio" aria-checked={day === d} onClick={() => setDay(d)}>
+                {d ? trip.days![d - 1] : t.plan.noDay}
+              </button>
+            ))}
+          </div>
+        </>
       )}
 
       {failed && (
@@ -299,7 +325,7 @@ function HereCard({
       ) : trip ? (
         <>
           <button type="button" className={styles.primary} style={{ "--c": trip.colour } as React.CSSProperties} disabled={!name || saving} onClick={() => add(trip)}>
-            {s.addTo(trip.name)}
+            {day && trip.days ? `${s.addTo(trip.name)} · ${trip.days[day - 1]}` : s.addTo(trip.name)}
           </button>
           <Link href={newTripHref} className={styles.secondary} onClick={onNewTrip}>
             {town ? s.newTripTo(town.name) : s.newTripHere}

@@ -123,6 +123,14 @@
 
 .ring circle + circle {
   stroke: var(--paid);
+  transition: stroke-dasharray 0.7s var(--ease-out);
+  animation: ringIn 0.9s 0.1s var(--ease-out) backwards;
+}
+
+@keyframes ringIn {
+  from {
+    stroke-dasharray: 0 100;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -420,5 +428,24 @@
     z-index: 4;
     padding-bottom: 6px;
     background: var(--bg);
+  }
+}
+
+/* A Cost under the mouse: its card lifts a little. */
+@media (hover: hover) and (pointer: fine) {
+  .costs .cost {
+    transition: box-shadow 0.18s ease, translate 0.18s var(--ease-out);
+  }
+
+  .costs .cost:hover {
+    translate: 0 -1px;
+    box-shadow: 0 6px 16px rgb(29 39 51 / 0.09);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring circle + circle {
+    transition: none;
+    animation: none;
   }
 }

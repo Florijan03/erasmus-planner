@@ -26,6 +26,9 @@ import { dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
 import styles from "../trip.module.css";
 import { TripTabs } from "./TripTabs";
+import { CountUp } from "@/components/CountUp";
+import { AddTripCost, TripCostProvider } from "./TripCost";
+import { EmptyTrip } from "./EmptyTrip";
 import { AskForPlace } from "../PlaceQuestion";
 import { NoteIcon } from "@/components/Icons";
 import { SetDates } from "./SetDates";
@@ -94,6 +97,7 @@ export function TripScreen({
       <TripInk colour={colour}>
       <PaymentsProvider plan={mine.plan}>
       <CostSheetProvider plan={mine.plan} viewerId={student.id} students={mine.stay.students} categories={tripCategories}>
+      <TripCostProvider trip={trip} stay={mine.stay} categories={tripCategories} viewerId={student.id}>
       <Topbar
         student={student}
         back={BACK_TRIPS}
@@ -167,7 +171,9 @@ export function TripScreen({
 
       {/* My part, and of how much, in one line. */}
       <p className={styles.money}>
-        <b className="num">{formatMoney(view.myTotal, lang)}</b>{" "}
+        <b className="num">
+          <CountUp cents={view.myTotal} lang={lang} />
+        </b>{" "}
         {shared ? t.trip.yourPartOf(formatMoney(view.total, lang), myShare) : t.trip.soloTotal}
       </p>
 
@@ -196,15 +202,23 @@ export function TripScreen({
             {/* On a computer "Dodaj trošak putovanja" is on the line of what is paid. */}
             <div className={styles.paidRow}>
               <div>{inStay && view.categories.length > 0 && <TripPaid plan={mine.plan} viewerId={student.id} tripId={trip.id} />}</div>
-              <Link href={`/trosak/novi?putovanje=${trip.id}`} className={`btn desk-only ${styles.addButton}`}>
+              <AddTripCost className={`btn desk-only ${styles.addButton}`}>
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
                   <path d="M12 5v14M5 12h14" />
                 </svg>
                 {t.trip.addCost}
-              </Link>
+              </AddTripCost>
             </div>
             {dates === null && <p className={styles.hint}>{t.trip.noDatesCosts}</p>}
-            {view.categories.length === 0 ? (
+            {view.categories.length === 0 && planItems.length === 0 ? (
+              <EmptyTrip
+                place={
+                  needsPlace(trip)
+                    ? { tripId: trip.id, tripName: trip.name, suggestions: placeSuggestions, home, colour }
+                    : null
+                }
+              />
+            ) : view.categories.length === 0 ? (
               <p className={styles.hint}>
                 <span className="phone-only">{t.trip.empty}</span>
                 <span className="desk-only">{t.trip.emptyDesk}</span>
@@ -257,6 +271,7 @@ export function TripScreen({
           </>
         }
       />
+      </TripCostProvider>
     </CostSheetProvider>
       </PaymentsProvider>
       </TripInk>

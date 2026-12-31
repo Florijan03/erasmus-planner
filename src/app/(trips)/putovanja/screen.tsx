@@ -4,6 +4,7 @@ import { I18nProvider } from "@/i18n/I18n";
 import type { Student } from "@/lib/auth";
 import type { MyPlan } from "@/lib/my-plan";
 import {
+  dayLabel,
   formatDate,
   formatMoney,
   formatTripDates,
@@ -12,6 +13,7 @@ import {
   liveTrips,
   monthName,
   stayMonths,
+  tripDays,
   tripNights,
   tripView,
   type Place,
@@ -143,6 +145,7 @@ export function TripsScreen({
                 lat: trip.place!.lat,
                 lng: trip.place!.lng,
                 colour: String((colours.get(trip.id) as Record<string, string>)["--trip"]),
+                days: tripDays(trip).map((d) => dayLabel(d, lang)),
               }))}
             list={trips.map(({ trip, myTotal }) => ({
               id: trip.id,

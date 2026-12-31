@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchField } from "@/components/SearchField";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -63,10 +64,10 @@ export function CostsList({
         <div className={styles.filters} role="search">
           {/* The search, and the Categories in use as a quiet select beside it. */}
           <div className={styles.searchRow}>
-            <input
+            <SearchField
               type="search"
               value={filter.query ?? ""}
-              onChange={(e) => setFilter({ ...filter, query: e.target.value })}
+              onValue={(query) => setFilter({ ...filter, query })}
               placeholder={c.search}
               aria-label={c.searchLabel}
             />

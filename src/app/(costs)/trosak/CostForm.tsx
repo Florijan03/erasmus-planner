@@ -44,6 +44,7 @@ type Props = {
   prefill?: { name?: string; note?: string; url?: string; categoryId?: string; planItemId?: string }; // e.g. from a Trip plan item
   trip?: Trip; // a Trip's Cost: one-off, in the Trip's start month
   returnTo?: "/"; // where to go after saving, when not the usual list
+  onDone?: (created?: string) => void; // in a sheet over the screen: it closes instead of going back
 };
 
 // Hundredths (cents, or hundredths of a percent) as a Student would type them.
@@ -67,7 +68,7 @@ function equalInputs(mode: SplitMode, ids: string[], total: number): Record<stri
   return Object.fromEntries(shareAmounts(whole, split).map((s) => [s.studentId, hundredthsText(s.amount)]));
 }
 
-export function CostForm({ stay, categories, students, viewerId, cost, copyOf, prefill, trip, returnTo }: Props) {
+export function CostForm({ stay, categories, students, viewerId, cost, copyOf, prefill, trip, returnTo, onDone }: Props) {
   const { lang, t } = useI18n();
   const f = t.costForm;
   // A copy fills the form from another Cost but is saved as a new one of mine.
@@ -143,7 +144,24 @@ export function CostForm({ stay, categories, students, viewerId, cost, copyOf, p
           },
         },
       });
-    } else showToast({ text: t.toast.saved(called) });
+    } else {
+      // A new Cost can be taken back at once: it goes to the Bin.
+      const created = state.created;
+      showToast({
+        text: t.toast.saved(called),
+        action: created
+          ? {
+              label: t.toast.undo,
+              run: async () => {
+                const gone = await deleteCost(created);
+                router.refresh();
+                showToast({ text: gone.done ? t.toast.binned(called) : t.toast.undoFailed });
+              },
+            }
+          : undefined,
+      });
+    }
+    if (onDone && state.done) return onDone(state.created);
     leave(done, { previous: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per result
   }, [state, deleteState]);

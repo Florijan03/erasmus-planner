@@ -1,15 +1,49 @@
 import "server-only";
 import { cacheLife } from "next/cache";
-import { distanceKm, placesFromNominatim, spotsFromPhoton, type Language, type Place, type Spot } from "@/plan";
+import {
+  distanceKm,
+  kindTranslations,
+  placesFromNominatim,
+  placeWords,
+  spotsFromPhoton,
+  withoutCaseEnding,
+  type Language,
+  type Place,
+  type Spot,
+} from "@/plan";
 
 // Finding places by name with OpenStreetMap's Nominatim, from the server
 // (its usage policy: an identifying User-Agent, at most one request a second;
 // this app asks only when a Trip is saved or a place is looked up).
 const USER_AGENT = "erasmus-planer/1.0 (+https://erasmus-planner.vercel.app)";
 
-export async function searchPlaces(query: string, lang: Language): Promise<Place[]> {
+// Places by name in any language (Nominatim knows Beč, Vienna and Wien), named
+// in the app's language. When the whole of it finds nothing, as a Trip's name
+// ("Doček u Madridu") or a case ending ("Barcelonu") doesn't, its likeliest
+// words are tried, without the ending first ("Madrid"), a second apart as
+// Nominatim asks; then a search that forgives typing (Photon), all at once,
+// what it finds named again by Nominatim in the app's language.
+// `quick`: the whole name only, for a screen that waits for it (a Trip's
+// screen; its place question then searches thoroughly by itself).
+export async function searchPlaces(query: string, lang: Language, { quick = false } = {}): Promise<Place[]> {
   const q = query.trim();
   if (q.length < 2) return [];
+  const found = await nominatimPlaces(q, lang);
+  if (found.length || quick) return found;
+  const attempts = [...new Set(placeWords(q).flatMap((w) => [...withoutCaseEnding(w), w]))];
+  for (const [i, attempt] of attempts.slice(0, 3).entries()) {
+    await new Promise((wait) => setTimeout(wait, i === 0 ? 1000 : 1100));
+    const byWord = await nominatimPlaces(attempt, lang);
+    if (byWord.length) return byWord;
+  }
+  const guess = (await Promise.all([...attempts, q].slice(0, 6).map(photonTown))).find(Boolean);
+  if (!guess) return [];
+  await new Promise((wait) => setTimeout(wait, 1100));
+  const named = await nominatimPlaces([guess.name, guess.country].filter(Boolean).join(", "), lang);
+  return named.length ? named.slice(0, 3) : [guess];
+}
+
+async function nominatimPlaces(q: string, lang: Language): Promise<Place[]> {
   const url = new URL("https://nominatim.openstreetmap.org/search");
   url.search = new URLSearchParams({
     q,
@@ -25,6 +59,24 @@ export async function searchPlaces(query: string, lang: Language): Promise<Place
     return placesFromNominatim(await response.json());
   } catch {
     return [];
+  }
+}
+
+// The best town or city for a search that forgives typing and case endings.
+async function photonTown(q: string): Promise<Place | null> {
+  if (q.length < 3) return null;
+  const url = new URL("https://photon.komoot.io/api/");
+  url.search = new URLSearchParams({ q, limit: "1", layer: "city" }).toString();
+  try {
+    const response = await fetch(url, { headers: { "User-Agent": USER_AGENT }, cache: "no-store", signal: AbortSignal.timeout(5000) });
+    if (!response.ok) return null;
+    const [f] = (await response.json()).features ?? [];
+    const p = f?.properties;
+    if (!p?.name) return null;
+    const [lng, lat] = f.geometry.coordinates;
+    return { name: p.name, country: p.country ?? null, ...(p.state && p.state !== p.name ? { region: p.state } : {}), lat, lng };
+  } catch {
+    return null;
   }
 }
 
@@ -47,7 +99,7 @@ export async function countryAt(lat: number, lng: number, lang: Language): Promi
 export async function cityPlace(city: string): Promise<Place | null> {
   "use cache";
   cacheLife("max");
-  const [place] = await searchPlaces(city, "hr");
+  const [place] = await searchPlaces(city, "hr", { quick: true });
   return place ?? null;
 }
 
@@ -61,8 +113,24 @@ export async function searchNear(query: string, near: { lat: number; lng: number
   const photon = new URL("https://photon.komoot.io/api/");
   photon.search = new URLSearchParams({ q, lat: String(near.lat), lon: String(near.lng), limit: "10", location_bias_scale: "0.4" }).toString();
   const spots = await photonSpots(photon, lang);
-  if (spots) return spots.filter((s) => distanceKm(s, near) <= 40).slice(0, 5);
-  return nominatimNear(q, near, lang);
+  if (!spots) return nominatimNear(q, near, lang);
+  const close = spots.filter((s) => distanceKm(s, near) <= 40);
+  if (close.length) return close.slice(0, 5);
+  // Nothing close: a kind of place typed in Croatian ("katedrala") is asked
+  // for as the countries round it say it ("catedral", "cattedrale", …).
+  const other = await Promise.all(
+    kindTranslations(q).map((t) => {
+      const url = new URL(photon);
+      url.searchParams.set("q", t);
+      return photonSpots(url, lang);
+    }),
+  );
+  const seen = new Set<string>();
+  return other
+    .flatMap((list) => list ?? [])
+    .filter((s) => distanceKm(s, near) <= 40)
+    .filter((s) => !seen.has(s.name) && !!seen.add(s.name))
+    .slice(0, 5);
 }
 
 // What is at a point tapped on the map: the named places right there, nearest

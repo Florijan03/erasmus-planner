@@ -10,7 +10,7 @@ import { isLanguage } from "@/plan";
 import { dropMarker, itemMarker, type MapItem } from "./PlaceMaps";
 import styles from "./TripMap.module.css";
 
-export type MapTrip = { id: string; name: string; lat: number; lng: number; colour: string };
+export type MapTrip = { id: string; name: string; lat: number; lng: number; colour: string; days?: string[] }; // days: each day's label, for a place added to its plan
 export type MapPlace = { name: string; lat: number; lng: number };
 
 // From this zoom (a city) the plans' places show, and a tap is a place, not a town.
@@ -44,6 +44,12 @@ export async function azulejoStyle(hide: string[]): Promise<StyleSpecification> 
     const paint = ((layer as { paint?: Record<string, unknown> }).paint ??= {});
     if (layer.type === "symbol") {
       const layout = ((layer as { layout?: Record<string, unknown> }).layout ??= {});
+      // Road numbers in their shields say nothing on this map (and would
+      // take the road's name below): left out.
+      if (layer.id.includes("shield")) {
+        layout.visibility = "none";
+        continue;
+      }
       layout["text-field"] = ["coalesce", ["get", "name:hr"], ["get", "name:latin"], ["get", "name"]];
       if (PLACE_LABELS.includes(layer.id)) {
         const own = (layer as { filter?: unknown }).filter;
@@ -55,11 +61,19 @@ export async function azulejoStyle(hide: string[]): Promise<StyleSpecification> 
           ? "#3f71b4"
           : "#4b5768";
     } else if (layer.type === "background") paint["background-color"] = "#f6f2e8";
-    else if (layer.id === "water") paint["fill-color"] = "#cbdcf1";
-    else if (layer.id === "waterway") paint["line-color"] = "#cbdcf1";
-    else if (layer.id === "park" || layer.id.startsWith("landcover")) paint["fill-color"] = "#ecebdc";
-    else if (layer.id === "landuse_residential") paint["fill-color"] = "#efe9dc";
-    else if (layer.id.startsWith("boundary")) paint["line-color"] = "#9cb1d0";
+    // Close up a city stays warm and clear: sand buildings with an edge,
+    // green parks, blue water, white streets with a warm edge.
+    else if (layer.id === "water") paint["fill-color"] = "#bcd5f0";
+    else if (layer.id === "waterway") paint["line-color"] = "#a9c7ea";
+    else if (layer.id === "park" || layer.id === "landcover_wood") paint["fill-color"] = "#dfe7cb";
+    else if (layer.id.startsWith("landcover")) paint["fill-color"] = "#ecebdc";
+    else if (layer.id === "landuse_residential") paint["fill-color"] = "#efe7d6";
+    else if (layer.id === "building") {
+      paint["fill-color"] = "#e8ddc8";
+      paint["fill-outline-color"] = "#d8c9ad";
+    } else if (layer.id.startsWith("boundary")) paint["line-color"] = "#9cb1d0";
+    else if (layer.id.startsWith("railway")) paint["line-color"] = layer.id.endsWith("dashline") ? "#f6f2e8" : "#d3c8b4";
+    else if (layer.type === "line" && layer.id.includes("casing")) paint["line-color"] = "#e0d3ba";
     else if (layer.type === "line" && layer.id.startsWith("highway")) paint["line-color"] = "#ffffff";
   }
   // Cafés, sights, shops… (the map's own places, which positron leaves out),
@@ -116,6 +130,7 @@ export function TripMap({
   onSpot,
   spot = null,
   closeSignal = 0,
+  jumps = false,
 }: {
   trips: MapTrip[];
   home: MapPlace | null;
@@ -130,6 +145,7 @@ export function TripMap({
   onSpot?: (at: { lat: number; lng: number; name?: string }) => void; // a tap on a city's map
   spot?: { lat: number; lng: number } | null; // a dropped pin while it is being added
   closeSignal?: number; // raised when something is opened from the map: the full screen goes
+  jumps?: boolean; // the Trips as buttons over the map that is used as it is (on a computer), to fly to one
 }) {
   const { t } = useI18n();
   const box = useRef<HTMLDivElement>(null);
@@ -178,6 +194,11 @@ export function TripMap({
         interactive: expandable,
       });
       m.touchZoomRotate.disableRotation();
+      // Drawn again whenever its box changes size (over the whole screen and
+      // back), so it never stays half drawn.
+      const resize = new ResizeObserver(() => m.resize());
+      resize.observe(box.current);
+      m.once("remove", () => resize.disconnect());
       if (expandable) m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
       map.current = m;
 
@@ -288,11 +309,23 @@ export function TripMap({
     dropped.current = new lib.current.Marker({ element: dropMarker(), anchor: "bottom" }).setLngLat([spot.lng, spot.lat]).addTo(map.current);
   }, [spot]);
 
-  // Over the whole screen the map has to measure itself again.
+  // Over the whole screen: Esc closes it.
   useEffect(() => {
-    const id = setTimeout(() => map.current?.resize(), 60);
-    return () => clearTimeout(id);
+    if (!full) return;
+    const escape = (e: KeyboardEvent) => e.key === "Escape" && setFull(false);
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
   }, [full]);
+
+  // A Trip's button: the map flies to its city.
+  const flyTo = (trip: MapTrip) =>
+    map.current?.flyTo({
+      center: [trip.lng, trip.lat],
+      zoom: Math.max(map.current.getZoom(), CITY_ZOOM - 0.5),
+      duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900,
+      essential: true,
+    });
+  const showJumps = (full || jumps) && ready && trips.length > 1;
 
   return (
     <div className={full ? `${styles.wrap} ${styles.full}` : styles.wrap} style={full ? undefined : { height }}>
@@ -310,9 +343,23 @@ export function TripMap({
           </svg>
         </button>
       )}
+      {showJumps && (
+        <div className={styles.jumps} role="group" aria-label={t.map.jumpTo}>
+          {trips.map((trip) => (
+            <button key={trip.id} type="button" style={{ "--c": trip.colour } as React.CSSProperties} onClick={() => flyTo(trip)}>
+              <i aria-hidden />
+              {trip.name}
+            </button>
+          ))}
+        </div>
+      )}
       {full && (
-        <button type="button" className={styles.close} aria-label={t.map.close} onClick={() => setFull(false)}>
-          ✕
+        <button type="button" className={styles.close} onClick={() => setFull(false)}>
+          {t.map.close}
+          <kbd className="desk-only" aria-hidden>
+            Esc
+          </kbd>
+          <b aria-hidden>✕</b>
         </button>
       )}
     </div>

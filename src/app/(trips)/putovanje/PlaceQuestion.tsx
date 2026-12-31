@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchField } from "@/components/SearchField";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useState, useTransition } from "react";
 import { Sheet } from "@/components/CostSheet";
@@ -112,10 +113,10 @@ export function PlaceQuestion({
       ) : (
         <>
           <h2 className={styles.title}>{p.where}</h2>
-          <input
+          <SearchField
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onValue={setQuery}
             placeholder={p.search}
             aria-label={p.search}
             autoComplete="off"

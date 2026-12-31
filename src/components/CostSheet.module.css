@@ -26,7 +26,28 @@
   border-radius: 26px 26px 0 0;
   box-shadow: 0 -8px 24px -12px rgb(0 0 0 / 0.3);
   outline: none;
-  animation: rise 0.18s ease-out;
+  animation: rise 0.36s var(--ease-out);
+}
+
+/* Going: down (or out to the right) faster than it came. */
+.closing {
+  animation: sink 0.2s var(--ease-in) forwards;
+}
+
+.backdropClosing {
+  animation: fadeOut 0.2s ease-in forwards;
+}
+
+@keyframes sink {
+  to {
+    transform: translate(-50%, 100%);
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
 }
 
 .handle {
@@ -390,8 +411,7 @@
 
 @keyframes rise {
   from {
-    transform: translate(-50%, 20px);
-    opacity: 0;
+    transform: translate(-50%, 100%);
   }
 }
 
@@ -425,7 +445,15 @@
     padding: 0 28px 28px;
     border-radius: 22px;
     box-shadow: 0 30px 80px rgb(0 0 0 / 0.3);
-    animation: fade 0.15s ease-out;
+    animation: settle 0.22s var(--ease-out);
+  }
+
+  .closing {
+    animation: fadeOut 0.15s ease-in forwards;
+  }
+
+  .side.closing {
+    animation: toRight 0.2s var(--ease-in) forwards;
   }
 
   .handle {
@@ -568,4 +596,61 @@
 
 .monthTicks > div button.nowMonth {
   box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+/* A long form over the screen: taller on a phone; on a computer a panel
+   down the right that slides in, the screen still there beside it. */
+.side {
+  max-height: 94dvh;
+}
+
+@media (min-width: 1024px) {
+  .side {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: min(540px, 100%);
+    max-height: none;
+    transform: none;
+    align-content: start;
+    padding: 0 32px 0;
+    border-radius: 22px 0 0 22px;
+    box-shadow: -24px 0 60px rgb(0 0 0 / 0.22);
+    animation: fromRight 0.32s var(--ease-out);
+  }
+}
+
+@keyframes fromRight {
+  from {
+    translate: 48px 0;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side {
+    animation: none;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 12px)) scale(0.98);
+  }
+}
+
+@keyframes toRight {
+  to {
+    translate: 48px 0;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .closing,
+  .backdropClosing {
+    animation: none;
+  }
 }

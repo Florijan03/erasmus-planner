@@ -54,6 +54,10 @@
 
   --font-display: var(--font-dm-serif-display), Georgia, serif;
   --font-text: var(--font-dm-sans), system-ui, sans-serif;
+
+  /* Motion: things arrive quickly and settle, and leave faster. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
 }
 
 /* Dark mode: follows the phone unless the Student picked a theme in the
@@ -360,6 +364,48 @@ input[type="search"] {
   background: var(--card)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6a63' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4 4'/%3E%3C/svg%3E")
     14px 50% / 18px 18px no-repeat;
+}
+
+/* The browser's own ✕ gives way to the app's (see SearchField). */
+input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.search-field {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.search-field input {
+  width: 100%;
+  padding-right: 48px;
+}
+
+.search-clear {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--soft);
+  animation: clearIn 0.18s var(--ease-out);
+}
+
+.search-clear:hover {
+  background: var(--track);
+  color: var(--ink);
+}
+
+@keyframes clearIn {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
 }
 
 /* The one main action of a screen: filled blue, 52px. Secondary actions are
@@ -1091,6 +1137,38 @@ input[type="search"] {
   }
 }
 
+/* An orange warms or dims as its month is chosen or not. */
+.orange circle,
+.orange path {
+  transition: fill 0.35s ease, opacity 0.35s ease;
+}
+
+/* A form's title at the top of a sheet over the screen. */
+.sheet-title {
+  margin: 2px 40px 6px 0; /* clear of the ✕ on a computer */
+  font-size: 32px;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+/* A row just added: a short wash of the Trip's colour (see TripCost). */
+.row-flash {
+  animation: rowFlash 1.6s ease-out;
+}
+
+@keyframes rowFlash {
+  from {
+    background-color: color-mix(in srgb, var(--tile) 22%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--tile) 22%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row-flash {
+    animation: none;
+  }
+}
+
 .title-edit {
   flex: none;
   color: var(--tile);
@@ -1130,4 +1208,77 @@ input[type="search"] {
 .not-found .hint {
   max-width: 34ch;
   margin: 0;
+}
+
+/* Under the mouse (never on a finger, where hover sticks after a tap):
+   a filled button darkens a shade and lifts by a pixel, and presses back
+   down; a chip or a tab not chosen takes a stronger edge or the ink. One
+   language for the whole app: the screens' own buttons, rows and cards
+   follow it in their modules (.lift-like rules beside their styles). */
+@media (hover: hover) and (pointer: fine) {
+  .btn,
+  .add-cost,
+  button[aria-pressed],
+  [role="tab"] {
+    transition:
+      filter 0.18s ease,
+      translate 0.18s var(--ease-out),
+      box-shadow 0.18s ease,
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      color 0.18s ease,
+      rotate 0.3s var(--ease-out),
+      scale 0.12s ease;
+  }
+
+  .btn:not(:disabled):hover {
+    filter: brightness(var(--hover-shade, 0.92));
+    translate: 0 -1px;
+    box-shadow: 0 6px 14px rgb(29 39 51 / 0.16);
+  }
+
+  .btn:not(:disabled):active {
+    translate: 0 0;
+    scale: 0.98;
+    box-shadow: none;
+  }
+
+  /* The + turns a quarter as it is pointed at. */
+  .add-cost:hover {
+    filter: brightness(var(--hover-shade, 0.92));
+    rotate: 90deg;
+  }
+
+  .add-cost:active {
+    scale: 0.95;
+  }
+
+  button[aria-pressed="false"]:not(:disabled):hover {
+    border-color: color-mix(in srgb, var(--ink) 28%, var(--rule));
+  }
+
+  button[aria-pressed="true"]:not(:disabled):hover {
+    filter: brightness(0.94);
+  }
+
+  [role="tab"][aria-selected="false"]:hover {
+    color: var(--ink);
+  }
+
+  .text-action:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1.5px;
+  }
+}
+
+/* In the dark a filled button is light, so it brightens instead. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --hover-shade: 1.1;
+  }
+}
+
+:root[data-theme="dark"] {
+  --hover-shade: 1.1;
 }

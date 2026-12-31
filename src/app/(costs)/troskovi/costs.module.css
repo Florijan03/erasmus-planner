@@ -122,7 +122,7 @@
   gap: 10px;
 }
 
-.searchRow input {
+.searchRow > :first-child {
   flex: 1;
   min-width: 0;
 }
@@ -189,4 +189,19 @@
   border-bottom-color: transparent;
   background: var(--card);
   box-shadow: inset 3px 0 0 var(--tile);
+}
+
+/* A row under the mouse: washed past its own edges, so nothing in it moves. */
+@media (hover: hover) and (pointer: fine) {
+  .costs a,
+  .costs button {
+    transition: background-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .costs a:hover,
+  .costs button:hover {
+    border-radius: 6px;
+    background-color: color-mix(in srgb, var(--ink) 4%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--ink) 4%, transparent);
+  }
 }

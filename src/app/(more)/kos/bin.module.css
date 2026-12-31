@@ -109,3 +109,22 @@
   background: var(--card);
   border: 1px solid var(--rule);
 }
+
+/* Under the mouse, as the app's buttons (see globals.css). */
+@media (hover: hover) and (pointer: fine) {
+  .restore {
+    transition: filter 0.18s ease, translate 0.18s var(--ease-out), box-shadow 0.18s ease, scale 0.12s ease;
+  }
+
+  .restore:not(:disabled):hover {
+    filter: brightness(var(--hover-shade, 0.92));
+    translate: 0 -1px;
+    box-shadow: 0 6px 14px rgb(29 39 51 / 0.16);
+  }
+
+  .restore:not(:disabled):active {
+    translate: 0 0;
+    scale: 0.98;
+    box-shadow: none;
+  }
+}

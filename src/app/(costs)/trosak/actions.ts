@@ -25,7 +25,7 @@ import type { Dictionary } from "@/i18n/dictionary";
 export type CostError = keyof Dictionary["costForm"]["errors"];
 // `done` is the screen to go back to; the form leaves through the history
 // (see useLeave), so going back afterwards never returns to the form.
-export type CostFormState = { error?: CostError; done?: string };
+export type CostFormState = { error?: CostError; done?: string; created?: string }; // created: a new Cost's id, to undo it
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
@@ -195,7 +195,10 @@ export async function saveCost(_: CostFormState, form: FormData): Promise<CostFo
   const backToOverview = text(form, "returnTo") === "/";
   // The lists beside it on a computer (see Panes) show the change too.
   revalidatePath("/", "layout");
-  return { done: tripId ? `/putovanje/${tripId}` : existing && !backToOverview ? "/troskovi" : "/" };
+  return {
+    done: tripId ? `/putovanje/${tripId}` : existing && !backToOverview ? "/troskovi" : "/",
+    created: existing ? undefined : costId,
+  };
 }
 
 // Back from the Bin right after binning it ("Vrati" in the note). The

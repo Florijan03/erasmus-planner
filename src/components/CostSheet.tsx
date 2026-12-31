@@ -140,11 +140,13 @@ export function Sheet({
   head,
   onClose,
   onExpand,
+  side = false,
   children,
 }: {
   label: string;
   hint?: string;
   head?: React.ReactNode;
+  side?: boolean; // a long form: on a computer a panel down the right, the screen beside it
   onClose: () => void;
   onExpand?: () => void;
   children: React.ReactNode;
@@ -153,18 +155,43 @@ export function Sheet({
   const sheet = useRef<HTMLDivElement>(null);
   const dragHandle = useDragToClose(onClose, onExpand);
   useSheetTouch(sheet, onClose, onExpand);
+  // Closed by its ✕, Esc or beside it: it goes down (or out) first.
+  const [closing, setClosing] = useState(false);
+  const close = () => {
+    if (closing) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return onClose();
+    setClosing(true);
+    setTimeout(onClose, 190);
+  };
+  const closeRef = useRef(close);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    closeRef.current = close;
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
     document.addEventListener("keydown", onKey);
     sheet.current?.focus();
     return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, []);
   return (
     <>
-      <button type="button" className={styles.backdrop} aria-label={label} tabIndex={-1} onClick={onClose} />
-      <div ref={sheet} className={styles.sheet} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>
+      <button
+        type="button"
+        className={closing ? `${styles.backdrop} ${styles.backdropClosing}` : styles.backdrop}
+        aria-label={label}
+        tabIndex={-1}
+        onClick={close}
+      />
+      <div
+        ref={sheet}
+        className={[styles.sheet, side ? styles.side : "", closing ? styles.closing : ""].join(" ")}
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        tabIndex={-1}
+      >
         {/* On a computer there is nothing to pull: a ✕ top right closes it. */}
-        <button type="button" className={`desk-only ${styles.closeX}`} aria-label={t.close} onClick={onClose}>
+        <button type="button" className={`desk-only ${styles.closeX}`} aria-label={t.close} onClick={close}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
