@@ -201,7 +201,13 @@ export function TripScreen({
           <section className={styles.section}>
             {/* On a computer "Dodaj trošak putovanja" is on the line of what is paid. */}
             <div className={styles.paidRow}>
-              <div>{inStay && view.categories.length > 0 && <TripPaid plan={mine.plan} viewerId={student.id} tripId={trip.id} />}</div>
+              <div>
+                {view.categories.length === 0 ? (
+                  <TripPaid plan={mine.plan} viewerId={student.id} tripId={trip.id} empty />
+                ) : (
+                  inStay && <TripPaid plan={mine.plan} viewerId={student.id} tripId={trip.id} />
+                )}
+              </div>
               <AddTripCost className={`btn desk-only ${styles.addButton}`}>
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
                   <path d="M12 5v14M5 12h14" />

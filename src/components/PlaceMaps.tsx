@@ -121,6 +121,7 @@ export function PlanMap({
   spot,
   height = 300,
   hot = null,
+  focus = null,
   onHover,
   onItem,
   onPress,
@@ -131,6 +132,7 @@ export function PlanMap({
   spot?: PlanPlace | null;
   height?: number | string;
   hot?: string | null;
+  focus?: string | null; // an item its button flew to; back to all of them when it goes
   onHover?: (id: string | null) => void;
   onItem?: (id: string) => void;
   onPress?: (at: PlanPlace) => void;
@@ -166,11 +168,7 @@ export function PlanMap({
         new maplibregl.Marker({ element: el }).setLngLat([item.lng, item.lat]).addTo(m);
       });
       liftPin(hotRef.current);
-      if (items.length > 1 && !spot) {
-        const bounds = new maplibregl.LngLatBounds([items[0].lng, items[0].lat], [items[0].lng, items[0].lat]);
-        for (const item of items) bounds.extend([item.lng, item.lat]);
-        m.fitBounds(bounds, { padding: 48, duration: 0, maxZoom: 15 });
-      } else if (items.length === 1 && !spot) m.jumpTo({ center: [items[0].lng, items[0].lat], zoom: 14 });
+      if (!spot) showAll(0);
       const wasHeld = onLongPress(m, (at) => handlers.current.onPress?.(at));
       m.on("click", (e) => {
         if (wasHeld() || !handlers.current.onTap) return;
@@ -208,14 +206,36 @@ export function PlanMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the spot only
   }, [spot?.lat, spot?.lng]);
 
+  // Every item in view, as the map first opens (and a button pressed again).
+  function showAll(duration: number) {
+    const m = map.current;
+    if (!m || !lib.current || items.length === 0) return;
+    if (items.length === 1) return m.flyTo({ center: [items[0].lng, items[0].lat], zoom: 14, duration });
+    const bounds = new lib.current.LngLatBounds([items[0].lng, items[0].lat], [items[0].lng, items[0].lat]);
+    for (const item of items) bounds.extend([item.lng, item.lat]);
+    m.fitBounds(bounds, { padding: 48, duration, maxZoom: 15 });
+  }
+
+  const focused = useRef<string | null>(null);
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800;
+    const item = items.find((i) => i.id === focus);
+    if (item) m.flyTo({ center: [item.lng, item.lat], zoom: Math.max(m.getZoom(), 16), duration, essential: true });
+    else if (focused.current) showAll(duration);
+    focused.current = item ? item.id : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the button pressed only
+  }, [focus]);
+
   const hotRef = useRef(hot);
   function liftPin(id: string | null) {
     for (const [pinId, el] of pins.current) el.classList.toggle(styles.hot, pinId === id);
   }
   useEffect(() => {
-    hotRef.current = hot;
-    liftPin(hot);
-  }, [hot]);
+    hotRef.current = hot ?? focus;
+    liftPin(hot ?? focus);
+  }, [hot, focus]);
 
   return <div ref={box} className={styles.map} style={{ height }} />;
 }

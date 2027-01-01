@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useState, useTransition } from "react";
 import { Sheet } from "@/components/CostSheet";
 import type { MapItem } from "@/components/PlaceMaps";
+import { setHoverTrip, useHoverTrip } from "@/components/hoverTrip";
 import { TripMap, type MapPlace, type MapTrip } from "@/components/TripMap";
 import { useI18n } from "@/i18n/I18n";
 import { tripsNear, type Place, type PlanPlace, type Spot } from "@/plan";
@@ -36,6 +37,7 @@ export function TripsMap({
   const { t } = useI18n();
   const m = t.map;
   const router = useRouter();
+  const hovered = useHoverTrip();
   const [place, setPlace] = useState<MapPlace | null>(null);
   // Beside the list on a computer: the height of the side under the top bar.
   const [fillHeight, setFillHeight] = useState(() => (typeof window === "undefined" ? 600 : Math.max(360, window.innerHeight - 82)));
@@ -107,7 +109,13 @@ export function TripsMap({
       {part !== "map" && list.length > 0 && (
         <ul className={styles.list}>
           {list.map((trip) => (
-            <li key={trip.id}>
+            <li
+              key={trip.id}
+              data-row
+              data-hot={(hovered === trip.id && trip.placed) || undefined}
+              onMouseEnter={() => setHoverTrip(trip.id)}
+              onMouseLeave={() => setHoverTrip(null)}
+            >
               <button type="button" onClick={() => router.push(`/putovanje/${trip.id}`)}>
                 <i style={{ backgroundColor: trip.colour }} aria-hidden />
                 <span>

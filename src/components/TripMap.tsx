@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { dictionary } from "@/i18n/dictionary";
 import { useI18n } from "@/i18n/I18n";
 import { isLanguage } from "@/plan";
+import { setHoverTrip, useHoverTrip } from "./hoverTrip";
 import { dropMarker, itemMarker, type MapItem } from "./PlaceMaps";
 import styles from "./TripMap.module.css";
 
@@ -152,6 +153,11 @@ export function TripMap({
   const map = useRef<MapLibreMap | null>(null);
   const lib = useRef<typeof import("maplibre-gl") | null>(null);
   const dropped = useRef<Marker | null>(null);
+  const tripPins = useRef(new Map<string, HTMLElement>());
+  const startView = useRef<{ center: [number, number]; zoom: number } | null>(null);
+  const [jumped, setJumped] = useState<string | null>(null); // the Trip its button flew to
+  const jumpBar = useRef<HTMLDivElement>(null);
+  const hovered = useHoverTrip();
   const [ready, setReady] = useState(false);
   const openItem = useRef(onItem);
   useEffect(() => {
@@ -215,6 +221,10 @@ export function TripMap({
           if (onTrip) onTrip(trip.id);
           else if (expandable) setFull(true);
         });
+        // Pointed at here, its row in the list beside lights up too.
+        el.addEventListener("mouseenter", () => setHoverTrip(trip.id));
+        el.addEventListener("mouseleave", () => setHoverTrip(null));
+        tripPins.current.set(trip.id, el);
         new maplibregl.Marker({ element: el }).setLngLat([trip.lng, trip.lat]).addTo(m);
       }
       // The plans' places (see below) show only close enough to a city.
@@ -236,6 +246,9 @@ export function TripMap({
         for (const p of points) bounds.extend([p.lng, p.lat]);
         m.fitBounds(bounds, { padding: 48, duration: 0, maxZoom: 8 });
       }
+      // Where a Trip's button comes back to, pressed again.
+      const c = m.getCenter();
+      startView.current = { center: [c.lng, c.lat], zoom: m.getZoom() };
 
       m.on("click", (e) => {
         if (!expandable) return;
@@ -317,14 +330,28 @@ export function TripMap({
     return () => window.removeEventListener("keydown", escape);
   }, [full]);
 
-  // A Trip's button: the map flies to its city.
-  const flyTo = (trip: MapTrip) =>
-    map.current?.flyTo({
-      center: [trip.lng, trip.lat],
-      zoom: Math.max(map.current.getZoom(), CITY_ZOOM - 0.5),
-      duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900,
-      essential: true,
-    });
+  // The Trip pointed at in the list beside (or here) lifts off the map.
+  useEffect(() => {
+    for (const [id, el] of tripPins.current) el.classList.toggle(styles.lifted, id === hovered);
+  }, [hovered, ready]);
+
+  // A Trip's button: the map flies to its city, and pressed again back to
+  // where it started, every Trip in view.
+  const flyTo = (trip: MapTrip, button: HTMLElement) => {
+    const m = map.current;
+    if (!m) return;
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900;
+    if (jumped === trip.id) {
+      setJumped(null);
+      if (startView.current) m.flyTo({ ...startView.current, duration, essential: true });
+      return;
+    }
+    setJumped(trip.id);
+    m.flyTo({ center: [trip.lng, trip.lat], zoom: Math.max(m.getZoom(), CITY_ZOOM - 0.5), duration, essential: true });
+    // Only the row of buttons scrolls, to show the one pressed.
+    const bar = jumpBar.current;
+    if (bar) bar.scrollTo({ left: Math.max(0, button.offsetLeft - bar.clientWidth / 2 + button.offsetWidth / 2), behavior: "smooth" });
+  };
   const showJumps = (full || jumps) && ready && trips.length > 1;
 
   return (
@@ -344,10 +371,16 @@ export function TripMap({
         </button>
       )}
       {showJumps && (
-        <div className={styles.jumps} role="group" aria-label={t.map.jumpTo}>
+        <div ref={jumpBar} className={styles.jumps} role="group" aria-label={t.map.jumpTo}>
           {trips.map((trip) => (
-            <button key={trip.id} type="button" style={{ "--c": trip.colour } as React.CSSProperties} onClick={() => flyTo(trip)}>
-              <i aria-hidden />
+            <button
+              key={trip.id}
+              type="button"
+              aria-pressed={jumped === trip.id}
+              style={{ "--c": trip.colour } as React.CSSProperties}
+              onClick={(e) => flyTo(trip, e.currentTarget)}
+            >
+              <i aria-hidden>{jumped === trip.id && "✕"}</i>
               {trip.name}
             </button>
           ))}

@@ -4,8 +4,8 @@
   justify-content: space-between;
   align-items: flex-end;
   gap: 2px;
-  margin: 14px 0 0;
-  padding: 10px 2px 0;
+  margin: 4px 0 0;
+  padding: 20px 2px 0; /* room for the chosen orange's leaf: the row clips what is above it */
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -447,5 +447,26 @@
   .ring circle + circle {
     transition: none;
     animation: none;
+  }
+}
+
+/* Under the mouse a month not chosen lifts a little and warms; the chosen
+   one stays as it is (no filter on the button: Safari would clip the leaf
+   that reaches above it). */
+@media (hover: hover) and (pointer: fine) {
+  .grove .month:hover {
+    filter: none;
+  }
+
+  .month:not(.on):hover .fruit {
+    transform: translateY(-3px);
+  }
+
+  .month:not(.on):hover .fruit > :global(.orange) {
+    filter: saturate(1.25) brightness(1.03);
+  }
+
+  .fruit > :global(.orange) {
+    transition: filter 0.2s ease;
   }
 }

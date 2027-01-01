@@ -15,7 +15,10 @@
   border-radius: 0;
 }
 
+/* The map's own box: markers are placed in it, and the map's class that
+   would hold them in (position) is lost whenever React draws the box again. */
 .map {
+  position: relative;
   width: 100%;
   height: 100%;
   background: #dfe7f3;
@@ -66,20 +69,80 @@
   }
 }
 
-/* The Trips over the map, to fly to one: a row along the top on a
-   computer, one that scrolls along the bottom on a phone. */
+/* The Trip pointed at in the list beside: it lifts off the map, its shadow
+   left on the ground, its name on a card. */
+.marker::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 1px);
+  width: 14px;
+  height: 5px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.22);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.lifted {
+  z-index: 5;
+}
+
+.lifted i {
+  scale: 1.5;
+  translate: 0 -6px;
+  box-shadow: 0 10px 16px rgb(0 0 0 / 0.32);
+}
+
+.lifted::before {
+  opacity: 1;
+}
+
+.lifted .label {
+  padding: 3px 9px;
+  border-radius: 9px;
+  background: #fffdf8;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
+  text-shadow: none;
+  translate: 6px -50%;
+}
+
+.label {
+  transition: translate 0.3s var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker i,
+  .label {
+    transition: none;
+  }
+}
+
+/* The Trips over the map, to fly to one: half the map wide at most (three
+   quarters on a phone), the rest along the same row, scrolled; its end
+   fades to say there are more. Along the bottom, or the top over the whole
+   screen on a computer. */
 .jumps {
   position: absolute;
   left: 12px;
-  right: 56px; /* clear of + and − */
   bottom: calc(14px + env(safe-area-inset-bottom));
   z-index: 3;
   display: flex;
   gap: 8px;
+  max-width: min(75%, calc(100% - 68px)); /* clear of + and − */
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
   padding: 4px;
   margin: -4px;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+}
+
+@media (min-width: 1024px) {
+  .jumps {
+    max-width: 50%;
+  }
 }
 
 .jumps::-webkit-scrollbar {
@@ -102,10 +165,26 @@
 }
 
 .jumps i {
+  display: grid;
+  place-items: center;
   width: 16px;
   height: 16px;
   border-radius: 4px;
   background: var(--c);
+  color: var(--c);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+/* Flown to: the button in its Trip's colour, with ✕ to fly back out. */
+.jumps button[aria-pressed="true"] {
+  background: var(--c);
+  color: #fff;
+}
+
+.jumps button[aria-pressed="true"] i {
+  background: #fff;
 }
 
 /* Over the whole screen on a computer: along the top, clear of Zatvori kartu. */
@@ -113,9 +192,7 @@
   .full .jumps {
     top: 12px;
     bottom: auto;
-    right: 240px;
-    flex-wrap: wrap;
-    overflow: visible;
+    max-width: min(50%, calc(100% - 280px)); /* clear of Zatvori kartu */
   }
 }
 
@@ -145,7 +222,9 @@
    the azulejo strip. */
 .marker i {
   position: relative;
+  z-index: 1;
   display: block;
+  transition: scale 0.3s var(--ease-out), translate 0.3s var(--ease-out), box-shadow 0.3s ease;
   width: 18px;
   height: 18px;
   border-radius: 4px;

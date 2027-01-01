@@ -287,7 +287,9 @@ export function TripPlan({
             return (
               <li
                 key={item.id}
-                className={[isDone ? styles.done : "", dragged === item.id ? styles.dragged : "", hot === item.id ? styles.hot : ""].join(" ")}
+                className={[isDone ? styles.done : "", dragged === item.id ? styles.dragged : ""].join(" ")}
+                data-row
+                data-hot={hot === item.id || undefined}
                 onMouseEnter={roomy && item.place ? () => setHot(item.id) : undefined}
                 onMouseLeave={roomy && item.place ? () => setHot(null) : undefined}
                 draggable={canDrag}
@@ -989,6 +991,17 @@ function PlanMapView({
   // Not found still over the whole screen when coming back to the Trip.
   useLayoutEffect(() => () => setFull(false), []);
   const search = useNearSearch(looking ? "" : query, where.near);
+  // On the big map (over the whole screen, or beside the plan) the places as
+  // buttons along the bottom: one flies the map to it, pressed again back out.
+  const [picked, setPicked] = useState<string | null>(null);
+  const focus = placed.some((i) => i.id === picked) ? picked : null;
+  const jumpBar = useRef<HTMLDivElement>(null);
+  const jumpTo = (id: string, button: HTMLElement) => {
+    setPicked(focus === id ? null : id);
+    const bar = jumpBar.current;
+    if (bar && focus !== id)
+      bar.scrollTo({ left: Math.max(0, button.offsetLeft - bar.clientWidth / 2 + button.offsetWidth / 2), behavior: "smooth" });
+  };
 
 
   return (
@@ -1013,6 +1026,7 @@ function PlanMapView({
           spot={looking ?? naming}
           height={full || beside ? "100%" : "clamp(340px, 58vh, 520px)"}
           hot={hot}
+          focus={focus}
           onHover={onHover}
           onItem={onOpen}
           onPress={setNaming}
@@ -1020,6 +1034,24 @@ function PlanMapView({
             name ? setLooking({ name, kind: null, area: null, city: null, ...at }) : setNaming(at)
           }
         />
+        {(full || beside) && placed.length > 1 && (
+          <div ref={jumpBar} className={styles.placeJumps} role="group" aria-label={t.plan.jumpTo}>
+            {placed.map((item) => (
+              <button key={item.id} type="button" aria-pressed={focus === item.id} onClick={(e) => jumpTo(item.id, e.currentTarget)}>
+                <i aria-hidden>
+                  {focus === item.id ? (
+                    <Icon size={13}>
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </Icon>
+                  ) : (
+                    <Icon size={13}>{KIND_ICONS[item.kind]}</Icon>
+                  )}
+                </i>
+                {item.name}
+              </button>
+            ))}
+          </div>
+        )}
         <button
           type="button"
           className={styles.fullButton}

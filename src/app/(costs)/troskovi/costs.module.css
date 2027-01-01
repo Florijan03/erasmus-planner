@@ -180,28 +180,5 @@
 }
 
 
-/* The Cost open beside the list on a computer (see Panes). */
-.costs [aria-current] {
-  width: calc(100% + 24px);
-  margin-inline: -12px;
-  padding-inline: 12px;
-  border-radius: 12px;
-  border-bottom-color: transparent;
-  background: var(--card);
-  box-shadow: inset 3px 0 0 var(--tile);
-}
-
-/* A row under the mouse: washed past its own edges, so nothing in it moves. */
-@media (hover: hover) and (pointer: fine) {
-  .costs a,
-  .costs button {
-    transition: background-color 0.18s ease, box-shadow 0.18s ease;
-  }
-
-  .costs a:hover,
-  .costs button:hover {
-    border-radius: 6px;
-    background-color: color-mix(in srgb, var(--ink) 4%, transparent);
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--ink) 4%, transparent);
-  }
-}
+/* The Cost open beside the list, and a row under the mouse, are cards: see
+   li[data-row] in globals.css. */

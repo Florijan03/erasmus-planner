@@ -1,4 +1,7 @@
+/* The map's own box: markers are placed in it, and the map's class that
+   would hold them in (position) is lost whenever React draws the box again. */
 .map {
+  position: relative;
   width: 100%;
   border-radius: 16px;
   overflow: hidden;

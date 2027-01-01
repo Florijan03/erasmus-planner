@@ -164,7 +164,7 @@ export function CostsList({
     return (
       <ul className={styles.costs}>
         {groupLines.map((line) => (
-          <li key={line.cost.id}>
+          <li key={line.cost.id} data-row>
             <CostButton costId={line.cost.id}>
               <span className={styles.costName}>
                 <span className={styles.nameLine}>
