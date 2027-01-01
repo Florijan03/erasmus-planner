@@ -145,3 +145,43 @@
   background: rgb(0 0 0 / 0.3);
   pointer-events: none;
 }
+
+/* The plan's map and what is drawn over it. */
+.frame {
+  position: relative;
+}
+
+/* "Sve na karti", once the map was moved by hand: every place in view again. */
+.showAll {
+  position: absolute;
+  top: var(--show-all-top, 12px);
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.16);
+  translate: -50% 0;
+  animation: showAllIn 0.25s var(--ease-out) backwards;
+}
+
+@keyframes showAllIn {
+  from {
+    opacity: 0;
+    translate: -50% -8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showAll {
+    animation: none;
+  }
+}

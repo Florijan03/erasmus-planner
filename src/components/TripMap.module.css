@@ -199,7 +199,7 @@
 @media (hover: hover) and (pointer: fine) {
   .jumps button,
   .close {
-    transition: translate 0.18s var(--ease-out), box-shadow 0.18s ease;
+    transition: translate 0.2s var(--ease-out), scale 0.2s var(--ease-out), box-shadow 0.2s ease;
   }
 
   .jumps button:hover,
@@ -311,4 +311,67 @@
   background: var(--card);
   color: var(--ink);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.16);
+}
+
+/* "Sve na karti", once the map was moved by hand: at the top in the middle;
+   over the whole screen under Zatvori kartu on a phone, at the bottom on a
+   computer (the Trips' buttons are along the top there). */
+.showAll {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.16);
+  translate: -50% 0;
+  animation: showAllIn 0.25s var(--ease-out) backwards;
+}
+
+.full .showAll {
+  top: calc(66px + env(safe-area-inset-top));
+}
+
+@media (min-width: 1024px) {
+  .full .showAll {
+    top: auto;
+    bottom: 20px;
+  }
+}
+
+@keyframes showAllIn {
+  from {
+    opacity: 0;
+    translate: -50% -8px;
+  }
+}
+
+/* A Trip's button lifts as its pin does (see the list beside the map). */
+@media (hover: hover) and (pointer: fine) {
+  .jumps button:hover,
+  .jumps button:focus-visible {
+    translate: 0 -3px;
+    scale: 1.04;
+    box-shadow: 0 10px 22px rgb(0 0 0 / 0.22);
+  }
+}
+
+.jumps {
+  padding-top: 8px;
+  margin-top: -8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showAll {
+    animation: none;
+  }
 }

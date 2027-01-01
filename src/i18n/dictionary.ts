@@ -59,6 +59,10 @@ const hr = {
 
   panes: {
     hideList: "Sakrij popis",
+    width: "Širina popisa",
+    widthHint: "Povuci za širinu · dvoklik vraća",
+    letGoToHide: "Pusti da sakriješ",
+    widest: (px: number) => `Najšire ${px} px`,
     showList: { costs: "Troškovi", trips: "Putovanja", more: "Više" },
     cost: "Odaberi trošak s popisa lijevo.",
     trip: "Odaberi putovanje lijevo, na vremenskoj crti, u kalendaru ili na karti.",
@@ -252,6 +256,9 @@ const hr = {
     tab: "Karta",
     close: "Zatvori kartu",
     jumpTo: "Idi na putovanje",
+    hideBeside: "Sakrij kartu",
+    showBeside: "Prikaži kartu",
+    showAll: "Sve na karti",
     hint: "Dodirni kartu za cijeli zaslon",
     deskHint: "Klikni kartu za cijeli zaslon ili naziv mjesta za plan",
     noPlace: "Bez mjesta na karti",
@@ -873,6 +880,10 @@ const en: Dictionary = {
 
   panes: {
     hideList: "Hide the list",
+    width: "Width of the list",
+    widthHint: "Drag to resize · double click resets",
+    letGoToHide: "Let go to hide",
+    widest: (px: number) => `At most ${px} px`,
     showList: { costs: "Costs", trips: "Trips", more: "More" },
     cost: "Pick a cost from the list on the left.",
     trip: "Pick a trip on the left, on the timeline, the calendar or the map.",
@@ -1066,6 +1077,9 @@ const en: Dictionary = {
     tab: "Map",
     close: "Close the map",
     jumpTo: "Go to a trip",
+    hideBeside: "Hide the map",
+    showBeside: "Show the map",
+    showAll: "Show everything",
     hint: "Tap the map to open it full screen",
     deskHint: "Click the map for full screen, or a place name for a plan",
     noPlace: "Not on the map",

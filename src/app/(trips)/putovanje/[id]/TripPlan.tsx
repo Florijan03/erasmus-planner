@@ -196,6 +196,10 @@ export function TripPlan({
   const listAway = useRoomy();
   const wideScreen = useMedia("(min-width: 1280px)");
   const roomy = (listAway || wideScreen) && wide;
+  // Beside the plan, the map can be put away (Sakrij kartu), the plan then
+  // taking the width; kept on this computer.
+  const [mapBeside, setMapBeside] = useStoredFlag("karta-uz-plan", true);
+  const sideMap = roomy && mapBeside;
   // The item pointed at in the plan, lifted on the map beside it, and back.
   const [hot, setHot] = useState<string | null>(null);
   const open = (id: string, how?: "edit" | "place") => {
@@ -290,8 +294,8 @@ export function TripPlan({
                 className={[isDone ? styles.done : "", dragged === item.id ? styles.dragged : ""].join(" ")}
                 data-row
                 data-hot={hot === item.id || undefined}
-                onMouseEnter={roomy && item.place ? () => setHot(item.id) : undefined}
-                onMouseLeave={roomy && item.place ? () => setHot(null) : undefined}
+                onMouseEnter={sideMap && item.place ? () => setHot(item.id) : undefined}
+                onMouseLeave={sideMap && item.place ? () => setHot(null) : undefined}
                 draggable={canDrag}
                 onDragStart={(e) => {
                   e.dataTransfer.setData("text/plain", item.name);
@@ -417,7 +421,7 @@ export function TripPlan({
       days={days}
       tripId={tripId}
       where={where}
-      beside={roomy}
+      beside={sideMap}
       hot={hot}
       onHover={setHot}
       onOpen={(id) => open(id)}
@@ -455,6 +459,20 @@ export function TripPlan({
               </svg>
             </button>
           )}
+          {roomy && (
+            <button
+              type="button"
+              className={styles.mapBesideToggle}
+              aria-pressed={mapBeside}
+              onClick={() => setMapBeside(!mapBeside)}
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
+                <path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" />
+                <path d="M9 4v13.5M15 6.5V20" />
+              </svg>
+              {mapBeside ? t.map.hideBeside : t.map.showBeside}
+            </button>
+          )}
           {wide && (
             <button type="button" className={`btn ${styles.deskAddButton}`} onClick={() => onAddingChange(true)}>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
@@ -485,13 +503,15 @@ export function TripPlan({
           </button>
         </div>
       )}
-      {roomy ? (
+      {sideMap ? (
         <>
           {listView}
           <div className={styles.beside}>
             <div className={styles.besideMap}>{mapView}</div>
           </div>
         </>
+      ) : roomy ? (
+        listView
       ) : (
         // The map comes up from below in place of the list, and the list
         // settles back in place of the map.
@@ -990,6 +1010,12 @@ function PlanMapView({
   const [full, setFull] = useState(false);
   // Not found still over the whole screen when coming back to the Trip.
   useLayoutEffect(() => () => setFull(false), []);
+  useEffect(() => {
+    if (!full) return;
+    const escape = (e: KeyboardEvent) => e.key === "Escape" && !document.querySelector("[role=dialog]") && setFull(false);
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [full]);
   const search = useNearSearch(looking ? "" : query, where.near);
   // On the big map (over the whole screen, or beside the plan) the places as
   // buttons along the bottom: one flies the map to it, pressed again back out.
@@ -1027,6 +1053,7 @@ function PlanMapView({
           height={full || beside ? "100%" : "clamp(340px, 58vh, 520px)"}
           hot={hot}
           focus={focus}
+          onShowAll={() => setPicked(null)}
           onHover={onHover}
           onItem={onOpen}
           onPress={setNaming}
@@ -1037,7 +1064,16 @@ function PlanMapView({
         {(full || beside) && placed.length > 1 && (
           <div ref={jumpBar} className={styles.placeJumps} role="group" aria-label={t.plan.jumpTo}>
             {placed.map((item) => (
-              <button key={item.id} type="button" aria-pressed={focus === item.id} onClick={(e) => jumpTo(item.id, e.currentTarget)}>
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={focus === item.id}
+                onClick={(e) => jumpTo(item.id, e.currentTarget)}
+                onMouseEnter={() => onHover(item.id)}
+                onMouseLeave={() => onHover(null)}
+                onFocus={() => onHover(item.id)}
+                onBlur={() => onHover(null)}
+              >
                 <i aria-hidden>
                   {focus === item.id ? (
                     <Icon size={13}>
@@ -1052,19 +1088,20 @@ function PlanMapView({
             ))}
           </div>
         )}
-        <button
-          type="button"
-          className={styles.fullButton}
-          aria-label={full ? t.map.close : s.fullScreen}
-          aria-pressed={full}
-          onClick={() => setFull(!full)}
-        >
-          {full ? (
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>
-          ) : (
+        {full ? (
+          // Says what it does; Esc does the same (as on the map of Putovanja).
+          <button type="button" className={styles.closeMap} onClick={() => setFull(false)}>
+            {t.map.close}
+            <kbd className="desk-only" aria-hidden>
+              Esc
+            </kbd>
+            <b aria-hidden>✕</b>
+          </button>
+        ) : (
+          <button type="button" className={styles.fullButton} aria-label={s.fullScreen} onClick={() => setFull(true)}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
-          )}
-        </button>
+          </button>
+        )}
       </div>
 
       {(looking || naming) && (
@@ -1443,6 +1480,36 @@ function DayPicker({
 
 // Up to this many days, a plan item's ⋯ lists them itself.
 const SHORT_TRIP_DAYS = 4;
+
+// A yes or no kept on this computer (localStorage), the same in every tab.
+function useStoredFlag(key: string, start: boolean): [boolean, (next: boolean) => void] {
+  const value = useSyncExternalStore(
+    (change) => {
+      window.addEventListener("storage", change);
+      window.addEventListener(`flag:${key}`, change);
+      return () => {
+        window.removeEventListener("storage", change);
+        window.removeEventListener(`flag:${key}`, change);
+      };
+    },
+    () => {
+      try {
+        const v = localStorage.getItem(key);
+        return v === null ? start : v === "1";
+      } catch {
+        return start;
+      }
+    },
+    () => start,
+  );
+  const set = (next: boolean) => {
+    try {
+      localStorage.setItem(key, next ? "1" : "0");
+    } catch {}
+    window.dispatchEvent(new Event(`flag:${key}`));
+  };
+  return [value, set];
+}
 
 function useMedia(media: string) {
   return useSyncExternalStore(

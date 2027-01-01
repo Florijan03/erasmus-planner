@@ -156,6 +156,7 @@ export function TripMap({
   const tripPins = useRef(new Map<string, HTMLElement>());
   const startView = useRef<{ center: [number, number]; zoom: number } | null>(null);
   const [jumped, setJumped] = useState<string | null>(null); // the Trip its button flew to
+  const [moved, setMoved] = useState(false); // by hand: "Sve na karti" comes
   const jumpBar = useRef<HTMLDivElement>(null);
   const hovered = useHoverTrip();
   const [ready, setReady] = useState(false);
@@ -246,6 +247,12 @@ export function TripMap({
         for (const p of points) bounds.extend([p.lng, p.lat]);
         m.fitBounds(bounds, { padding: 48, duration: 0, maxZoom: 8 });
       }
+      m.on("movestart", (e) => {
+        if ((e as { originalEvent?: Event }).originalEvent) setMoved(true);
+      });
+      // A wheel or a drag is always the Student's (the map doesn't always say).
+      m.on("dragstart", () => setMoved(true));
+      m.getCanvasContainer().addEventListener("wheel", () => setMoved(true), { passive: true });
       // Where a Trip's button comes back to, pressed again.
       const c = m.getCenter();
       startView.current = { center: [c.lng, c.lat], zoom: m.getZoom() };
@@ -341,11 +348,7 @@ export function TripMap({
     const m = map.current;
     if (!m) return;
     const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900;
-    if (jumped === trip.id) {
-      setJumped(null);
-      if (startView.current) m.flyTo({ ...startView.current, duration, essential: true });
-      return;
-    }
+    if (jumped === trip.id) return showAll();
     setJumped(trip.id);
     m.flyTo({ center: [trip.lng, trip.lat], zoom: Math.max(m.getZoom(), CITY_ZOOM - 0.5), duration, essential: true });
     // Only the row of buttons scrolls, to show the one pressed.
@@ -353,9 +356,16 @@ export function TripMap({
     if (bar) bar.scrollTo({ left: Math.max(0, button.offsetLeft - bar.clientWidth / 2 + button.offsetWidth / 2), behavior: "smooth" });
   };
   const showJumps = (full || jumps) && ready && trips.length > 1;
+  // Back to where the map started, every Trip in view.
+  function showAll() {
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900;
+    setJumped(null);
+    setMoved(false);
+    if (startView.current) map.current?.flyTo({ ...startView.current, duration, essential: true });
+  }
 
   return (
-    <div className={full ? `${styles.wrap} ${styles.full}` : styles.wrap} style={full ? undefined : { height }}>
+    <div className={full ? `${styles.wrap} ${styles.full} map-full` : styles.wrap} style={full ? undefined : { height }}>
       <div ref={box} className={styles.map} />
       {hint && !full && (
         <span className={styles.hint}>
@@ -379,12 +389,23 @@ export function TripMap({
               aria-pressed={jumped === trip.id}
               style={{ "--c": trip.colour } as React.CSSProperties}
               onClick={(e) => flyTo(trip, e.currentTarget)}
+              // Pointed at, its pin lifts (as from the list beside).
+              onMouseEnter={() => setHoverTrip(trip.id)}
+              onMouseLeave={() => setHoverTrip(null)}
+              onFocus={() => setHoverTrip(trip.id)}
+              onBlur={() => setHoverTrip(null)}
             >
               <i aria-hidden>{jumped === trip.id && "✕"}</i>
               {trip.name}
             </button>
           ))}
         </div>
+      )}
+      {moved && expandable && (full || jumps) && (
+        <button type="button" className={styles.showAll} onClick={showAll}>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+          {t.map.showAll}
+        </button>
       )}
       {full && (
         <button type="button" className={styles.close} onClick={() => setFull(false)}>

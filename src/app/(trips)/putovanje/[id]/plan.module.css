@@ -1264,10 +1264,20 @@
   }
 
   /* Sticky, so whatever its map opens is drawn in its layer: a sheet over
-     everything only when the whole layer is; the map over the whole screen
-     over the bar of days and the ⊟ of the list, under the top bar. */
+     everything only when the whole layer is. Over the whole screen the map
+     leaves both layers, so no browser draws the list beside over it (and
+     sends its clicks to the map, as Safari did): it is then in the page's
+     own layer, as a dialog is. */
   .beside:has(.mapFull) {
-    z-index: 29;
+    z-index: auto;
+  }
+
+  .besideMap:has(.mapFull) {
+    position: static;
+  }
+
+  .beside {
+    animation: fadeIn 0.3s ease backwards; /* not after: a held animation would make it a layer again */
   }
 
   .beside:has([role="dialog"]) {
@@ -1275,11 +1285,23 @@
   }
 
   /* On a computer the map over the whole screen leaves the top bar (and
-     its menus) above it, to go elsewhere from it. */
+     its menus) above it, to go elsewhere from it, and the list of Trips
+     beside it, where that is open: the map takes the rest. */
   :global(body:has(.deskbar)) .mapFull {
     top: 81px;
     z-index: 29;
     height: auto; /* from under the top bar to the bottom, not the 100% beside the plan */
+    animation: fadeIn 0.25s ease backwards;
+  }
+
+  :global(body:has(.deskbar) .panes:not([data-hidden])) .mapFull {
+    left: calc(var(--list-w, 460px) + 1px);
+  }
+
+  /* The open screen narrows or widens as the map beside it is put away or
+     brought back. */
+  :global(.pane-main > .page) {
+    transition: padding-right 0.3s var(--ease-out);
   }
 
   .mapBeside {
@@ -1290,6 +1312,11 @@
 
   .mapBeside .mapBox {
     height: 100%;
+  }
+
+  /* "Sve na karti" under the search over the map. */
+  .mapBeside {
+    --show-all-top: 76px;
   }
 
   .besideSearch {
@@ -1478,13 +1505,97 @@
   }
 }
 
+
+/* "Sakrij kartu" / "Prikaži kartu" in the row of days: filled while the map
+   is beside the plan. */
+.mapBesideToggle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 14px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--tile);
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mapBesideToggle[aria-pressed="true"] {
+  border-color: var(--tile);
+  background: var(--tile);
+  color: var(--on-tile);
+}
+
+.stripRow .mapBesideToggle + .deskAddButton {
+  margin-left: 0;
+}
+
+/* Over the whole screen: says what it does, with Esc on a computer. */
+.closeMap {
+  position: absolute;
+  top: calc(12px + var(--full-top, 0px));
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 7px 0 16px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+}
+
+.closeMap kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  color: var(--soft);
+  font: 600 11px var(--font-text);
+}
+
+.closeMap b {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--track);
+  font-size: 15px;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .placeJumps button {
+  .closeMap {
     transition: translate 0.18s var(--ease-out), box-shadow 0.18s ease;
   }
 
-  .placeJumps button:hover {
+  .closeMap:hover {
     translate: 0 -1px;
     box-shadow: 0 8px 20px rgb(0 0 0 / 0.2);
   }
+
+  /* A place's button lifts as its pin does (see the plan's list). */
+  .placeJumps button {
+    transition: translate 0.2s var(--ease-out), scale 0.2s var(--ease-out), box-shadow 0.2s ease;
+  }
+
+  .placeJumps button:hover,
+  .placeJumps button:focus-visible {
+    translate: 0 -3px;
+    scale: 1.04;
+    box-shadow: 0 10px 22px rgb(0 0 0 / 0.22);
+  }
+}
+
+.placeJumps {
+  padding-top: 8px;
+  margin-top: -8px;
 }

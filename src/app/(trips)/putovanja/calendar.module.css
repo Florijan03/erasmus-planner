@@ -223,3 +223,9 @@
   color: var(--soft);
   font-size: 14px;
 }
+
+/* The map over the whole screen leaves this layer, so no browser draws
+   what is beside over it (see TripMap). */
+.beside:has(:global(.map-full)) {
+  z-index: auto;
+}

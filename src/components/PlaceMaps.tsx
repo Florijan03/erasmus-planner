@@ -2,7 +2,8 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useI18n } from "@/i18n/I18n";
 import type { PlanKind, PlanPlace, PlanStatus } from "@/plan";
 import { azulejoStyle, POI_LABEL, showMapFailed } from "./TripMap";
 import styles from "./PlaceMaps.module.css";
@@ -122,6 +123,7 @@ export function PlanMap({
   height = 300,
   hot = null,
   focus = null,
+  onShowAll,
   onHover,
   onItem,
   onPress,
@@ -133,6 +135,7 @@ export function PlanMap({
   height?: number | string;
   hot?: string | null;
   focus?: string | null; // an item its button flew to; back to all of them when it goes
+  onShowAll?: () => void; // "Sve na karti" pressed: no item is flown to any more
   onHover?: (id: string | null) => void;
   onItem?: (id: string) => void;
   onPress?: (at: PlanPlace) => void;
@@ -169,6 +172,13 @@ export function PlanMap({
       });
       liftPin(hotRef.current);
       if (!spot) showAll(0);
+      // Moved by hand (not by a button): "Sve na karti" comes, to go back.
+      m.on("movestart", (e) => {
+        if ((e as { originalEvent?: Event }).originalEvent) setMoved(true);
+      });
+      // A wheel or a drag is always the Student's (the map doesn't always say).
+      m.on("dragstart", () => setMoved(true));
+      m.getCanvasContainer().addEventListener("wheel", () => setMoved(true), { passive: true });
       const wasHeld = onLongPress(m, (at) => handlers.current.onPress?.(at));
       m.on("click", (e) => {
         if (wasHeld() || !handlers.current.onTap) return;
@@ -216,6 +226,9 @@ export function PlanMap({
     m.fitBounds(bounds, { padding: 48, duration, maxZoom: 15 });
   }
 
+  const { t } = useI18n();
+  const [moved, setMoved] = useState(false);
+
   const focused = useRef<string | null>(null);
   useEffect(() => {
     const m = map.current;
@@ -223,7 +236,10 @@ export function PlanMap({
     const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800;
     const item = items.find((i) => i.id === focus);
     if (item) m.flyTo({ center: [item.lng, item.lat], zoom: Math.max(m.getZoom(), 16), duration, essential: true });
-    else if (focused.current) showAll(duration);
+    else if (focused.current) {
+      showAll(duration);
+      setMoved(false);
+    }
     focused.current = item ? item.id : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the button pressed only
   }, [focus]);
@@ -237,7 +253,25 @@ export function PlanMap({
     liftPin(hot ?? focus);
   }, [hot, focus]);
 
-  return <div ref={box} className={styles.map} style={{ height }} />;
+  return (
+    <div className={styles.frame} style={{ height }}>
+      <div ref={box} className={styles.map} style={{ height: "100%" }} />
+      {moved && items.length > 0 && (
+        <button
+          type="button"
+          className={styles.showAll}
+          onClick={() => {
+            setMoved(false);
+            showAll(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700);
+            onShowAll?.();
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+          {t.map.showAll}
+        </button>
+      )}
+    </div>
+  );
 }
 
 // A pin by hand: the pin stays in the middle and the map moves under it, so a
