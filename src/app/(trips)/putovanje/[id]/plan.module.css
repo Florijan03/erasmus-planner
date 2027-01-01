@@ -1506,16 +1506,16 @@
 }
 
 
-/* "Sakrij kartu" / "Prikaži kartu" in the row of days: filled while the map
-   is beside the plan. */
+/* The map beside the plan, put away or brought back: its sign only (its
+   name in the tooltip), filled while the map is there, as the phone's. */
 .mapBesideToggle {
   flex: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
   min-height: 44px;
   margin-left: auto;
-  padding: 0 14px;
+  padding: 0;
   border: 1px solid var(--rule);
   border-radius: 12px;
   background: var(--card);
@@ -1598,4 +1598,44 @@
 .placeJumps {
   padding-top: 8px;
   margin-top: -8px;
+}
+
+/* A row with its booking: the tag sits between the name and ⋯. */
+.list li:has(> .tag) {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.tag {
+  justify-self: end;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tagToBook {
+  background: color-mix(in srgb, var(--due) 11%, transparent);
+  color: var(--due);
+}
+
+.tagBooked {
+  background: color-mix(in srgb, var(--paid) 12%, transparent);
+  color: var(--paid);
+}
+
+.tagShort {
+  display: none;
+}
+
+/* On a narrow phone "Potrebno rezervirati" is "Rezervirati", so the name
+   keeps its room. */
+@media (max-width: 420px) {
+  .tagLong {
+    display: none;
+  }
+
+  .tagShort {
+    display: inline;
+  }
 }

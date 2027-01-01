@@ -351,6 +351,7 @@ const hr = {
     statuses: { want: "", to_book: "Potrebno rezervirati", booked: "Rezervirano", done: "Gotovo" },
     booked: "rezervirano",
     toBook: "potrebna rezervacija",
+    toBookShort: "Rezervirati",
     more: (name: string) => `Još za „${name}”`,
     booking: "Rezervacija",
     status: "Stanje",
@@ -534,7 +535,6 @@ const hr = {
     tripTotalLabel: "Putovanje",
     yourPart: "tvoj dio",
     trip: "putovanje",
-    copied: "Ovo je kopija putovanja. Promijeni naziv i datume ispod, u „Uredi putovanje”.",
     reset: (n: number) =>
       n === 1
         ? "Jedan zajednički trošak imao je posebnu podjelu i sada je opet podijeljen jednako."
@@ -560,17 +560,19 @@ const hr = {
     leave: "Napusti putovanje",
     addPeople: "Dodaj na putovanje",
     addPerson: "+ Dodaj osobu",
-    other: "Ostalo",
     changeResplits: "Zajednički troškovi putovanja podijelit će se jednako na sve.",
     changeResets: (names: string) => ` Posebna podjela vrijedi sada za: ${names}; nakon toga je jednaka.`,
     changeBins: (n: number) => ` ${n} ${plural("hr", n, ["osobni trošak ide", "osobna troška idu", "osobnih troškova ide"])} u Koš.`,
     peopleHint:
       "Kad se sudionici promijene, zajednički troškovi dijele se jednako na sve, troškovi po osobi vrijede za svakoga, a osobni troškovi onoga tko ode idu u njegov Koš.",
     edit: "Uredi putovanje",
-    copy: "Kopiraj putovanje",
-    copyHint: "Novo putovanje s istim ljudima i troškovima, npr. za sljedeći grad.",
-    deleteHint: "Putovanje i svi njegovi troškovi idu u Koš, odakle ih možeš vratiti.",
-    delete: "Premjesti u koš",
+    delete: "Premjesti u Koš",
+    binSure: (n: number) =>
+      n === 0
+        ? "Sigurno? Putovanje ide u Koš, odakle ga možeš vratiti."
+        : `Sigurno? I ${n} ${plural("hr", n, ["trošak", "troška", "troškova"])} ide u Koš.`,
+    binYes: "Premjesti",
+    binNo: "Odustani",
     onlyCreatorDeletes: (name: string) => `Obrisati ga može samo ${name}, jer ga je napravio/la.`,
     addCost: "Dodaj trošak putovanja",
     newTitle: "Novo putovanje",
@@ -587,7 +589,6 @@ const hr = {
       "outside-stay": "Putovanje mora biti unutar Erasmus boravka.",
       potvrda: "Označi potvrdu da želiš obrisati putovanje.",
       sudionici: "Promjena sudionika nije uspjela. Pokušaj ponovno.",
-      kopiranje: "Putovanje je kopirano, ali neki troškovi nisu. Dodaj ih ponovno.",
       spremanje: "Spremanje nije uspjelo. Pokušaj ponovno.",
     } as Record<string, string>,
   },
@@ -1172,6 +1173,7 @@ const en: Dictionary = {
     statuses: { want: "", to_book: "To book", booked: "Booked", done: "Done" },
     booked: "booked",
     toBook: "needs booking",
+    toBookShort: "To book",
     more: (name: string) => `More for “${name}”`,
     booking: "Booking",
     status: "Status",
@@ -1352,7 +1354,6 @@ const en: Dictionary = {
     tripTotalLabel: "Trip",
     yourPart: "your part",
     trip: "trip",
-    copied: "This is a copy of the trip. Change its name and dates below, in “Edit trip”.",
     reset: (n: number) =>
       n === 1
         ? "One shared cost had a custom split and is now split equally again."
@@ -1378,17 +1379,19 @@ const en: Dictionary = {
     leave: "Leave the trip",
     addPeople: "Add to the trip",
     addPerson: "+ Add someone",
-    other: "Other",
     changeResplits: "The trip's shared costs will be split equally between everyone.",
     changeResets: (names: string) => ` A custom split applies now to: ${names}; after this it is equal.`,
     changeBins: (n: number) => ` ${n} personal ${plural("en", n, ["cost goes", "costs go"])} to the Bin.`,
     peopleHint:
       "When the participants change, shared costs are split equally between everyone, per-person costs apply to each, and the personal costs of whoever leaves go to their Bin.",
     edit: "Edit trip",
-    copy: "Copy trip",
-    copyHint: "A new trip with the same people and costs, e.g. for the next city.",
-    deleteHint: "The trip and all its costs go to the Bin, where you can restore them.",
     delete: "Move to the Bin",
+    binSure: (n: number) =>
+      n === 0
+        ? "Sure? The trip goes to the Bin, where you can restore it."
+        : `Sure? ${n} ${plural("en", n, ["cost goes", "costs go"])} with it.`,
+    binYes: "Move it",
+    binNo: "Cancel",
     onlyCreatorDeletes: (name: string) => `Only ${name} can delete it, as they created it.`,
     addCost: "Add a trip cost",
     newTitle: "New trip",
@@ -1405,7 +1408,6 @@ const en: Dictionary = {
       "outside-stay": "The trip must be within the Erasmus stay.",
       potvrda: "Tick the box to confirm you want to delete the trip.",
       sudionici: "Couldn't change the participants. Please try again.",
-      kopiranje: "The trip was copied, but some costs weren't. Add them again.",
       spremanje: "Couldn't save. Please try again.",
     } as Record<string, string>,
   },

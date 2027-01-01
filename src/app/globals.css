@@ -895,15 +895,16 @@ input[type="search"]::-webkit-search-cancel-button {
 
 /* On a computer (with the bar across the top, see DeskBar): no tab bar, +
    or ≡ menu, no second band of tiles, and screens get a wider column. */
-.desk-only {
-  display: none;
+/* Only on a computer: hidden on a phone, and on a computer left to its own
+   display (a button stays a flex row whatever order the styles load in; a
+   "revert" here made Safari lay "+ Dodaj trošak putovanja" out inline). */
+@media (max-width: 1023.98px) {
+  .desk-only {
+    display: none !important;
+  }
 }
 
 @media (min-width: 1024px) {
-  .desk-only {
-    display: revert;
-  }
-
   .phone-only {
     display: none !important;
   }

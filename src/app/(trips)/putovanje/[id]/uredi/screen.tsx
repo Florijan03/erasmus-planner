@@ -8,7 +8,8 @@ import type { MyPlan } from "@/lib/my-plan";
 import { canDeleteTrip, liveTrips, placeLabel, type Place } from "@/plan";
 import { otherTrips, tripColour } from "@/components/tripColor";
 import { PlaceRow } from "../../PlaceQuestion";
-import { changeParticipants, copyTrip, deleteTrip, updateTrip } from "../../actions";
+import { changeParticipants, deleteTrip, updateTrip } from "../../actions";
+import { BinAsk } from "./BinAsk";
 import { TripForm } from "../../TripForm";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import styles from "../../trip.module.css";
@@ -33,6 +34,8 @@ export function TripEditScreen({
   const lang = student.language;
   const t = dictionary(lang);
   const trip = liveTrips(mine.plan).find((tr) => tr.id === tripId)!;
+  // What goes to the Bin with it.
+  const costCount = mine.plan.costs.filter((c) => c.tripId === trip.id && !c.deletedAt).length;
   const error = greska ? t.trip.errors[greska] : undefined;
   const isCreator = trip.createdBy === student.id;
   const notOnTrip = mine.stay.students.filter((s) => !trip.participantIds.includes(s.id));
@@ -135,7 +138,7 @@ export function TripEditScreen({
         </p>
       )}
 
-      <Fresh>
+      <Fresh from={trip.id}>
         <TripForm
           action={updateTrip}
           stay={mine.stay}
@@ -158,28 +161,15 @@ export function TripEditScreen({
       </Fresh>
 
 
-      {/* Copying and the Bin apart from the form, under "Ostalo". */}
-      <section className={styles.other}>
-        <h2>{t.trip.other}</h2>
-      <form action={copyTrip} className={styles.copyTrip}>
-        <input type="hidden" name="tripId" value={trip.id} />
-        <button type="submit">{t.trip.copy}</button>
-        <span>{t.trip.copyHint}</span>
-      </form>
+      {/* The Bin, quietly under Spremi: it asks once more, in place. */}
       {canDeleteTrip(trip, student.id) ? (
-        <form action={deleteTrip} className={styles.delete}>
+        <form action={deleteTrip} className={styles.bin}>
           <input type="hidden" name="tripId" value={trip.id} />
-          <span className={styles.hint}>
-            {t.trip.deleteHint}
-          </span>
-          <button type="submit" className={styles.danger}>
-            {t.trip.delete}
-          </button>
+          <BinAsk label={t.trip.delete} note={t.trip.binSure(costCount)} yes={t.trip.binYes} no={t.trip.binNo} />
         </form>
       ) : (
-        <p className={styles.hint}>{t.trip.onlyCreatorDeletes(nameOf(trip.createdBy))}</p>
+        <p className={`${styles.hint} ${styles.binNote}`}>{t.trip.onlyCreatorDeletes(nameOf(trip.createdBy))}</p>
       )}
-      </section>
 
 
 

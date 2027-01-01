@@ -51,7 +51,6 @@ export {
   nameUnnamedCosts,
   overview,
   participantsOf,
-  tripCostsToCopy,
   type CostDetails,
   type CostFilter,
   type ExportRow,

@@ -43,7 +43,7 @@ async function NewTrip({ searchParams }: Pick<PageProps<"/putovanje/novo">, "sea
     <I18nProvider lang={student.language}>
       <Topbar student={student} back={BACK_TRIPS} />
       <h1 className="title page-title">{t.trip.newTitle}</h1>
-      <Fresh>
+      <Fresh from={JSON.stringify([place, item])}>
         <TripForm
           action={createTrip}
           stay={stay}

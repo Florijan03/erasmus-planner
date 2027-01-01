@@ -300,15 +300,6 @@ export function filterCostLines(lines: CostLine[], filter: CostFilter): CostLine
   );
 }
 
-// The Costs that go along when a Student copies a Trip: the shared and
-// Per-person ones and the Student's own, never other people's own Costs
-// or anything in the Bin.
-export function tripCostsToCopy(plan: StayPlan, tripId: string, viewerId: string): Cost[] {
-  return plan.costs.filter(
-    (c) => c.tripId === tripId && !c.deletedAt && (c.sharing !== "personal" || c.createdBy === viewerId),
-  );
-}
-
 export type ExportRow = {
   month: MonthKey;
   categoryId: string;

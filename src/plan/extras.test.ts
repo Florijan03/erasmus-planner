@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categoryUsage, exportRows, filterCostLines, overview, tripCostsToCopy, type Cost, type Trip } from "@/plan";
+import { categoryUsage, exportRows, filterCostLines, overview, type Cost, type Trip } from "@/plan";
 
 const ME = "a-me";
 const FRIEND = "b-friend";
@@ -62,27 +62,6 @@ describe("searching and filtering my Costs", () => {
 
   it("shows everything without a filter", () => {
     expect(names({})).toHaveLength(3);
-  });
-});
-
-describe("copying a Trip", () => {
-  const trip: Trip = { id: "sevilla", createdBy: FRIEND, name: "Sevilla", startsOn: "2026-11-13", endsOn: "2026-11-15", participantIds: [ME, FRIEND] };
-  const onTrip = (id: string, extra: Partial<Cost>): Cost =>
-    cost(id, 1000, { tripId: "sevilla", recurrence: { kind: "one-off", month: "" }, ...extra });
-  const costs = [
-    onTrip("apartment", { sharing: "shared", createdBy: FRIEND }),
-    onTrip("food", { sharing: "per-person", createdBy: FRIEND }),
-    onTrip("my-ticket", { sharing: "personal" }),
-    onTrip("friends-ticket", { sharing: "personal", createdBy: FRIEND }),
-    onTrip("old", { sharing: "shared", deletedAt: "2026-12-01T00:00:00Z" }),
-  ];
-
-  it("takes the shared and Per-person Costs and my own, but not other people's own or binned ones", () => {
-    expect(tripCostsToCopy({ ...stay, trips: [trip], costs }, trip.id, ME).map((c) => c.id)).toEqual([
-      "apartment",
-      "food",
-      "my-ticket",
-    ]);
   });
 });
 

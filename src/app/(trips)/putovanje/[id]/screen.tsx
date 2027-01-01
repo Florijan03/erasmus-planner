@@ -48,7 +48,6 @@ export function TripScreen({
   quiet,
   stavka,
   premjesteno,
-  obavijest,
 }: {
   student: Student;
   mine: MyPlan;
@@ -61,7 +60,6 @@ export function TripScreen({
   quiet?: boolean; // opened for the Student (?tiho): no place question popping up
   stavka?: string; // a plan item to open
   premjesteno?: string; // plan items new dates left without a day ("id:day,…")
-  obavijest?: string;
 }) {
   const lang = student.language;
   const t = dictionary(lang);
@@ -69,7 +67,6 @@ export function TripScreen({
   const { trip } = view;
   const names = new Map(tripCategories.map((c) => [c.id, c.name]));
   const shared = trip.participantIds.length > 1;
-  const justCopied = obavijest === "kopija";
   const nameOf = (id: string) => {
     if (id === student.id) return t.you;
     return mine.stay.students.find((s) => s.id === id)?.name ?? t.otherStudent;
@@ -177,11 +174,6 @@ export function TripScreen({
         {shared ? t.trip.yourPartOf(formatMoney(view.total, lang), myShare) : t.trip.soloTotal}
       </p>
 
-      {justCopied && (
-        <p className={styles.notice} role="status">
-          {t.trip.copied}
-        </p>
-      )}
 
       {/* Troškovi · Plan. */}
       <TripTabs

@@ -62,7 +62,7 @@ async function NewCost({ searchParams }: Pick<PageProps<"/trosak/novi">, "search
         strip={colour}
       />
       <h1 className="title page-title">{copyOf ? f.copyTitle : trip ? f.tripTitle(trip.name) : f.newTitle}</h1>
-      <Fresh>
+      <Fresh from={JSON.stringify([tripId, copyOf?.id, item?.id])}>
         <CostForm
           stay={{ ...stay, months: stayMonths(stay.arrivesOn, stay.departsOn) }}
           categories={categories}

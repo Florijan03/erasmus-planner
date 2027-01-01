@@ -257,28 +257,6 @@ section.who {
   border-left: 5px solid var(--orange);
 }
 
-.copyTrip {
-  display: grid;
-  gap: 2px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px dashed var(--rule);
-}
-
-.copyTrip button {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  min-height: 44px;
-  color: var(--tile);
-  font-weight: 600;
-}
-
-.copyTrip span {
-  font-size: 13px;
-  color: var(--soft);
-}
-
 /* The Trip's name with round initials of who goes. */
 .head {
   display: flex;
@@ -796,19 +774,6 @@ section.who {
 }
 
 /* Copying and the Bin, apart under "Ostalo". */
-.other {
-  margin-top: 28px;
-  padding-top: 14px;
-  border-top: 1px solid var(--rule);
-}
-
-.other h2 {
-  margin: 0;
-  color: var(--soft);
-  font-size: 14px;
-  font-weight: 600;
-}
-
 /* A Trip with nothing yet: three ways to start (see EmptyTrip). */
 .start {
   margin: 18px 0 8px;
@@ -898,5 +863,72 @@ section.who {
 
   .start button:hover b {
     color: var(--tile);
+  }
+}
+
+/* "Premjesti u Koš" under Spremi: a quiet red link in the middle, and when
+   pressed, its question in the same line (see BinAsk). */
+.bin {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.binNote {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.binLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--danger);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.binAsk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  min-height: 44px;
+  font-size: 14.5px;
+  text-align: center;
+}
+
+.binYes {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--danger);
+  color: #fff;
+  font-weight: 600;
+}
+
+.binNo {
+  min-height: 40px;
+  padding: 0 8px;
+  color: var(--soft);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .binLink,
+  .binNo {
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+
+  .binLink:hover {
+    background: color-mix(in srgb, var(--danger) 8%, transparent);
+  }
+
+  .binNo:hover {
+    color: var(--ink);
   }
 }

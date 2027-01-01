@@ -20,7 +20,7 @@ export default function TripPage({ params, searchParams }: PageProps<"/putovanje
 }
 
 async function Trip({ params, searchParams }: PageProps<"/putovanje/[id]">) {
-  const [{ id }, { obavijest, prikaz, stavka, premjesteno, tiho }] = await Promise.all([params, searchParams]);
+  const [{ id }, { prikaz, stavka, premjesteno, tiho }] = await Promise.all([params, searchParams]);
   const student = await getCurrentStudent();
   const [mine, tripCategories, planItems] = await Promise.all([
     loadMyPlan(student),
@@ -49,7 +49,6 @@ async function Trip({ params, searchParams }: PageProps<"/putovanje/[id]">) {
       quiet={tiho !== undefined}
       stavka={typeof stavka === "string" ? stavka : undefined}
       premjesteno={typeof premjesteno === "string" ? premjesteno : undefined}
-      obavijest={typeof obavijest === "string" ? obavijest : undefined}
     />
   );
 }

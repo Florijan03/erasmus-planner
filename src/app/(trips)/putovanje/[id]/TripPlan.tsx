@@ -328,10 +328,15 @@ export function TripPlan({
                       {linkHost(item.url)}
                     </span>
                   )}
-                  {/* Under the name, so a long name and the status never meet. */}
-                  {item.status === "booked" && <span className={styles.booked}>{p.booked}</span>}
-                  {item.status === "to_book" && <span className={styles.toBook}>{p.toBook}</span>}
                 </button>
+                {/* Its booking on the right, beside ⋯, as a small coloured tag. */}
+                {item.status === "to_book" && (
+                  <span className={`${styles.tag} ${styles.tagToBook}`}>
+                    <span className={styles.tagLong}>{p.statuses.to_book}</span>
+                    <span className={styles.tagShort}>{p.toBookShort}</span>
+                  </span>
+                )}
+                {item.status === "booked" && <span className={`${styles.tag} ${styles.tagBooked}`}>✓ {p.statuses.booked}</span>}
                 <ItemMenu
                   item={item}
                   tripId={tripId}
@@ -464,13 +469,14 @@ export function TripPlan({
               type="button"
               className={styles.mapBesideToggle}
               aria-pressed={mapBeside}
+              aria-label={mapBeside ? t.map.hideBeside : t.map.showBeside}
+              title={mapBeside ? t.map.hideBeside : t.map.showBeside}
               onClick={() => setMapBeside(!mapBeside)}
             >
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
                 <path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" />
                 <path d="M9 4v13.5M15 6.5V20" />
               </svg>
-              {mapBeside ? t.map.hideBeside : t.map.showBeside}
             </button>
           )}
           {wide && (

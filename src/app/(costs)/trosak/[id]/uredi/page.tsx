@@ -55,7 +55,7 @@ async function EditCost({ params, searchParams }: PageProps<"/trosak/[id]/uredi"
         strip={colour}
       />
       <h1 className="title page-title">{t.costForm.editTitle}</h1>
-      <Fresh>
+      <Fresh from={cost.id}>
         <CostForm
           stay={{ ...stay, months: stayMonths(stay.arrivesOn, stay.departsOn) }}
           categories={categories}
