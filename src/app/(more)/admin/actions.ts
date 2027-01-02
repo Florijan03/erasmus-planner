@@ -2,7 +2,9 @@
 
 import { redirect, RedirectType } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { countryCodeAt, searchPlaces } from "@/lib/geocode";
 import { createClient } from "@/lib/supabase/server";
+import { timeZoneFor, type Place } from "@/plan";
 
 // Every action ends on its own section of the admin page (?dio=), and a
 // problem is shown there via ?greska=<code>.
@@ -45,18 +47,51 @@ export async function removeInvitation(form: FormData) {
   back("ljudi");
 }
 
-function stayFields(form: FormData) {
+// The stay's city looked up by name, for the Admin to confirm (see StayPlaceField).
+export async function findStayPlaces(query: string): Promise<Place[]> {
+  const admin = await requireAdmin();
+  return searchPlaces(query.slice(0, 120), admin.language);
+}
+
+// A stay's fields: its city as confirmed, or pinned by hand (the country then
+// found from the pin); without one the stay isn't saved. And the time zone
+// of its country.
+async function stayFields(form: FormData) {
+  const admin = await requireAdmin();
   const city = text(form, "city");
   const arrives_on = text(form, "arrivesOn");
   const departs_on = text(form, "departsOn");
   if (!city || !DATE.test(arrives_on) || !DATE.test(departs_on)) fail("boravak", "boravak");
   if (departs_on < arrives_on) fail("datumi", "boravak");
-  return { city, arrives_on, departs_on };
+
+  const lat = Number(form.get("placeLat"));
+  const lng = Number(form.get("placeLng"));
+  const sent = form.get("placeLat") !== null && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+  let place: { name: string; country: string | null; code: string | null; lat: number; lng: number } | null = null;
+  if (sent) {
+    const code = text(form, "placeCountryCode").toLowerCase();
+    place = { name: text(form, "placeName") || city, country: text(form, "placeCountry") || null, code: /^[a-z]{2}$/.test(code) ? code : null, lat, lng };
+    if (!place.code) {
+      const found = await countryCodeAt(lat, lng, admin.language);
+      place = { ...place, country: place.country ?? found.country, code: found.code };
+    }
+  } else fail("grad", "boravak"); // the city confirmed, or marked by hand: never guessed
+  return {
+    city,
+    arrives_on,
+    departs_on,
+    place_name: place?.name ?? null,
+    place_country: place?.country ?? null,
+    place_country_code: place?.code ?? null,
+    place_lat: place?.lat ?? null,
+    place_lng: place?.lng ?? null,
+    time_zone: place ? timeZoneFor(place.code) : null,
+  };
 }
 
 export async function createStay(form: FormData) {
   await requireAdmin();
-  const fields = stayFields(form);
+  const fields = await stayFields(form);
 
   const supabase = await createClient();
   const { error } = await supabase.from("erasmus_stays").insert(fields);
@@ -66,7 +101,7 @@ export async function createStay(form: FormData) {
 
 export async function updateStay(form: FormData) {
   await requireAdmin();
-  const fields = stayFields(form);
+  const fields = await stayFields(form);
 
   const supabase = await createClient();
   const { error } = await supabase

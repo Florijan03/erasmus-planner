@@ -94,13 +94,40 @@ export async function countryAt(lat: number, lng: number, lang: Language): Promi
   }
 }
 
-// Where the Erasmus Stay's city is: home on the map. It doesn't move, so it
-// is looked up once and kept.
-export async function cityPlace(city: string): Promise<Place | null> {
+// Where the Erasmus Stay's city is: home on the map. As the Admin confirmed
+// it when there is one; else looked up by its name, once and kept, but only
+// when found (a lookup that failed is tried again next time, not kept).
+export async function stayHome(stay: { city: string; place: Place | null }): Promise<Place | null> {
+  if (stay.place) return stay.place;
+  try {
+    return await cityPlaceKept(stay.city);
+  } catch {
+    return null;
+  }
+}
+
+async function cityPlaceKept(city: string): Promise<Place> {
   "use cache";
   cacheLife("max");
   const [place] = await searchPlaces(city, "hr", { quick: true });
-  return place ?? null;
+  if (!place) throw new Error(`No place for ${city}`); // not kept: thrown, not returned
+  return place;
+}
+
+// The country at a point and its two-letter code, for a stay's city pinned
+// by hand on the map.
+export async function countryCodeAt(lat: number, lng: number, lang: Language): Promise<{ country: string | null; code: string | null }> {
+  const url = new URL("https://nominatim.openstreetmap.org/reverse");
+  url.search = new URLSearchParams({ lat: String(lat), lon: String(lng), format: "jsonv2", zoom: "3", addressdetails: "1", "accept-language": lang }).toString();
+  try {
+    const response = await fetch(url, { headers: { "User-Agent": USER_AGENT }, cache: "no-store" });
+    if (!response.ok) return { country: null, code: null };
+    const a = (await response.json())?.address ?? {};
+    const code = typeof a.country_code === "string" ? a.country_code.toLowerCase() : null;
+    return { country: a.country ?? null, code: code && /^[a-z]{2}$/.test(code) ? code : null };
+  } catch {
+    return { country: null, code: null };
+  }
 }
 
 // Places near a Trip as the name is typed (Photon is made for that, Nominatim

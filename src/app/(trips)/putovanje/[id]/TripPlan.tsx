@@ -45,7 +45,10 @@ import { keepOnFailure, sendKeeping } from "@/components/keepOnFailure";
 // (`near`, null without one), or home for a pin by hand.
 type Where = { near: PlanPlace | null; home: PlanPlace | null; colour: string };
 
-const VALENCIA: PlanPlace = { lat: 39.4699, lng: -0.3763 };
+// Only when neither the Trip nor the stay has a place (the stay's city saved
+// before it was confirmed, and not found by its name either): somewhere to
+// start, in the middle of Europe rather than in one city.
+const LAST_RESORT: PlanPlace = { lat: 48.5, lng: 9 };
 
 // The items with a place, as pins.
 function mapItems(items: PlanItem[], colour: string): MapItem[] {
@@ -619,7 +622,7 @@ function PlanForm({
     <>
     {pinning && where && (
       <PinStep
-        start={where.near ?? where.home ?? VALENCIA}
+        start={where.near ?? where.home ?? LAST_RESORT}
         faint={faint}
         title={name.trim() || s.namePlaceholder}
         onCancel={() => setPinning(false)}
@@ -922,7 +925,7 @@ function ItemPlace({
   if (mode === "pin") {
     return (
       <PinStep
-        start={item.place ?? where.near ?? where.home ?? VALENCIA}
+        start={item.place ?? where.near ?? where.home ?? LAST_RESORT}
         faint={faint}
         title={item.name}
         saving={busy}
@@ -1009,7 +1012,7 @@ function PlanMapView({
     items.filter((item) => pick === "all" || (pick === "none" ? !item.day : item.day === pick)),
     where.colour,
   );
-  const centre = where.near ?? placed[0] ?? where.home ?? VALENCIA;
+  const centre = where.near ?? placed[0] ?? where.home ?? LAST_RESORT;
   const [query, setQuery] = useState("");
   const [looking, setLooking] = useState<Spot | null>(null);
   const [naming, setNaming] = useState<PlanPlace | null>(null); // a spot pressed on the map, waiting for its name

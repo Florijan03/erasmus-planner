@@ -41,3 +41,12 @@ describe("places found by a Trip's name, for a stay in Lisbon", () => {
     expect(nearFirst([brazil, portugal], null)).toEqual([brazil, portugal]);
   });
 });
+
+describe("a place's country code", () => {
+  it("is kept in lower case when Nominatim gives it", () => {
+    const [aveiro] = placesFromNominatim([
+      { name: "Aveiro", lat: "40.64", lon: "-8.65", address: { country: "Portugal", country_code: "PT", state: "Aveiro" } },
+    ]);
+    expect(aveiro.countryCode).toBe("pt");
+  });
+});

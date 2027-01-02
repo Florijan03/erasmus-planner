@@ -2,6 +2,7 @@
 export type Place = {
   name: string;
   country: string | null;
+  countryCode?: string; // two letters, lower case (pt, es), for the stay's time zone
   region?: string; // to tell apart places of the same name, e.g. Lisbon, Maine
   lat: number;
   lng: number;
@@ -11,7 +12,7 @@ type NominatimResult = {
   name?: string;
   lat: string;
   lon: string;
-  address?: { country?: string; state?: string; [part: string]: string | undefined };
+  address?: { country?: string; country_code?: string; state?: string; [part: string]: string | undefined };
 };
 
 // Places from an OpenStreetMap (Nominatim) search: name, country and
@@ -24,7 +25,15 @@ export function placesFromNominatim(results: NominatimResult[]): Place[] {
     const country = r.address?.country ?? null;
     if (places.some((p) => p.name === name && p.country === country)) continue;
     const region = country && r.address?.state !== name ? r.address?.state : undefined;
-    places.push({ name, country, ...(region ? { region } : {}), lat: Number(r.lat), lng: Number(r.lon) });
+    const code = r.address?.country_code?.toLowerCase();
+    places.push({
+      name,
+      country,
+      ...(region ? { region } : {}),
+      ...(code && /^[a-z]{2}$/.test(code) ? { countryCode: code } : {}),
+      lat: Number(r.lat),
+      lng: Number(r.lon),
+    });
   }
   return places;
 }

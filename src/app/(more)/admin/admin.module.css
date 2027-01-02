@@ -278,3 +278,134 @@
   flex: 0 0 auto;
   width: auto;
 }
+
+/* The stay's city: found and confirmed, or marked by hand (see StayPlaceField). */
+.cityField {
+  display: grid;
+  gap: 10px;
+}
+
+.cityField label {
+  display: grid;
+  gap: 6px;
+}
+
+.cityHint {
+  margin: 0;
+  color: var(--soft);
+  font-size: 13.5px;
+}
+
+.cityResults {
+  display: grid;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--card);
+  overflow: hidden;
+}
+
+.cityResults > .cityHint {
+  padding: 10px 14px 4px;
+}
+
+.cityResults > button {
+  display: grid;
+  gap: 1px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+}
+
+.cityResults > button b {
+  font-weight: 600;
+}
+
+.cityResults > button small {
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.cityResults > .cityByHand {
+  color: var(--tile);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.cityWarn {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.cityAsk {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.cityAsk h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.cityMap {
+  height: 220px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.cityButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.cityQuiet {
+  min-height: 44px;
+  padding: 0 10px;
+  color: var(--soft);
+  font-weight: 600;
+}
+
+.cityDone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.cityDone span {
+  display: grid;
+  gap: 1px;
+}
+
+.cityDone small {
+  color: var(--soft);
+  font-size: 12.5px;
+}
+
+.cityDone button {
+  flex: none;
+  min-height: 40px;
+  color: var(--tile);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cityResults > button:hover {
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+  }
+}

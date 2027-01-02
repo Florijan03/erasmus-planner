@@ -13,6 +13,7 @@ import {
   liveTrips,
   monthName,
   stayMonths,
+  todayIn,
   tripDays,
   tripNights,
   tripView,
@@ -55,8 +56,8 @@ export function TripsScreen({
   const firstMonth = months[0];
   const lastMonth = months[months.length - 1];
   // The calendar opens on the next Trip's month, or the stay's first month.
-  // Today in Central European time (the server runs on UTC, an hour or two behind).
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
+  // Today where the stay is (the server runs on UTC, hours away from it).
+  const today = todayIn(mine.stay.timeZone);
   const dated = trips.filter(({ trip }) => isDated(trip));
   const next = dated.find(({ trip }) => trip.endsOn! >= today) ?? dated[0];
   const nextMonth = next?.trip.startsOn!.slice(0, 7);

@@ -4,7 +4,7 @@ import { getCurrentStudent } from "@/lib/auth";
 import { listCategories } from "@/lib/categories";
 import { loadMyPlan } from "@/lib/my-plan";
 import { listPlanItems } from "@/lib/tripPlan";
-import { cityPlace, searchPlaces } from "@/lib/geocode";
+import { searchPlaces, stayHome } from "@/lib/geocode";
 import { liveTrips, nearFirst, needsPlace } from "@/plan";
 import { TripScreen } from "./screen";
 
@@ -32,7 +32,7 @@ async function Trip({ params, searchParams }: PageProps<"/putovanje/[id]">) {
   if (!trip) notFound();
   // Asked where it goes, with what its name finds, until someone answers.
   const [home, placeSuggestions] = await Promise.all([
-    cityPlace(mine.stay.city),
+    stayHome(mine.stay),
     needsPlace(trip) ? searchPlaces(trip.name, student.language, { quick: true }) : [],
   ]);
 

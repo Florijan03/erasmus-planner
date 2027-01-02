@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Panes } from "@/components/Panes";
 import { getCurrentStudent } from "@/lib/auth";
-import { cityPlace } from "@/lib/geocode";
+import { stayHome } from "@/lib/geocode";
 import { loadMyPlan } from "@/lib/my-plan";
 import { listPlanItemsOf } from "@/lib/tripPlan";
 import { liveTrips } from "@/plan";
@@ -32,7 +32,7 @@ async function Trips() {
   const mine = await loadMyPlan(student);
   if (!mine) redirect("/");
   const [home, planItems] = await Promise.all([
-    cityPlace(mine.stay.city),
+    stayHome(mine.stay),
     listPlanItemsOf(liveTrips(mine.plan).map((trip) => trip.id)),
   ]);
   return <TripsScreen student={student} mine={mine} home={home} planItems={planItems} />;

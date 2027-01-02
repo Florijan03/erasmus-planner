@@ -20,6 +20,7 @@ import {
 import { dictionary, type Dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18n";
 import styles from "./admin.module.css";
+import { StayPlaceField } from "./StayPlaceField";
 
 export const metadata = { title: "Admin · Erasmus planer" };
 
@@ -278,10 +279,8 @@ function StayForm({
   return (
     <form action={action} className={styles.stayForm}>
       {stay && <input type="hidden" name="stayId" value={stay.id} />}
-      <label>
-        {a.city}
-        <input name="city" defaultValue={stay?.city ?? "Valencia"} required />
-      </label>
+      {/* The city, looked up and confirmed, or marked by hand on the map. */}
+      <StayPlaceField city={stay?.city} place={stay?.place ?? null} />
       <div className={styles.dates}>
         <label>
           {a.arrives}

@@ -278,10 +278,12 @@ export function PlanMap({
 // finger never covers the spot. `onCentre` follows the map.
 export function PinMap({
   start,
+  zoom = 15,
   faint = [],
   onCentre,
 }: {
   start: PlanPlace;
+  zoom?: number; // a street (15) for a plan's place, a city (12) for a stay's
   faint?: MapItem[]; // the plan's other places, for bearings
   onCentre: (at: PlanPlace) => void;
 }) {
@@ -296,7 +298,7 @@ export function PinMap({
     let made: MapLibreMap | null = null;
     (async () => {
       if (!box.current) return;
-      const { maplibregl, map } = await startMap(box.current, start, 15);
+      const { maplibregl, map } = await startMap(box.current, start, zoom);
       if (gone) return map.remove();
       made = map;
       for (const item of faint) {

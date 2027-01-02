@@ -2,6 +2,7 @@
 // Everything outside (database, screens) talks to it only through this file.
 export { MAX_AMOUNT, parseAmount } from "./amount";
 export { kindTranslations, placeWords, withoutCaseEnding } from "./searchWords";
+export { DEFAULT_TIME_ZONE, timeZoneFor, todayIn } from "./timeZones";
 export { isLanguage, LANGUAGES, type Language } from "./language";
 export {
   binCategory,

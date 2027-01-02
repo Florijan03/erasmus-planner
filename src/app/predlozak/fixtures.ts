@@ -19,6 +19,8 @@ const friend = { id: "u-marko", email: "marko.kovac@gmail.com", name: "marko.kov
 const stay = {
   id: "stay",
   city: "Valencia",
+  place: { name: "Valencia", country: "Španjolska", countryCode: "es", lat: 39.4699, lng: -0.3763 },
+  timeZone: "Europe/Madrid",
   arrivesOn: "2026-09-02",
   departsOn: "2027-01-20",
   students: [{ id: me.id, email: me.email, name: me.name }, friend],

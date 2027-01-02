@@ -1,12 +1,14 @@
 import "server-only";
 import { cache } from "react";
 import { studentName } from "@/components/names";
-import type { IsoDate } from "@/plan";
+import { DEFAULT_TIME_ZONE, type IsoDate, type Place } from "@/plan";
 import { createClient } from "./supabase/server";
 
 export type ErasmusStay = {
   id: string;
   city: string;
+  place: Place | null; // the city as the Admin confirmed it; null for a stay saved before that
+  timeZone: string; // where "today" is counted
   arrivesOn: IsoDate;
   departsOn: IsoDate;
   students: StudentRef[];
@@ -18,18 +20,35 @@ export type StudentRef = { id: string; email: string; name: string };
 type StayRow = {
   id: string;
   city: string;
+  place_name: string | null;
+  place_country: string | null;
+  place_country_code: string | null;
+  place_lat: number | null;
+  place_lng: number | null;
+  time_zone: string | null;
   arrives_on: string;
   departs_on: string;
   stay_students: { students: { id: string; email: string; display_name: string | null } | null }[];
 };
 
 const STAY_COLUMNS =
-  "id, city, arrives_on, departs_on, stay_students(students(id, email, display_name))";
+  "id, city, place_name, place_country, place_country_code, place_lat, place_lng, time_zone, arrives_on, departs_on, stay_students(students(id, email, display_name))";
 
 function toStay(row: StayRow): ErasmusStay {
   return {
     id: row.id,
     city: row.city,
+    place:
+      row.place_lat !== null && row.place_lng !== null
+        ? {
+            name: row.place_name ?? row.city,
+            country: row.place_country,
+            ...(row.place_country_code ? { countryCode: row.place_country_code } : {}),
+            lat: row.place_lat,
+            lng: row.place_lng,
+          }
+        : null,
+    timeZone: row.time_zone ?? DEFAULT_TIME_ZONE,
     arrivesOn: row.arrives_on,
     departsOn: row.departs_on,
     students: row.stay_students
